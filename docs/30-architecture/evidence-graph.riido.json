@@ -105,6 +105,55 @@
       "next_loop": "ai_thread_history"
     },
     {
+      "id": "bounded_conversation_chunk_staging_8834",
+      "observation": "RIID-8834: the actual conversation chunk staging path issues one independent PutItem at a time while its caller retains the snapshot operation lock. A two-request gate exposes serialization in three local attempts. Private production request timing shows a pre-storage wait, but does not establish that chunk staging accounts for that entire wait.",
+      "hypothesis": "Use two fixed workers to stage independent immutable chunks. Deduplicate content hashes, join all workers before returning, cancel queued work on the first error or parent cancellation, and keep manifest publication after all successful chunk writes.",
+      "claims": [
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_conversation_chunk_io.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_conversation_chunk_stage.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_conversation_chunk_workers.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/dynamodb_conversation_chunk_stage_parallel_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/dynamodb_conversation_chunk_stage_boundary_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/dynamodb_conversation_chunk_stage_failure_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/dynamodb_conversation_chunk_stage_cancel_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "The two-request gate fails with the serial writer and passes in ten repetitions with two fixed workers. The transaction-level boundary test verifies the concurrency cap, content deduplication and publication only after every chunk completes. Failed staging must prevent publication, and cancellation must stop and join in-flight work. Synthetic concurrency evidence does not establish an operational latency improvement percentage. Preserve formats, CAS checks, access control and existing durability boundaries.",
+      "next_loop": "ai_thread_history"
+    },
+    {
       "id": "task_context_transient_read_recovery_6214",
       "observation": "A synthetic upstream 503 on initial task read scope or a continuation produced an assignment API 503 even though the initial capture or a subsequent read could be valid. Existing caller deadlines, scoped capture authority and request receipts must remain authoritative.",
       "hypothesis": "Retry only explicitly transient read-only HTTP queries once inside the existing deadline, then preserve validated continuation prefixes as partial. Never retry assignment mutations, reset a budget or downgrade denial, integrity, version or malformed-data failures.",
