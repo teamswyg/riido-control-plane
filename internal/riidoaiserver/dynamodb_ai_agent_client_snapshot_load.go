@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/teamswyg/riido-contracts/metadatakeys"
@@ -15,7 +16,15 @@ func (s *DynamoDBAIAgentClientSnapshot) load(ctx context.Context, credentials AW
 	defer func() {
 		s.observeAIAgentClientSnapshot(AIAgentClientSnapshotLoad, startedAt, snapshotBytes, err)
 	}()
-	items, err := s.querySnapshotItems(ctx, credentials)
+	var items []map[string]map[string]string
+	isFresh, _ := ctx.Value(taskAgentFreshSnapshotContextKey{}).(bool)
+	if isFresh {
+		// Fresh membership reads atomically replace CURRENT and every split part.
+		// Querying those same parts first adds no authoritative input.
+		items, err = s.readMembershipCommit(ctx, nil, credentials)
+	} else {
+		items, err = s.querySnapshotItems(ctx, credentials)
+	}
 	if err != nil {
 		return AIAgentClientSnapshot{}, false, err
 	}
@@ -26,9 +35,25 @@ func (s *DynamoDBAIAgentClientSnapshot) load(ctx context.Context, credentials AW
 	if dynamoDBAIAgentClientSnapshotItemIsLegacy(current) {
 		return s.loadLegacySnapshot(ctx, current, credentials)
 	}
-	items, err = s.readMembershipCommit(ctx, items, credentials)
-	if err != nil {
-		return AIAgentClientSnapshot{}, false, err
+	if isFresh {
+		needsQuery, checkErr := snapshotHasAdditionalManifestParts(current)
+		if checkErr != nil {
+			return AIAgentClientSnapshot{}, false, checkErr
+		}
+		if needsQuery {
+			// Keep the existing reader's support for additional manifest parts.
+			items, err = s.querySnapshotItems(ctx, credentials)
+			if err != nil {
+				return AIAgentClientSnapshot{}, false, err
+			}
+			isFresh = false
+		}
+	}
+	if !isFresh {
+		items, err = s.readMembershipCommit(ctx, items, credentials)
+		if err != nil {
+			return AIAgentClientSnapshot{}, false, err
+		}
 	}
 	snapshot, snapshotBytes, err = decodeSplitDynamoDBAIAgentClientSnapshot(items)
 	if err != nil {
@@ -66,4 +91,17 @@ func (s *DynamoDBAIAgentClientSnapshot) snapshotLoadTraceAttrs() []TraceAttribut
 	return []TraceAttribute{
 		StringTraceAttribute(metadatakeys.RiidoStoreOperation.String(), AIAgentClientSnapshotLoad.String()),
 	}
+}
+
+func snapshotHasAdditionalManifestParts(current map[string]map[string]string) (bool, error) {
+	hashes := map[string]string{}
+	if err := decodeConversationManifestHashes([]byte(dynamoDBStringValue(current, "part_hashes_json")), &hashes); err != nil {
+		return false, err
+	}
+	for name := range hashes {
+		if !slices.Contains(dynamoDBAIAgentClientSnapshotPartNames, name) {
+			return true, nil
+		}
+	}
+	return false, nil
 }
