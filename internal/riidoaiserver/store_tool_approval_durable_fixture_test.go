@@ -14,6 +14,7 @@ type durableApprovalTestOperations struct {
 }
 
 func newDurableApprovalTestOperations(t *testing.T) *durableApprovalTestOperations {
+	t.Helper()
 	ops, _ := lifecycleACKFixture(t, AssignmentRunning)
 	return &durableApprovalTestOperations{conditionalTestOperations: ops, approvals: map[string]storedToolApproval{}}
 }
