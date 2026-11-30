@@ -19,8 +19,10 @@ func TestWorkspaceProfilesHTTPDoesNotWaitForUnrelatedSnapshotWrite(t *testing.T)
 	snapshot := snapshotTestRecord(now)
 	snapshot.TaskThreads = map[string][]AIAgentTaskThreadRecord{
 		"task": {
-			{TaskID: "task", ThreadID: "thread", AgentID: "agent-a",
-				AssignmentID: "assignment", AssignmentState: AgentAssignmentStateRunning, StartedAt: now},
+			{
+				TaskID: "task", ThreadID: "thread", AgentID: "agent-a",
+				AssignmentID: "assignment", AssignmentState: AgentAssignmentStateRunning, StartedAt: now,
+			},
 		},
 	}
 	fixture := newSnapshotDynamoDBFixture(t, now, nil, nil)
