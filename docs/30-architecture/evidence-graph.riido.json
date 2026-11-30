@@ -20,6 +20,99 @@
   ],
   "chains": [
     {
+      "id": "assigned_agent_profiles_committed_projection_8840",
+      "observation": "The assigned-agent profile endpoint can queue behind an unrelated snapshot write at both reconciliation and response construction.",
+      "hypothesis": "Read the committed profile parts from one transaction. Check the assignment projection against that view and retain the existing serialized reconciliation with a fresh full snapshot when a durable update is required.",
+      "claims": [
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_workspace_profiles_projection.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_workspace_profiles_read.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_workspace_profiles_decode.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_workspace_profiles_items.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_workspace_profiles_handler.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistent_method_list_workspace_assigned_agent_profiles.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/server_assignment_action.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/server_assignment_projection_reconcile.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistence.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistent_method_reconcile_ai_agent_active_thread_projections.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/workspace_profiles_http_projection_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/ai_agent_workspace_profiles_projection_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/workspace_profiles_chunk_projection_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/workspace_profiles_decode_fences_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/workspace_profiles_compatibility_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/workspace_profiles_parity_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/workspace_profiles_reconcile_fresh_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/workspace_profiles_reconcile_fixture_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "The local HTTP fixture serves a committed profile view while the write lock is occupied and still checks the visible assignment. Fixture comparisons cover visibility, membership compatibility, chunk integrity and write-fence preservation. A committed thread newer than the cached model is repaired through the full-state save while unrelated messages, credentials, and membership generations are preserved. Production performance remains subject to release validation.",
+      "next_loop": "ai_thread_history"
+    },
+    {
       "id": "cancelled_stream_snapshot_wait_8829",
       "observation": "Synthetic cancelled event replay, thread subscription, comment publication and dashboard refresh calls remain blocked behind an unrelated persistent snapshot operation until its mutex is released. In a synthetic contention replay, sixteen continuously queued ordinary writers starve the polling read lock in ten of ten attempts even though each writer holds it for only one millisecond. RIID-8833 reproduces a full snapshot Query followed by a TransactGet of CURRENT and every split part on a fresh membership read; the second read replaces the first read entirely. RIID-8836 reproduces the same cancellation wait in profile maps, thread history, thread lists, run lookup and editability reads: both pre-cancelled and queued-then-cancelled callers wait for an unrelated snapshot lock in all ten cases.",
       "hypothesis": "Use the existing context-aware operation lock before these reads so both pre-cancelled and queued-then-cancelled calls can leave the queue while preserving serialization after acquisition. RIID-8830 places ordinary and cancellable snapshot operations on the same zero-value-safe semaphore queue instead of polling TryLock; cancellation removes a waiter without a helper goroutine, and mutual exclusion remains unchanged. Start fresh membership reads with that existing atomic transaction so the redundant full Query is removed. Preserve ordinary reloads, manifest/hash checks, immutable conversation chunks, missing data and legacy compatibility. Extend the existing cancellable acquisition to those five read wrappers; preserve fresh membership reload, current-viewer authorization, result shapes and exclusive operation ownership after acquisition.",
@@ -126,71 +219,6 @@
         }
       ],
       "decision": "Eight cancellation cases fail before correction and pass in ten local repetitions after using the existing cancellable lock. Server package tests and focused race checks pass. Event replay retains its typed store error wrapping. The change removes abandoned waiters; it does not establish the source or elimination of all active-request latency. Runtime data and deployment proof remain private. Regenerate syntax and registry documents without weakening their verifiers. The queued-writer replay fails before the change and acquires the read lock around twenty milliseconds after correction in ten local attempts. Mixed ordinary/context acquisitions preserve a serialized counter and focused race checks pass. Production latency attribution remains separate from the synthetic contention test. The inline fixture fresh-read regression fails at one Query plus one transaction before correction and passes with zero Queries plus one transaction after correction, with deep-equal decoded state. Legacy, missing and corrupt data, owned membership, chunks and focused race checks remain covered. Chunk hydration calls are unchanged; this reduces duplicate part reads, not all storage calls to a single request in every snapshot format. An additional-manifest-part fixture passed on the original reader and exposed an initial fast-path compatibility regression. Preserve the existing Query/transaction fallback when the manifest names parts beyond the requested known set; the common known-part snapshot still avoids Query. The original manifest fence remains authoritative. The ten RIID-8836 cancellation cases fail before correction and leave the occupied lock queue without waiting for its release after using the existing helper. Existing read behavior and authorization tests remain authoritative; this removes abandoned waiters rather than proving that every active-request latency has disappeared.",
-      "next_loop": "ai_thread_history"
-    },
-    {
-      "id": "snapshot_part_compression_reuse_8837",
-      "observation": "RIID-8837: a synthetic 2000-message replay of the actual owned snapshot Save path spends about 56-60ms encoding unchanged data between its committed membership read and first write. The median unchanged/cold ratio is 0.96 before correction, and a CPU profile attributes about 54 percent cumulative CPU to deflate. This is synthetic encoding evidence, not production endpoint latency.",
-      "hypothesis": "Memoize computed gzip by fixed part name and freshly computed JSON hash inside the snapshot command-loop owner. Reuse only a matching hash, cap cached gzip payload at 8 MiB, and preserve full encoded-byte accounting, exact item/hash output, membership coupling and current database write fences. Cache misses and oversized parts retain the existing compression path.",
-      "claims": [
-        "control_plane_performance_hot_paths_must_emit_evidence"
-      ],
-      "changes": [
-        {
-          "kind": "code",
-          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot.go"
-        },
-        {
-          "kind": "code",
-          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot_save.go"
-        },
-        {
-          "kind": "code",
-          "path": "internal/riidoaiserver/dynamodb_ai_agent_membership_owned_save_save_membership_owned_snapshot.go"
-        },
-        {
-          "kind": "code",
-          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot_split_encode.go"
-        },
-        {
-          "kind": "code",
-          "path": "internal/riidoaiserver/dynamodb_ai_agent_snapshot_part_values.go"
-        },
-        {
-          "kind": "code",
-          "path": "internal/riidoaiserver/dynamodb_ai_agent_snapshot_part_compression.go"
-        },
-        {
-          "kind": "code",
-          "path": "internal/riidoaiserver/dynamodb_ai_agent_snapshot_compression_cache.go"
-        }
-      ],
-      "verifiers": [
-        {
-          "kind": "test",
-          "path": "internal/riidoaiserver/dynamodb_ai_agent_snapshot_compression_equivalence_test.go"
-        },
-        {
-          "kind": "test",
-          "path": "internal/riidoaiserver/dynamodb_ai_agent_snapshot_compression_budget_test.go"
-        },
-        {
-          "kind": "test",
-          "path": "internal/riidoaiserver/dynamodb_ai_agent_snapshot_compression_persistence_test.go"
-        },
-        {
-          "kind": "test",
-          "path": "internal/riidoaiserver/dynamodb_ai_agent_snapshot_compression_benchmark_test.go"
-        }
-      ],
-      "evidence": [
-        {
-          "kind": "artifact",
-          "path": "go-ci-baseline-evidence",
-          "redacted": true
-        }
-      ],
-      "decision": "The owned-Save timing replay fails before correction and passes in three repetitions after correction: unchanged encoding is about 5.5-5.9ms while cold encoding remains about 55ms. Exact encoded items, hashes and encodedBytes match the uncached encoder for cold, unchanged and changed content. Fixed-name payload bounds, eviction, oversized fallback and normal/owned storage round trips are covered. Retain JSON hashing on every call; cached bytes do not grant authority or skip database conditions. Operational latency attribution remains a separate post-deployment observation.",
       "next_loop": "ai_thread_history"
     },
     {

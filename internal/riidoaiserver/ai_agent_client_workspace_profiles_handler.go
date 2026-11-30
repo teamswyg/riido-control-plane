@@ -15,7 +15,7 @@ func (s Server) handleAIAgentClientWorkspaceAssignedAgentProfiles(w http.Respons
 	if !ok {
 		return
 	}
-	if err := s.reconcileAIAgentTaskThreadProjections(r.Context(), principal, ""); err != nil {
+	if err := s.reconcileAIAgentThreadProjections(r.Context(), principal, "", true); err != nil {
 		writeThreadProjectionError(w, r, err)
 		return
 	}

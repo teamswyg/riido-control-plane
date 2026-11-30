@@ -33,7 +33,6 @@ type DynamoDBAIAgentClientSnapshot struct {
 	credentialsProvider AWSCredentialsProvider
 	metrics             *AIAgentClientPersistenceMetrics
 	partHashes          map[string]string
-	compressionCache    snapshotPartCompressionCache
 	onboardingBaseline  AIAgentClientSnapshot
 	// grantsReadCredentials caches credentials for presence polls that read
 	// connection grants outside the command loop.
