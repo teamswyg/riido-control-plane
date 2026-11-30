@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-const loopClosureAuditGoldenSHA256 = "3c31c49e44f5436c716ef1bae5b8e16a65a78420d7a9223f93c4c1f9523ff255"
+const loopClosureAuditGoldenSHA256 = "8e3840124a73474c50b1dd2888ef72eed25d169e98e9e16a6dc6826e6f25f756"
 
 func TestLoopClosureAuditBehaviorGolden(t *testing.T) {
 	t.Setenv("RIIDO_EVIDENCE_NOW", "2026-06-24T12:00:00Z")
