@@ -22,7 +22,7 @@
     {
       "id": "assigned_agent_profiles_committed_projection_8840",
       "observation": "The assigned-agent profile endpoint can queue behind an unrelated snapshot write at both reconciliation and response construction.",
-      "hypothesis": "Read the committed profile parts from one transaction. Check the assignment projection against that view and retain the existing serialized reconciliation when a durable update is required.",
+      "hypothesis": "Read the committed profile parts from one transaction. Check the assignment projection against that view and retain the existing serialized reconciliation with a fresh full snapshot when a durable update is required.",
       "claims": [
         "control_plane_performance_hot_paths_must_emit_evidence"
       ],
@@ -58,6 +58,14 @@
         {
           "kind": "code",
           "path": "internal/riidoaiserver/server_assignment_projection_reconcile.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistence.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistent_method_reconcile_ai_agent_active_thread_projections.go"
         }
       ],
       "verifiers": [
@@ -84,6 +92,14 @@
         {
           "kind": "test",
           "path": "internal/riidoaiserver/workspace_profiles_parity_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/workspace_profiles_reconcile_fresh_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/workspace_profiles_reconcile_fixture_test.go"
         }
       ],
       "evidence": [
@@ -93,7 +109,7 @@
           "redacted": true
         }
       ],
-      "decision": "The local HTTP fixture serves a committed profile view while the write lock is occupied and still checks the visible assignment. Fixture comparisons cover visibility, membership compatibility, chunk integrity and write-fence preservation. Production performance remains subject to release validation.",
+      "decision": "The local HTTP fixture serves a committed profile view while the write lock is occupied and still checks the visible assignment. Fixture comparisons cover visibility, membership compatibility, chunk integrity and write-fence preservation. A committed thread newer than the cached model is repaired through the full-state save while unrelated messages, credentials, and membership generations are preserved. Production performance remains subject to release validation.",
       "next_loop": "ai_thread_history"
     },
     {

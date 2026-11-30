@@ -129,17 +129,24 @@ func (s *PersistentAIAgentClientStore) ConfigureSnapshotCadence(reloadInterval, 
 }
 
 func (s *PersistentAIAgentClientStore) reloadSnapshot(ctx context.Context) error {
+	return s.reloadSnapshotWithPolicy(ctx, false)
+}
+
+func (s *PersistentAIAgentClientStore) reloadSnapshotWithPolicy(ctx context.Context, fresh bool) error {
 	if s == nil || s.snapshotStore == nil || s.DevelopmentAIAgentClientStore == nil {
 		return nil
 	}
 	s.snapshotReloadMu.Lock()
-	if !s.snapshotReloadRequired && !s.shouldReloadSnapshotLocked() {
+	if !fresh && !s.snapshotReloadRequired && !s.shouldReloadSnapshotLocked() {
 		s.snapshotReloadMu.Unlock()
 		return nil
 	}
+	if fresh {
+		ctx = context.WithValue(ctx, taskAgentFreshSnapshotContextKey{}, true)
+	}
 	snapshot, ok, err := s.snapshotStore.LoadAIAgentClientSnapshot(ctx)
 	if err != nil || !ok {
-		if err == nil && s.snapshotReloadRequired {
+		if err == nil && (fresh || s.snapshotReloadRequired) {
 			err = errAIAgentSnapshotConflict
 		}
 		s.snapshotReloadMu.Unlock()

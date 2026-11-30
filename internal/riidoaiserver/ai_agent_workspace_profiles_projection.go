@@ -58,5 +58,5 @@ func (s *PersistentAIAgentClientStore) reconcileWorkspaceProfiles(ctx context.Co
 			return false, err
 		}
 	}
-	return s.ReconcileAIAgentActiveThreadProjections(ctx, principal, "", reader)
+	return s.reconcileActiveThreadProjections(ctx, principal, "", reader, found)
 }
