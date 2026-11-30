@@ -10,24 +10,24 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 - manual refresh: `gh workflow run evidence-graph.yml --ref main`
 - evidence artifact: `evidence-graph-evidence`
 - loop registry: `docs/30-architecture/loop-registry.riido.json`
-- chains: `296`
-- claim refs: `476`
-- change refs: `3220`
-- verifier refs: `1950`
-- evidence refs: `871`
+- chains: `297`
+- claim refs: `477`
+- change refs: `3224`
+- verifier refs: `1952`
+- evidence refs: `872`
 
 ## Compiled Chain Summary
 
-- complete chains: `296` / `296`
-- claim-bound chains: `296`
+- complete chains: `297` / `297`
+- claim-bound chains: `297`
 - unclaimed chains: `0`
 - next-loop targets: `10`
 
 | Next Loop | Chains | Claims | Changes | Verifiers | Evidence |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `closed_loop_candidate` | `196` | `302` | `2094` | `1195` | `548` |
+| `closed_loop_candidate` | `196` | `302` | `2094` | `1196` | `548` |
 | `control_plane_performance_harness` | `32` | `37` | `248` | `263` | `81` |
-| `ai_thread_history` | `22` | `41` | `421` | `228` | `76` |
+| `ai_thread_history` | `23` | `42` | `425` | `229` | `77` |
 | `operational_readiness_release_harness` | `22` | `40` | `179` | `107` | `69` |
 | `closed_loop_candidate_decision` | `10` | `35` | `191` | `95` | `52` |
 | `provider_acceptance_harness` | `5` | `7` | `23` | `16` | `13` |
@@ -40,6 +40,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 
 | Chain | Claims | Changes | Verifiers | Evidence | Next Loop |
 | --- | ---: | ---: | ---: | ---: | --- |
+| `cancelled_stream_snapshot_wait_8829` | `1` | `4` | `1` | `1` | `ai_thread_history` |
 | `task_context_transient_read_recovery_6214` | `4` | `4` | `5` | `2` | `ai_thread_history` |
 | `cli_monolith_grant_legacy_boundary_5972` | `4` | `4` | `6` | `3` | `closed_loop_candidate` |
 | `cli_claim_local_termination_observation_5900` | `4` | `12` | `11` | `3` | `closed_loop_candidate` |
@@ -145,7 +146,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | `ambiguous_task_context_thread_interaction_loop` | `1` | `45` | `21` | `1` | `ai_thread_history` |
 | `claim_workflow_trigger_coverage_loop` | `1` | `3` | `2` | `1` | `closed_loop_candidate` |
 | `evidence_graph_claim_coverage_loop` | `1` | `7` | `5` | `2` | `closed_loop_candidate` |
-| `loop_closure_audit_loop` | `1` | `56` | `13` | `3` | `closed_loop_candidate` |
+| `loop_closure_audit_loop` | `1` | `56` | `14` | `3` | `closed_loop_candidate` |
 | `evidence_graph_full_chain_evidence_loop` | `1` | `11` | `5` | `2` | `closed_loop_candidate` |
 | `evidence_graph_syntax_hash_loop` | `1` | `4` | `4` | `3` | `closed_loop_candidate` |
 | `loop_registry_loop_surface_evidence_loop` | `1` | `7` | `4` | `2` | `closed_loop_candidate` |

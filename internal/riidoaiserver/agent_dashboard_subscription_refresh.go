@@ -10,7 +10,9 @@ import (
 // Local transitions are pushed immediately. On keepalive, all subscribers of
 // an idle replica share one revision check; an unchanged revision needs no replay.
 func (s *PersistentAIAgentClientStore) refreshDashboardSubscription(ctx context.Context) error {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return err
+	}
 	defer s.operationMu.Unlock()
 	now := s.snapshotNow()
 	if !s.dashboardLastRefresh.IsZero() && now.Sub(s.dashboardLastRefresh) < sseKeepaliveInterval {
