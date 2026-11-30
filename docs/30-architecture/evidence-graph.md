@@ -13,7 +13,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 - chains: `297`
 - claim refs: `477`
 - change refs: `3224`
-- verifier refs: `1951`
+- verifier refs: `1952`
 - evidence refs: `872`
 
 ## Compiled Chain Summary
@@ -25,7 +25,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 
 | Next Loop | Chains | Claims | Changes | Verifiers | Evidence |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `closed_loop_candidate` | `196` | `302` | `2094` | `1195` | `548` |
+| `closed_loop_candidate` | `196` | `302` | `2094` | `1196` | `548` |
 | `control_plane_performance_harness` | `32` | `37` | `248` | `263` | `81` |
 | `ai_thread_history` | `23` | `42` | `425` | `229` | `77` |
 | `operational_readiness_release_harness` | `22` | `40` | `179` | `107` | `69` |
@@ -146,7 +146,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | `ambiguous_task_context_thread_interaction_loop` | `1` | `45` | `21` | `1` | `ai_thread_history` |
 | `claim_workflow_trigger_coverage_loop` | `1` | `3` | `2` | `1` | `closed_loop_candidate` |
 | `evidence_graph_claim_coverage_loop` | `1` | `7` | `5` | `2` | `closed_loop_candidate` |
-| `loop_closure_audit_loop` | `1` | `56` | `13` | `3` | `closed_loop_candidate` |
+| `loop_closure_audit_loop` | `1` | `56` | `14` | `3` | `closed_loop_candidate` |
 | `evidence_graph_full_chain_evidence_loop` | `1` | `11` | `5` | `2` | `closed_loop_candidate` |
 | `evidence_graph_syntax_hash_loop` | `1` | `4` | `4` | `3` | `closed_loop_candidate` |
 | `loop_registry_loop_surface_evidence_loop` | `1` | `7` | `4` | `2` | `closed_loop_candidate` |

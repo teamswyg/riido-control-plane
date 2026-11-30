@@ -11997,6 +11997,10 @@
         {
           "kind": "workflow",
           "path": ".github/workflows/loop-closure-audit.yml"
+        },
+        {
+          "kind": "test",
+          "path": "tools/loopclosureaudit/behavior_golden_test.go"
         }
       ],
       "evidence": [
