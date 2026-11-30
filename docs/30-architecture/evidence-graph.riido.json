@@ -20,6 +20,47 @@
   ],
   "chains": [
     {
+      "id": "cancelled_stream_snapshot_wait_8829",
+      "observation": "Synthetic cancelled event replay, thread subscription, comment publication and dashboard refresh calls remain blocked behind an unrelated persistent snapshot operation until its mutex is released.",
+      "hypothesis": "Use the existing context-aware operation lock before these reads so both pre-cancelled and queued-then-cancelled calls can leave the queue while preserving serialization after acquisition.",
+      "claims": [
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistent_method_ai_agent_client_events.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistent_method_get_ai_agent_task_thread_stream_subscription.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_comment_publication_contract.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_dashboard_subscription_refresh.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/ai_agent_cancelled_stream_reads_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Eight cancellation cases fail before correction and pass in ten local repetitions after using the existing cancellable lock. Server package tests and focused race checks pass. Event replay retains its typed store error wrapping. The change removes abandoned waiters; it does not establish the source or elimination of all active-request latency. Runtime data and deployment proof remain private. Regenerate syntax and registry documents without weakening their verifiers.",
+      "next_loop": "ai_thread_history"
+    },
+    {
       "id": "task_context_transient_read_recovery_6214",
       "observation": "A synthetic upstream 503 on initial task read scope or a continuation produced an assignment API 503 even though the initial capture or a subsequent read could be valid. Existing caller deadlines, scoped capture authority and request receipts must remain authoritative.",
       "hypothesis": "Retry only explicitly transient read-only HTTP queries once inside the existing deadline, then preserve validated continuation prefixes as partial. Never retry assignment mutations, reset a budget or downgrade denial, integrity, version or malformed-data failures.",
