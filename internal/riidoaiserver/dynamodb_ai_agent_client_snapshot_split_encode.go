@@ -1,15 +1,12 @@
 package riidoaiserver
 
-func (s *DynamoDBAIAgentClientSnapshot) encodeSnapshot(snapshot AIAgentClientSnapshot, previousHashes map[string]string) ([]map[string]map[string]string, map[string]string, int64, error) {
-	return encodeSplitDynamoDBAIAgentClientSnapshotCached(snapshot, previousHashes, &s.compressionCache)
-}
+import (
+	"encoding/json"
+	"fmt"
+)
 
 func encodeSplitDynamoDBAIAgentClientSnapshot(snapshot AIAgentClientSnapshot, previousHashes map[string]string) ([]map[string]map[string]string, map[string]string, int64, error) {
-	return encodeSplitDynamoDBAIAgentClientSnapshotCached(snapshot, previousHashes, nil)
-}
-
-func encodeSplitDynamoDBAIAgentClientSnapshotCached(snapshot AIAgentClientSnapshot, previousHashes map[string]string, cache *snapshotPartCompressionCache) ([]map[string]map[string]string, map[string]string, int64, error) {
-	parts, err := encodeDynamoDBAIAgentClientSnapshotParts(snapshot, cache)
+	parts, err := encodeDynamoDBAIAgentClientSnapshotParts(snapshot)
 	if err != nil {
 		return nil, nil, 0, err
 	}
@@ -32,4 +29,52 @@ func encodeSplitDynamoDBAIAgentClientSnapshotCached(snapshot AIAgentClientSnapsh
 	}
 	items = append(items, dynamoDBAIAgentClientSnapshotManifestItem(snapshot, hashes))
 	return items, hashes, encodedBytes, nil
+}
+
+func encodeDynamoDBAIAgentClientSnapshotParts(snapshot AIAgentClientSnapshot) ([]dynamoDBAIAgentClientSnapshotPart, error) {
+	values := []struct {
+		name  string
+		value any
+	}{
+		{name: dynamoDBAIAgentClientSnapshotPartDevices, value: snapshot.Devices},
+		{name: dynamoDBAIAgentClientSnapshotPartDeviceCredentials, value: snapshot.DeviceCredentials},
+		{name: dynamoDBAIAgentClientSnapshotPartDeviceConnections, value: snapshot.DeviceConnectionGrants},
+		{name: dynamoDBAIAgentClientSnapshotPartDaemons, value: snapshot.Daemons},
+		{name: dynamoDBAIAgentClientSnapshotPartAgents, value: snapshot.Agents},
+		{name: dynamoDBAIAgentClientSnapshotPartFixtures, value: snapshot.Fixtures},
+		{name: dynamoDBAIAgentClientSnapshotPartTaskRequestReceipts, value: snapshot.TaskRequestReceipts},
+		{name: dynamoDBAIAgentClientSnapshotPartTaskThreads, value: snapshot.TaskThreads},
+		{name: dynamoDBAIAgentClientSnapshotPartTaskAgentMemberships, value: snapshot.TaskAgentMemberships},
+		{name: dynamoDBAIAgentClientSnapshotPartTaskThreadMessages, value: snapshot.TaskThreadMessages},
+		{name: dynamoDBAIAgentClientSnapshotPartEvents, value: snapshot.Events},
+		{name: dynamoDBAIAgentClientSnapshotPartOnboardingAgentCreates, value: snapshot.OnboardingAgentCreates},
+		{name: dynamoDBAIAgentClientSnapshotPartOnboardingCreated, value: snapshot.OnboardingCreatedIDs},
+		{name: dynamoDBAIAgentClientSnapshotPartOnboardingDone, value: snapshot.OnboardingCompletions},
+		{name: dynamoDBAIAgentClientSnapshotPartOnboardingThreads, value: snapshot.OnboardingCompletionThreads},
+	}
+	parts := make([]dynamoDBAIAgentClientSnapshotPart, 0, len(values))
+	for _, value := range values {
+		part, err := encodeDynamoDBAIAgentClientSnapshotPart(value.name, value.value)
+		if err != nil {
+			return nil, err
+		}
+		parts = append(parts, part)
+	}
+	return parts, nil
+}
+
+func encodeDynamoDBAIAgentClientSnapshotPart(name string, value any) (dynamoDBAIAgentClientSnapshotPart, error) {
+	jsonBytes, err := json.Marshal(value)
+	if err != nil {
+		return dynamoDBAIAgentClientSnapshotPart{}, fmt.Errorf("encode AI Agent client snapshot part %s: %w", name, err)
+	}
+	gzipped, err := gzipBase64(jsonBytes)
+	if err != nil {
+		return dynamoDBAIAgentClientSnapshotPart{}, fmt.Errorf("gzip AI Agent client snapshot part %s: %w", name, err)
+	}
+	return dynamoDBAIAgentClientSnapshotPart{
+		name: name,
+		gzip: gzipped,
+		hash: sha256Hex(jsonBytes),
+	}, nil
 }
