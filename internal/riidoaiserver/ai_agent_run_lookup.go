@@ -25,7 +25,9 @@ func (s *DevelopmentAIAgentClientStore) FindAIAgentTaskThreadByRunID(ctx context
 }
 
 func (s *PersistentAIAgentClientStore) FindAIAgentTaskThreadByRunID(ctx context.Context, workspaceID, runID string) (AIAgentTaskThreadRecord, error) {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return AIAgentTaskThreadRecord{}, err
+	}
 	defer s.operationMu.Unlock()
 	if err := s.reloadSnapshot(ctx); err != nil {
 		return AIAgentTaskThreadRecord{}, err
