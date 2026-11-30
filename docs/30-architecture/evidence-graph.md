@@ -12,8 +12,8 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 - loop registry: `docs/30-architecture/loop-registry.riido.json`
 - chains: `297`
 - claim refs: `477`
-- change refs: `3228`
-- verifier refs: `1953`
+- change refs: `3229`
+- verifier refs: `1954`
 - evidence refs: `872`
 
 ## Compiled Chain Summary
@@ -27,7 +27,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `closed_loop_candidate` | `196` | `302` | `2094` | `1196` | `548` |
 | `control_plane_performance_harness` | `32` | `37` | `248` | `263` | `81` |
-| `ai_thread_history` | `23` | `42` | `429` | `230` | `77` |
+| `ai_thread_history` | `23` | `42` | `430` | `231` | `77` |
 | `operational_readiness_release_harness` | `22` | `40` | `179` | `107` | `69` |
 | `closed_loop_candidate_decision` | `10` | `35` | `191` | `95` | `52` |
 | `provider_acceptance_harness` | `5` | `7` | `23` | `16` | `13` |
@@ -40,7 +40,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 
 | Chain | Claims | Changes | Verifiers | Evidence | Next Loop |
 | --- | ---: | ---: | ---: | ---: | --- |
-| `cancelled_stream_snapshot_wait_8829` | `1` | `8` | `2` | `1` | `ai_thread_history` |
+| `cancelled_stream_snapshot_wait_8829` | `1` | `9` | `3` | `1` | `ai_thread_history` |
 | `task_context_transient_read_recovery_6214` | `4` | `4` | `5` | `2` | `ai_thread_history` |
 | `cli_monolith_grant_legacy_boundary_5972` | `4` | `4` | `6` | `3` | `closed_loop_candidate` |
 | `cli_claim_local_termination_observation_5900` | `4` | `12` | `11` | `3` | `closed_loop_candidate` |
