@@ -21,7 +21,7 @@ func (s *DevelopmentAIAgentClientStore) FilterAIAgentClientEvent(ctx context.Con
 func (s *PersistentAIAgentClientStore) FilterAIAgentClientEvent(ctx context.Context, principal AuthorizationResult, event ClientStreamEvent) (ClientStreamEvent, bool) {
 	ctx, cancel := context.WithTimeout(ctx, DefaultAIAgentTaskContextClientTimeout)
 	defer cancel()
-	if !lockContextReadDelivery(ctx, &s.operationMu) {
+	if s.lockOperationContext(ctx) != nil {
 		return ClientStreamEvent{}, false
 	}
 	defer s.operationMu.Unlock()
