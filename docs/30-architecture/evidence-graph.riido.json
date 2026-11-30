@@ -29930,6 +29930,83 @@
       ],
       "decision": "The HTTP regressions accept current-authority workspace projects/milestones and persist their read receipt. Missing fields, null-team TASKs, fabricated PM teams and mismatched provenance remain denied. This additive transport contract neither expands automatic snapshot scope nor changes thread messages. Deploy the compatible consumer before enabling the producer v2 envelope; local tests and CI do not establish live-account or UI acceptance.",
       "next_loop": "closed_loop_candidate"
+    },
+    {
+      "id": "durable_tool_approval_8851",
+      "observation": "RIID-8851: a production server replacement between a tool approval request and its decision caused the next wait to return not found. Assignment projections were durable, but approval requests and decisions existed only in the old process. A two-replica regression reproduces the loss.",
+      "hypothesis": "Store approval requests and explicit decisions under task/assignment/approval identity in the existing DynamoDB table. Use consistent reads and condition the first decision on both the original approval and current assignment projection. Preserve explicit permission, cancellation, deadline and caller identity boundaries; return sanitized retryable errors for storage failures.",
+      "claims": [
+        "thread_history_must_keep_user_followups"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/store_tool_approval_durable_load.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/store_tool_approval_durable_create.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/store_tool_approval_durable_decide.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/store_tool_approval_durable_read.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_tool_approval_write.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/tool_approval_error_response.go"
+        },
+        {
+          "kind": "manifest",
+          "path": "docs/20-domain/ai-agent-client-api.riido.json"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/store_tool_approval_replica_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/store_tool_approval_durable_guards_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/store_tool_approval_durable_concurrent_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/store_tool_approval_durable_expiry_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/dynamodb_tool_approval_read_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/dynamodb_tool_approval_write_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/tool_approval_dependency_http_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "The regression now preserves pending requests and the first explicit decision across replicas and restart. Concurrent cancellation, expiry, wrong-agent creation, storage failures, DynamoDB conditions and HTTP error classification have focused coverage. Existing daemon retry bounds remain unchanged. Rollout and a fresh native execution must be verified after old replicas drain; lost memory-only requests are not inferred or auto-approved. Shared API and generated evidence updates do not change other thread history behavior.",
+      "next_loop": "ai_thread_history"
     }
   ],
   "loop": {

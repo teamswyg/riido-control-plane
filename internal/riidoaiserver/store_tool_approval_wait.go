@@ -42,6 +42,10 @@ func (s *Store) waitForToolApprovalSignalOnly(ctx context.Context, agentID, assi
 				return result, decision, err
 			}
 		case <-deadline.C:
+			if _, durable := s.operationStore.(toolApprovalPersistence); durable {
+				latest, saved, _, err := s.readToolApprovalResult(ctx, agentID, assignmentID, approvalID)
+				return latest, saved, err
+			}
 			return result, decision, nil
 		case <-ctx.Done():
 			return ToolApprovalResult{}, nil, ctx.Err()
