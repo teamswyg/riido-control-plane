@@ -62,6 +62,14 @@
         {
           "kind": "code",
           "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot_load.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_fresh_snapshot_read.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot_load_helpers.go"
         }
       ],
       "verifiers": [
@@ -76,6 +84,14 @@
         {
           "kind": "test",
           "path": "internal/riidoaiserver/dynamodb_ai_agent_fresh_snapshot_read_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_fresh_snapshot_compat_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_fresh_snapshot_additional_part_test.go"
         }
       ],
       "evidence": [
