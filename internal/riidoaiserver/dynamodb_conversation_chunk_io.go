@@ -6,25 +6,6 @@ import (
 	"errors"
 )
 
-func (s *DynamoDBAIAgentClientSnapshot) stageConversationChunks(ctx context.Context, items []map[string]map[string]string, credentials AWSCredentials) ([]map[string]map[string]string, error) {
-	writes := make([]map[string]map[string]string, 0, len(items))
-	seen := map[string]bool{}
-	for _, item := range items {
-		if dynamoDBStringValue(item, "pk") != conversationChunkPK {
-			writes = append(writes, item)
-			continue
-		}
-		hash := dynamoDBStringValue(item, "sk")
-		if !seen[hash] {
-			if err := s.putSnapshotItem(ctx, item, credentials); err != nil {
-				return nil, err
-			}
-			seen[hash] = true
-		}
-	}
-	return writes, nil
-}
-
 func (s *DynamoDBAIAgentClientSnapshot) loadConversationChunks(ctx context.Context, items []map[string]map[string]string, credentials AWSCredentials) ([]map[string]map[string]string, error) {
 	seen := map[string]bool{}
 	for _, item := range items {
