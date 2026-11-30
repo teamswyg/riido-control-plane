@@ -26,6 +26,9 @@ func (s *Store) normalizeToolApprovalRequest(
 	if req.AgentID == "" {
 		req.AgentID = strings.TrimSpace(agentID)
 	}
+	if actor := strings.TrimSpace(agentID); actor != "" && req.AgentID != actor {
+		return ToolApprovalRequest{}, errors.New("tool approval agent does not match authenticated agent")
+	}
 	if req.Status == "" {
 		req.Status = ApprovalPending
 	}
