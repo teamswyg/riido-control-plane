@@ -3811,7 +3811,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "e6715f51033a280b9ab3c7ef5b885611aebf955e19653d216022a111bc362247"
+      "semantic_hash": "7f130b9f49ed7373014abb9fceade199353904f69f5e22793a9b3dad64337825"
     },
     {
       "id": "evidence_graph_chain_changes_require_executable_surface",
