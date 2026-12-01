@@ -11,8 +11,8 @@ type threadHistoryProjectionRepair struct {
 	diagnostics *AIAgentTaskThreadQueueDiagnostics
 }
 
-func (s *PersistentAIAgentClientStore) reconcileThreadHistoryProjections(ctx context.Context, principal AuthorizationResult, taskID string, reader AssignmentProjectionReader) (bool, error) {
-	candidates, version, err := s.threadHistoryReconcileCandidates(ctx, principal, taskID)
+func (s *PersistentAIAgentClientStore) reconcileThreadHistoryProjections(ctx context.Context, principal AuthorizationResult, taskID string, reader AssignmentProjectionReader, inactive *threadHistoryInactiveRead) (bool, error) {
+	candidates, version, err := s.threadHistoryReconcileCandidates(ctx, principal, taskID, inactive)
 	if err != nil || len(candidates) == 0 {
 		return false, err
 	}
@@ -46,7 +46,7 @@ func (s *PersistentAIAgentClientStore) reconcileThreadHistoryProjections(ctx con
 	return true, s.saveThreadHistorySnapshot(ctx)
 }
 
-func (s *PersistentAIAgentClientStore) threadHistoryReconcileCandidates(ctx context.Context, principal AuthorizationResult, taskID string) ([]AIAgentTaskThreadRecord, int64, error) {
+func (s *PersistentAIAgentClientStore) threadHistoryReconcileCandidates(ctx context.Context, principal AuthorizationResult, taskID string, inactive *threadHistoryInactiveRead) ([]AIAgentTaskThreadRecord, int64, error) {
 	if err := s.lockThreadHistoryOperation(ctx); err != nil {
 		return nil, 0, err
 	}
@@ -54,5 +54,14 @@ func (s *PersistentAIAgentClientStore) threadHistoryReconcileCandidates(ctx cont
 	if err := s.reloadThreadHistorySnapshot(ctx); err != nil {
 		return nil, 0, err
 	}
-	return s.reconcilableActiveTaskThreadProjectionCandidates(principal, taskID), s.version, nil
+	candidates := s.reconcilableActiveTaskThreadProjectionCandidates(principal, taskID)
+	// Project the same snapshot before leaving the operation queue when no repair can run.
+	if len(candidates) == 0 && inactive != nil {
+		if timing := threadHistoryTimingFromContext(ctx); timing != nil {
+			timing.advance("thread_history")
+		}
+		inactive.response, inactive.err = s.DevelopmentAIAgentClientStore.ListAIAgentTaskThreadHistory(ctx, principal, taskID)
+		inactive.ready = true
+	}
+	return candidates, s.version, nil
 }

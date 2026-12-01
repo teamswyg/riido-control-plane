@@ -37,12 +37,16 @@ func (s Server) handleAIAgentClientTaskThreadsV3(w http.ResponseWriter, r *http.
 		return
 	}
 	timing.advance("projection_reconcile")
-	if err := s.reconcileAIAgentThreadHistory(ctx, principal, taskID); err != nil {
+	var inactive threadHistoryInactiveRead
+	if err := s.reconcileAIAgentThreadHistory(ctx, principal, taskID, &inactive); err != nil {
 		writeThreadProjectionError(w, r, err)
 		return
 	}
-	timing.advance("thread_history")
-	response, err := s.aiAgent.ListAIAgentTaskThreadHistory(ctx, principal, taskID)
+	response, err := inactive.response, inactive.err
+	if !inactive.ready {
+		timing.advance("thread_history")
+		response, err = s.aiAgent.ListAIAgentTaskThreadHistory(ctx, principal, taskID)
+	}
 	if err != nil {
 		logRequestFailure(r, "thread_history", err)
 		writeError(w, http.StatusBadRequest, err.Error())
