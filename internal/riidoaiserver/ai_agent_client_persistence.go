@@ -58,6 +58,7 @@ type PersistentAIAgentClientStore struct {
 	*DevelopmentAIAgentClientStore
 	snapshotStore                 AIAgentClientSnapshotStore
 	operationMu                   aiAgentOperationMutex
+	workspaceProfileReads         workspaceProfileReadQueue
 	version                       int64
 	snapshotReloadMu              sync.Mutex
 	snapshotReloadInterval        time.Duration
