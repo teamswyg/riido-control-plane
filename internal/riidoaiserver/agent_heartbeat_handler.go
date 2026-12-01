@@ -9,7 +9,8 @@ func (s Server) handleAgentHeartbeat(w http.ResponseWriter, r *http.Request, age
 		writeError(w, http.StatusServiceUnavailable, "assignment store is not configured")
 		return
 	}
-	if _, ok := s.authorizeRequest(w, r, AuthorizationRequest{Resource: AuthorizationResourceAgent, Action: AuthorizationActionHeartbeat, AgentID: agentID}); !ok {
+	principal, ok := s.authorizeRequest(w, r, AuthorizationRequest{Resource: AuthorizationResourceAgent, Action: AuthorizationActionHeartbeat, AgentID: agentID})
+	if !ok {
 		return
 	}
 	var req AgentHeartbeatRequest
@@ -17,13 +18,18 @@ func (s Server) handleAgentHeartbeat(w http.ResponseWriter, r *http.Request, age
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if err := validateHeartbeatAuthorization(principal, agentID, req); err != nil {
+		writeError(w, http.StatusForbidden, "forbidden")
+		return
+	}
 	var response AgentHeartbeatResponse
 	var events []TaskEvent
 	var err error
+	ctx := deviceHeartbeatContext(r.Context(), principal)
 	if heartbeatStore, ok := s.assignment.(AssignmentHeartbeatEventStore); ok {
-		response, events, err = heartbeatStore.HeartbeatAgentWithEvents(r.Context(), agentID, req)
+		response, events, err = heartbeatStore.HeartbeatAgentWithEvents(ctx, agentID, req)
 	} else {
-		response, err = s.assignment.HeartbeatAgent(r.Context(), agentID, req)
+		response, err = s.assignment.HeartbeatAgent(ctx, agentID, req)
 	}
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())

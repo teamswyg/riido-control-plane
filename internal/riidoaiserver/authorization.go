@@ -60,6 +60,7 @@ type AuthorizationRequest struct {
 }
 
 type AuthorizationResult struct {
+	heartbeatBinding            *AgentRuntimeBinding
 	executionCoverageGeneration string
 	credentialGeneration        string
 	PrincipalID                 string

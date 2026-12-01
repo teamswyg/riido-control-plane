@@ -12,9 +12,9 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 - loop registry: `docs/30-architecture/loop-registry.riido.json`
 - chains: `301`
 - claim refs: `485`
-- change refs: `3255`
+- change refs: `3259`
 - verifier refs: `1974`
-- evidence refs: `876`
+- evidence refs: `878`
 
 ## Compiled Chain Summary
 
@@ -25,7 +25,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 
 | Next Loop | Chains | Claims | Changes | Verifiers | Evidence |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `closed_loop_candidate` | `197` | `306` | `2097` | `1199` | `549` |
+| `closed_loop_candidate` | `197` | `306` | `2101` | `1199` | `551` |
 | `control_plane_performance_harness` | `32` | `37` | `248` | `263` | `81` |
 | `ai_thread_history` | `26` | `46` | `453` | `248` | `80` |
 | `operational_readiness_release_harness` | `22` | `40` | `179` | `107` | `69` |
@@ -283,7 +283,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | `assignment_journal_startup_pressure_evidence_loop` | `2` | `5` | `4` | `4` | `closed_loop_candidate` |
 | `cross_account_device_connection_grant_loop` | `2` | `11` | `4` | `6` | `closed_loop_candidate` |
 | `runtime_liveness_heartbeat_jitter_loop` | `2` | `4` | `4` | `2` | `closed_loop_candidate` |
-| `daemon_poll_durable_binding_liveness_loop` | `2` | `8` | `4` | `3` | `closed_loop_candidate` |
+| `daemon_poll_durable_binding_liveness_loop` | `2` | `12` | `4` | `5` | `closed_loop_candidate` |
 | `sse_last_event_id_reconnect_loop` | `4` | `41` | `25` | `26` | `closed_loop_candidate` |
 | `closed_loop_candidate_review_expiry_recovery_loop` | `2` | `12` | `5` | `10` | `closed_loop_candidate_decision` |
 | `repository_readme_native_ci_parity_loop` | `1` | `5` | `3` | `4` | `closed_loop_candidate` |

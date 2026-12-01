@@ -9,7 +9,7 @@ func (s *Store) HeartbeatAgent(ctx context.Context, agentID string, req AgentHea
 
 func (s *Store) HeartbeatAgentWithEvents(ctx context.Context, agentID string, req AgentHeartbeatRequest) (AgentHeartbeatResponse, []TaskEvent, error) {
 	reply := make(chan heartbeatResult, 1)
-	if err := s.send(ctx, heartbeatCmd{agentID: agentID, req: req, reply: reply}); err != nil {
+	if err := s.send(ctx, heartbeatCmd{ctx: ctx, agentID: agentID, req: req, reply: reply}); err != nil {
 		return AgentHeartbeatResponse{}, nil, err
 	}
 	select {
