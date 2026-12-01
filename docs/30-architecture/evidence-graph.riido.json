@@ -22826,6 +22826,22 @@
         {
           "kind": "manifest",
           "path": "docs/30-architecture/evidence-graph.riido.json"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/device_heartbeat_authorization.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_device_heartbeat_read.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/device_heartbeat_authorization_registry_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/device_heartbeat_authorization_lock_test.go"
         }
       ],
       "verifiers": [
@@ -22859,6 +22875,14 @@
           "kind": "artifact",
           "path": "staging-daemon-poll-durable-binding-long-window-2026-07-16",
           "redacted": true
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/device_heartbeat_authorization_registry_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/device_heartbeat_authorization_lock_test.go"
         }
       ],
       "decision": "Keep client-visible runtime liveness and daemon agent-binding discovery time-sensitive, but authenticate poll, heartbeat, provider-status, and agent-event calls through a separate durable binding lookup. The lookup ignores only elapsed heartbeat age and still requires the current stored agent/runtime/device/daemon relationship plus explicit online/detected state. No endpoint, payload, credential, assignment, or SSE contract changes. RIID-8932 specializes device-authenticated heartbeat only: the split reader excludes history, verifies the committed authority envelope and hashes, and the actor consumes the request-scoped verified binding. Other transports use their existing registry. The reader does not mutate shared state, migrate legacy storage, change deadlines, or claim full production resolution from local tests.",
