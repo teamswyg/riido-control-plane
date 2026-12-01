@@ -74,12 +74,3 @@ func (s Server) scheduleCommentStatusReactions(ctx context.Context, principal Au
 	}()
 	return job.done
 }
-
-func (s Server) syncCommentStatusReactions(ctx context.Context, principal AuthorizationResult, taskID string) {
-	done := s.scheduleCommentStatusReactions(ctx, principal, taskID)
-	select {
-	case <-done:
-	case <-ctx.Done():
-	case <-time.After(3 * time.Second):
-	}
-}
