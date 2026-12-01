@@ -22,7 +22,7 @@ func (t *threadHistoryTiming) advance(next string) {
 		t.reconcile = elapsed - t.auth
 	case "thread_history":
 		t.history = elapsed - t.auth - t.reconcile
-	case "reaction_sync":
+	case "reaction_schedule":
 		t.reaction = elapsed - t.auth - t.reconcile - t.history
 	}
 	t.stage = next

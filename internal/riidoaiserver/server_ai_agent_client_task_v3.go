@@ -46,8 +46,8 @@ func (s Server) handleAIAgentClientTaskThreadsV3(w http.ResponseWriter, r *http.
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	timing.advance("reaction_sync")
-	s.syncCommentStatusReactions(r.Context(), principal, taskID)
+	timing.advance("reaction_schedule")
+	s.scheduleCommentStatusReactions(r.Context(), principal, taskID)
 	timing.advance("response")
 	s.repairAgentCommentCount(r.Context(), principal.WorkspaceID, taskID)
 	writeJSON(w, http.StatusOK, response)
