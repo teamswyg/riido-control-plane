@@ -42,7 +42,9 @@ func (s *DevelopmentAIAgentClientStore) FindTaskRequestReceipt(ctx context.Conte
 }
 
 func (s *PersistentAIAgentClientStore) FindTaskRequestReceipt(ctx context.Context, principal AuthorizationResult, taskID string, req AssignAIAgentTaskRequest) (AIAgentTaskActionResponse, bool, error) {
-	s.operationMu.Lock()
+	if err := s.operationMu.lockContext(ctx); err != nil {
+		return AIAgentTaskActionResponse{}, false, err
+	}
 	defer s.operationMu.Unlock()
 	s.snapshotReloadMu.Lock()
 	s.snapshotLastReloadAt = time.Time{}
