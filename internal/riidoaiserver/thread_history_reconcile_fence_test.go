@@ -37,7 +37,7 @@ func TestHistoryReconcileRevalidatesChangedAssignment(t *testing.T) {
 			ID: id, TaskID: taskID, AgentID: agentID, State: AssignmentCompleted,
 		}}, true, nil
 	})
-	changed, err := store.reconcileThreadHistoryProjections(t.Context(), principal, taskID, reader)
+	changed, err := store.reconcileThreadHistoryProjections(t.Context(), principal, taskID, reader, nil)
 	if err != nil || changed || len(calls) != 2 || calls[1] != "new-assignment" {
 		t.Fatalf("stale projection was not discarded: changed=%t calls=%v err=%v", changed, calls, err)
 	}
