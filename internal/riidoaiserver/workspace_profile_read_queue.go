@@ -8,10 +8,9 @@ import (
 const maxWorkspaceProfileReadGroup = 16
 
 type workspaceProfileRead struct {
-	ctx        context.Context
-	principal  AuthorizationResult
-	reconciler AssignmentProjectionReader
-	result     chan workspaceProfileReadResult
+	ctx       context.Context
+	principal AuthorizationResult
+	result    chan workspaceProfileReadResult
 }
 
 type workspaceProfileReadResult struct {
@@ -25,9 +24,8 @@ type workspaceProfileReadGroup struct {
 }
 
 type workspaceProfileReadQueue struct {
-	readGate chan struct{}
-	mu       sync.Mutex
-	open     *workspaceProfileReadGroup
+	mu   sync.Mutex
+	open *workspaceProfileReadGroup
 }
 
 func (q *workspaceProfileReadQueue) join(read workspaceProfileRead) (group *workspaceProfileReadGroup, leader bool) {
@@ -52,24 +50,4 @@ func (q *workspaceProfileReadQueue) close(group *workspaceProfileReadGroup) []wo
 		q.open = nil
 	}
 	return group.readers
-}
-
-func (q *workspaceProfileReadQueue) acquire(ctx context.Context) (func(), error) {
-	q.mu.Lock()
-	if q.readGate == nil {
-		q.readGate = make(chan struct{}, 1)
-	}
-	gate := q.readGate
-	q.mu.Unlock()
-	select {
-	case gate <- struct{}{}:
-		release := func() { <-gate }
-		if err := ctx.Err(); err != nil {
-			release()
-			return nil, err
-		}
-		return release, nil
-	case <-ctx.Done():
-		return nil, ctx.Err()
-	}
 }
