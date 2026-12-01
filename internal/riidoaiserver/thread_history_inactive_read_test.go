@@ -20,8 +20,10 @@ func TestInactiveThreadHistoryUsesSameSnapshotForReconcileAndRead(t *testing.T) 
 	}); err != nil {
 		t.Fatal(err)
 	}
-	completed := TaskEvent{TaskID: fixture.taskID, AssignmentID: action.AssignmentID, AgentID: action.AgentID,
-		State: AssignmentCompleted, Type: EventAssignmentCompleted, Message: "completed fixture result"}
+	completed := TaskEvent{
+		TaskID: fixture.taskID, AssignmentID: action.AssignmentID, AgentID: action.AgentID,
+		State: AssignmentCompleted, Type: EventAssignmentCompleted, Message: "completed fixture result",
+	}
 	if err := fixture.client.RecordAIAgentAssignmentEvent(t.Context(), action.AgentID, AgentEventRequest{}, completed); err != nil {
 		t.Fatal(err)
 	}

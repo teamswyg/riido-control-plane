@@ -2079,7 +2079,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "685ec72edec418d18720e86b114bde3e4abbf8c7e71ba000fe6c02cc31b5d76b"
+      "semantic_hash": "b6719ce88a052625f2eede86bacd250ab85445c6dbae3b35a3811fb0898c0980"
     },
     {
       "id": "closed_loop_candidates_must_carry_adoption_plan",
@@ -2417,7 +2417,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "33d643ab9d356c29767b8cef8612f0a486a51b895380bc84a9ffe1b8e3588405"
+      "semantic_hash": "2191b4104136924b4f1d58df307ed314ce7e84806304dca7eb0a2cd75a4f5fea"
     },
     {
       "id": "loop_evidence_artifacts_must_have_refresh_owners",
