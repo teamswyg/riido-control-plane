@@ -50,7 +50,12 @@ func (s Server) deliverCommentInvocationStages(ctx context.Context, principal Au
 	}
 	response, err = s.aiAgent.CreateAIAgentTaskAgentAssignment(ctx, principal, evidence.TaskID, request)
 	if err != nil {
-		s.recoverTaskAgentPublication(ctx, assignment, creationReceipt)
+		// The comment outbox retries the same durable request. A transport timeout
+		// is not a user stop: rolling back its generation cancels the execution and
+		// leaves every retry with an idempotent assignment but an invalid fence.
+		if !retryableCommentPublication(err) {
+			s.recoverTaskAgentPublication(ctx, assignment, creationReceipt)
+		}
 		return AIAgentTaskActionResponse{}, withFailureStage("client_assignment", err)
 	}
 	if request.commentInvocation == nil || request.commentInvocation.OriginAssignmentID == "" {
