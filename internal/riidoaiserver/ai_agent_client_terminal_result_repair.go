@@ -27,12 +27,8 @@ func taskThreadNeedsCompletedResult(thread AIAgentTaskThreadRecord) bool {
 // Repair only the missing result of the same closed execution. Agent status may
 // already belong to another task, and the original completion timestamp is kept.
 func (s *DevelopmentAIAgentClientStore) repairCompletedTaskThreadResultLocked(thread AIAgentTaskThreadRecord, message string, metadata map[string]string) bool {
-	if !taskThreadNeedsCompletedResult(thread) {
-		return false
-	}
-	response := assignmentEventActionResponse(thread, AssignmentCompleted, message, metadata)
-	if clientVisibleTaskThreadText(response.ResultMessage) == "" ||
-		(clientVisibleTaskThreadText(response.ResultMessage) == clientMessageTaskCompleted && !assignmentMetadataNeedsInput(metadata)) {
+	response, changed := completedTaskThreadResultResponse(thread, message, metadata)
+	if !changed {
 		return false
 	}
 	threads := s.taskThreads[thread.TaskID]
@@ -50,4 +46,13 @@ func (s *DevelopmentAIAgentClientStore) repairCompletedTaskThreadResultLocked(th
 		return true
 	}
 	return false
+}
+
+func completedTaskThreadResultResponse(thread AIAgentTaskThreadRecord, message string, metadata map[string]string) (AIAgentTaskActionResponse, bool) {
+	if !taskThreadNeedsCompletedResult(thread) {
+		return AIAgentTaskActionResponse{}, false
+	}
+	response := assignmentEventActionResponse(thread, AssignmentCompleted, message, metadata)
+	text := clientVisibleTaskThreadText(response.ResultMessage)
+	return response, text != "" && (text != clientMessageTaskCompleted || assignmentMetadataNeedsInput(metadata))
 }

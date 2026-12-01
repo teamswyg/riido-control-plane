@@ -5,7 +5,12 @@ import (
 	"time"
 )
 
-func (s *DynamoDBAIAgentClientSnapshot) load(ctx context.Context, credentials AWSCredentials) (snapshot AIAgentClientSnapshot, ok bool, err error) {
+func (s *DynamoDBAIAgentClientSnapshot) load(ctx context.Context, credentials AWSCredentials) (AIAgentClientSnapshot, bool, error) {
+	return s.loadSnapshot(ctx, credentials, true)
+}
+
+// A read-only caller must not migrate a legacy item or publish actor-owned baselines.
+func (s *DynamoDBAIAgentClientSnapshot) loadSnapshot(ctx context.Context, credentials AWSCredentials, updateBaseline bool) (snapshot AIAgentClientSnapshot, ok bool, err error) {
 	startedAt := time.Now()
 	var snapshotBytes int64
 	defer func() {
@@ -20,6 +25,9 @@ func (s *DynamoDBAIAgentClientSnapshot) load(ctx context.Context, credentials AW
 		return AIAgentClientSnapshot{}, false, nil
 	}
 	if dynamoDBAIAgentClientSnapshotItemIsLegacy(current) {
+		if !updateBaseline {
+			return AIAgentClientSnapshot{}, false, nil
+		}
 		return s.loadLegacySnapshot(ctx, current, credentials)
 	}
 	if !isAtomic {
@@ -32,7 +40,9 @@ func (s *DynamoDBAIAgentClientSnapshot) load(ctx context.Context, credentials AW
 	if err != nil {
 		return AIAgentClientSnapshot{}, false, err
 	}
-	s.partHashes = dynamoDBAIAgentClientSnapshotPartHashes(items)
-	s.onboardingBaseline = onboardingOwnedSnapshot(snapshot)
+	if updateBaseline {
+		s.partHashes = dynamoDBAIAgentClientSnapshotPartHashes(items)
+		s.onboardingBaseline = onboardingOwnedSnapshot(snapshot)
+	}
 	return snapshot, true, nil
 }

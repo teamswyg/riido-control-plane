@@ -20,20 +20,8 @@ func (s *DevelopmentAIAgentClientStore) applyAssignmentProjectionToTaskThread(th
 			return s.repairCompletedTaskThreadProjectionLocked(previous, projection)
 		}
 		s.ensureTaskThreadAgentSnapshotLocked(&threads[i], threads[i].StartedAt)
-		message, metadata := assignmentProjectionTerminalResult(projection)
-		response := assignmentEventActionResponse(threads[i], projection.Assignment.State, message, metadata)
-
-		if projection.Assignment.State == AssignmentRunning && projection.Assignment.ConfirmationReason.Valid() {
-			response.WorkStatus = AgentWorkStatusWaitingForUser
-			response.ConfirmationReason = string(projection.Assignment.ConfirmationReason)
-		}
-		response.AssignmentID = projection.Assignment.ID
-		if previous.AssignmentID == response.AssignmentID &&
-			previous.WorkStatus == response.WorkStatus &&
-			previous.AssignmentState == response.AssignmentState &&
-			previous.CommentKind == response.CommentKind &&
-			previous.ConfirmationReason == response.ConfirmationReason &&
-			queueDiagnosticsEqual(previous.QueueDiagnostics, diagnostics) {
+		response := activeTaskThreadProjectionResponse(threads[i], projection)
+		if !activeTaskThreadProjectionChanged(previous, response, diagnostics) {
 			return false
 		}
 		threads[i].AssignmentID = response.AssignmentID

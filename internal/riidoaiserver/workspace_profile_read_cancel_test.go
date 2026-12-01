@@ -16,11 +16,14 @@ func TestWorkspaceProfileReadGroupSurvivesLeaderCancellation(t *testing.T) {
 		t.Fatal(err)
 	}
 	store := &PersistentAIAgentClientStore{DevelopmentAIAgentClientStore: NewDevelopmentAIAgentClientStore(), snapshotStore: fixture.store}
-	store.operationMu.Lock()
+	release, err := store.workspaceProfileReads.acquire(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
 	locked := true
 	defer func() {
 		if locked {
-			store.operationMu.Unlock()
+			release()
 		}
 	}()
 	leader, cancel := context.WithCancel(t.Context())
@@ -44,7 +47,7 @@ func TestWorkspaceProfileReadGroupSurvivesLeaderCancellation(t *testing.T) {
 	if err := <-first; !errors.Is(err, context.Canceled) {
 		t.Fatalf("leader error = %v", err)
 	}
-	store.operationMu.Unlock()
+	release()
 	locked = false
 	if err := <-second; err != nil {
 		t.Fatalf("follower failed after leader cancellation: %v", err)
