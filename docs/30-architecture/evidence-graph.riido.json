@@ -30007,6 +30007,64 @@
       ],
       "decision": "The regression now preserves pending requests and the first explicit decision across replicas and restart. Concurrent cancellation, expiry, wrong-agent creation, storage failures, DynamoDB conditions and HTTP error classification have focused coverage. Existing daemon retry bounds remain unchanged. Rollout and a fresh native execution must be verified after old replicas drain; lost memory-only requests are not inferred or auto-approved. Shared API and generated evidence updates do not change other thread history behavior.",
       "next_loop": "ai_thread_history"
+    },
+    {
+      "id": "comment_publication_timeout_retry_20261201",
+      "observation": "The Dynamo-backed HTTP regression reproduces a comment publication timeout cancelling an already durable queued execution. Publication recovery rolls back its generation, while retry reuses the same request identity and cannot publish against that old fence. The in-memory store does not reproduce this failure.",
+      "hypothesis": "Preserve durable execution and generation on deadline, request cancellation and transport timeout so the existing comment outbox can retry the same identity. Let cancelled receipt, publication and event projection operations leave the snapshot lock queue. Distinguish lock wait from membership processing using bounded timing fields.",
+      "claims": [
+        "thread_history_must_keep_user_followups",
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_delivery_assignment.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_publication_retry.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/task_request_receipts.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistent_method_create_ai_agent_task_agent_assignment.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistent_method_record_ai_agent_assignment_event.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/task_agent_publication_timing.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_publication_timeout_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_publication_lock_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_publication_retry_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "A fresh process retries the same comment with one execution ID and conversation after a timeout; queued, running, completed and explicitly cancelled states are preserved. Context cancellation exits the lock queue without waiting for its owner. Authorization and membership rejection retain existing recovery. No schema changes, deadline expansion or automatic resurrection of historical cancellations. Full Go and focused race tests pass locally; CI and production rollout remain separate checks. Timing establishes future latency attribution rather than claiming a measured historical mutex duration.",
+      "next_loop": "ai_thread_history"
     }
   ],
   "loop": {
