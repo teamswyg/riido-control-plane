@@ -37,7 +37,7 @@ func (s Server) handleAIAgentClientTaskThreadsV3(w http.ResponseWriter, r *http.
 		return
 	}
 	timing.advance("projection_reconcile")
-	if err := s.reconcileAIAgentTaskThreadProjections(ctx, principal, taskID); err != nil {
+	if err := s.reconcileAIAgentThreadHistory(ctx, principal, taskID); err != nil {
 		writeThreadProjectionError(w, r, err)
 		return
 	}
