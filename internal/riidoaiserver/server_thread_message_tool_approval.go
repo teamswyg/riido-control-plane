@@ -12,7 +12,12 @@ func (s Server) createThreadMessageToolApprovalDecision(
 	threadID string,
 	req CreateAIAgentTaskThreadMessageRequest,
 ) (AIAgentTaskActionResponse, bool, error) {
-	if !threadMessageApprovesToolApproval(req.Body) {
+	decisionKind, expectedStatus := ApprovalDecisionApprove, ApprovalApproved
+	reason := "approved from AI agent thread message"
+	if threadMessageDeniesToolApproval(req.Body) {
+		decisionKind, expectedStatus = ApprovalDecisionDeny, ApprovalDenied
+		reason = "denied from AI agent thread message"
+	} else if !threadMessageApprovesToolApproval(req.Body) {
 		return AIAgentTaskActionResponse{}, false, nil
 	}
 	store, ok := s.assignment.(AssignmentToolApprovalStore)
@@ -48,16 +53,16 @@ func (s Server) createThreadMessageToolApprovalDecision(
 	decision := ToolApprovalDecision{
 		ApprovalID:   approval.ApprovalID,
 		AssignmentID: approval.AssignmentID,
-		Decision:     ApprovalDecisionApprove,
+		Decision:     decisionKind,
 		DecidedBy:    principal.PrincipalID,
-		Reason:       "approved from AI agent thread message",
+		Reason:       reason,
 	}
 	result, saved, err := store.DecideToolApproval(ctx, taskID, decision)
 	if err != nil {
 		return AIAgentTaskActionResponse{}, true, err
 	}
-	if result.Status != ApprovalApproved || saved == nil {
-		return AIAgentTaskActionResponse{}, true, errors.New("tool approval was not approved")
+	if result.Status != expectedStatus || saved == nil {
+		return AIAgentTaskActionResponse{}, true, errors.New("tool approval decision was not applied")
 	}
 	req.AssignmentID = approval.AssignmentID
 	req.toolApproval = true
