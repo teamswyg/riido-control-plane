@@ -136,7 +136,8 @@
       "RIID-8803: The exact reply 승인해 approves the current pending tool in the same task thread. A question such as 승인해도 될까요? does not approve it, and an explicit reply without a pending request does not start work.",
       "RIID-6233: agent assignment-context supports explicit activity/threads/thread/body and task/comments outside saved scope. options is a bounded command-specific map; thread_id identifies a retained thread. Principal/workspace/root always come from the active assignment. Deploy monolith explicit-read producer before CP, then CLI consumer. Read audit remains public source part metadata; the internal explicit flag is not a public API field. Current viewer permission is checked again for HTTP/SSE material lists.",
       "RIID-6239: requester-authorized explicit reads accept riido-agent-explicit-read.v2 only for workspace-owned project/milestone results with an explicitly null team_id. v1 still requires a real nonempty team. Missing teams, null TASK teams, fake PM owners and unknown versions fail closed. Workspace/root/original-requester, active-run quota and current viewer authorization stay unchanged; no OAuth or legacy fallback is added.",
-      "RIID-8851: In the DynamoDB runtime, tool approval requests and explicit decisions are shared durable records, scoped by task, assignment and approval ID. Create, list, wait and decide read the same authoritative records across replicas and restarts. Conditional writes retain the first decision and fence it against the current assignment projection; cancellation, terminal state, deadlines and caller identity checks remain enforced. Storage failures never fall back to local approval or implicit permission. Dependency failures and exhausted conditional conflicts return sanitized retryable service errors, retaining the existing daemon retry bounds; validation and caller authorization errors keep their status codes. The authenticated agent must match the request agent. Local/file-only runtimes retain their snapshot path. Cross-replica decisions are observed by the next bounded long-poll read. Rolling deployment cannot reconstruct approval requests lost by an older memory-only server; never infer or replay a missing approval into a new execution."
+      "RIID-8851: In the DynamoDB runtime, tool approval requests and explicit decisions are shared durable records, scoped by task, assignment and approval ID. Create, list, wait and decide read the same authoritative records across replicas and restarts. Conditional writes retain the first decision and fence it against the current assignment projection; cancellation, terminal state, deadlines and caller identity checks remain enforced. Storage failures never fall back to local approval or implicit permission. Dependency failures and exhausted conditional conflicts return sanitized retryable service errors, retaining the existing daemon retry bounds; validation and caller authorization errors keep their status codes. The authenticated agent must match the request agent. Local/file-only runtimes retain their snapshot path. Cross-replica decisions are observed by the next bounded long-poll read. Rolling deployment cannot reconstruct approval requests lost by an older memory-only server; never infer or replay a missing approval into a new execution.",
+      "RIID-8931: The whole-message reply 거절합니다, deny or reject denies the current pending tool approval in the same task thread using the existing deny decision. Questions, quoted/code examples and general follow-up instructions are not decisions. The same-Agent mention, authorization, task/thread/assignment/approval identity, expiry and terminal guards remain unchanged. A denial without a pending request never starts work. Approval phrases and permissions are unchanged."
     ]
   },
   "thread_history_v3_frontend": {
@@ -1164,6 +1165,14 @@
         "enrollmentSecurityActions",
         "bootstrapPolicyAction",
         "deviceBootstrapRecordAction"
+      ]
+    },
+    {
+      "name": "thread-message-tool-denial-regressions",
+      "file": "internal/riidoaiserver/tool_approval_thread_message_deny_test.go",
+      "contains": [
+        "TestHTTPThreadMessageDeniesPendingToolApproval",
+        "TestHTTPThreadMessageDenialWithoutPendingDoesNotCreateWork"
       ]
     }
   ],
