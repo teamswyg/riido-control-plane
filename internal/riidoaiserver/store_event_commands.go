@@ -16,6 +16,7 @@ type eventResult struct {
 }
 
 type heartbeatCmd struct {
+	ctx     context.Context
 	agentID string
 	req     AgentHeartbeatRequest
 	reply   chan heartbeatResult

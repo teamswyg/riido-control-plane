@@ -87,7 +87,7 @@ func (s *Store) loop(state storeState) {
 			response, err := s.commitLegacyAgentEvent(msg.ctx, &state, msg.agentID, msg.req, msg.approval)
 			msg.reply <- eventResult{response: response, err: err}
 		case heartbeatCmd:
-			response, mutations, err := s.handleHeartbeat(&state, msg.agentID, msg.req)
+			response, mutations, err := s.handleHeartbeat(msg.ctx, &state, msg.agentID, msg.req)
 			if err == nil && len(mutations) > 0 {
 				for _, mutation := range mutations {
 					err = s.saveOperation(&state, mutation.operationType, mutation.assignment, mutation.events)
