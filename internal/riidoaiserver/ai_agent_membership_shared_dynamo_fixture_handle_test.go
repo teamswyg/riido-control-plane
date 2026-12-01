@@ -38,7 +38,6 @@ func (f *membershipSharedDynamoFixture) handle(t *testing.T, w http.ResponseWrit
 	f.mu.Lock()
 	receiptHook, ownedReadHook, recoveryHook := f.beforeReceiptQuery, f.beforeOwnedSnapshotRead, f.beforePublicationRecovery
 	generationHook := f.beforeGenerationRead
-	fullSnapshotHook := f.beforeFullSnapshotRead
 	f.mu.Unlock()
 	if r.Header.Get("X-Amz-Target") == dynamoDBGetItemTarget && p.Key["sk"]["S"] == taskAgentGenerationSK && generationHook != nil {
 		generationHook()
@@ -49,11 +48,6 @@ func (f *membershipSharedDynamoFixture) handle(t *testing.T, w http.ResponseWrit
 	if r.Header.Get("X-Amz-Target") == dynamoDBSnapshotTransactGetTarget && len(p.TransactItems) == len(membershipSnapshotReadKeys(r.Context())) && ownedReadHook != nil {
 		ownedReadHook()
 	}
-	if r.Header.Get("X-Amz-Target") == dynamoDBSnapshotTransactGetTarget &&
-		len(p.TransactItems) == 1+len(dynamoDBAIAgentClientSnapshotPartNames) && fullSnapshotHook != nil {
-		fullSnapshotHook()
-	}
-
 	if r.Header.Get("X-Amz-Target") == dynamoDBTransactWriteTarget && recoveryHook != nil {
 		for _, action := range p.TransactItems {
 			if action.Put != nil && action.Put.ConditionExpression == "assignment_state = :observed_state AND last_event_seq = :observed_seq" {
