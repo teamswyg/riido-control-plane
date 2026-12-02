@@ -60,6 +60,14 @@
         {
           "kind": "code",
           "path": "internal/riidoaiserver/device_enrollment_coverage_authority.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/thread_history_reconcile.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistent_method_list_ai_agent_task_thread_history.go"
         }
       ],
       "verifiers": [
@@ -94,6 +102,10 @@
         {
           "kind": "test",
           "path": "cmd/riido_ai_server/execution_coverage_session_fence_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/external_session_inactive_http_test.go"
         }
       ],
       "evidence": [
@@ -103,7 +115,7 @@
           "redacted": true
         }
       ],
-      "decision": "Expose the job to its approving user only through a current task permission check. Keep only a forked session summary recoverable and record logout, target deletion and loss of membership separately. Unreadable success responses and unrecognized denial responses keep the job eligible for retry. Serializer and Dynamo HTTP tests cover competing writes, process restart, denial and replay. Deployment also requires the monolith authority and fleet-wide native fencing. The execution coverage assignment factory must preserve the same native fence as the ordinary runtime. The startup regression test enables both coverage and CLI session writes and starts their worker through the runtime configuration.",
+      "decision": "Expose the job to its approving user only through a current task permission check. Keep only a forked session summary recoverable and record logout, target deletion and loss of membership separately. Unreadable success responses and unrecognized denial responses keep the job eligible for retry. Serializer and Dynamo HTTP tests cover competing writes, process restart, denial and replay. Deployment also requires the monolith authority and fleet-wide native fencing. The execution coverage assignment factory must preserve the same native fence as the ordinary runtime. The startup regression test enables both coverage and CLI session writes and starts their worker through the runtime configuration. Include applied summaries after projecting a completed task from the snapshot. The public CLI route test checks exactly one authored message when no assignment needs repair.",
       "next_loop": "closed_loop_candidate"
     },
     {
