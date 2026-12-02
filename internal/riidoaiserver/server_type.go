@@ -6,6 +6,8 @@ import (
 )
 
 type ServerConfig struct {
+	CLIJobReadTokenHash      [32]byte
+	SessionWriteAuthorizer   SessionWriteAuthorizer
 	CLIThreadReadAuthorizer  RequestAuthorizer
 	CLIAgentReadAuthorizer   RequestAuthorizer
 	CLIInstallationService   CLIInstallationServiceConfig

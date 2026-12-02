@@ -7,6 +7,8 @@ import (
 )
 
 type runtimeConfig struct {
+	CLIJobReadTokenHash         [32]byte
+	SessionWriteAuthorizer      riidoaiserver.SessionWriteAuthorizer
 	CLIThreadReadAuthorizer     riidoaiserver.RequestAuthorizer
 	CLIAgentReadAuthorizer      riidoaiserver.RequestAuthorizer
 	ExecutionCoverageEnrollment bool

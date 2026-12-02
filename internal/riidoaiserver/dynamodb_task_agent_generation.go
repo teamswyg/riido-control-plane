@@ -56,6 +56,13 @@ func (s *DynamoDBAssignmentOperationStore) saveTaskAgentCreation(ctx context.Con
 		}
 		items = append(items, dynamoDBTransactWriteItem{Put: &dynamoDBTransactWritePutAction{TableName: s.tableName, Item: history, ConditionExpression: "attribute_not_exists(pk) AND attribute_not_exists(sk)"}})
 	}
+	if s.enableExternalSessionFence && record.Assignment.ResumeSessionID != "" {
+		claim, err := s.nativeSessionCreationClaim(ctx, record.Assignment, credentials)
+		if err != nil {
+			return err
+		}
+		items = append(items, claim)
+	}
 	payload, err := json.Marshal(struct{ TransactItems []dynamoDBTransactWriteItem }{items})
 	if err != nil {
 		return err

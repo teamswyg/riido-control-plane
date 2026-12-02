@@ -61,5 +61,5 @@ func runtimeCLIAgentRead(config runtimeConfig) (runtimeConfig, error) {
 		return runtimeConfig{}, err
 	}
 	config.CLIAgentReadAuthorizer = authorizer
-	return config, nil
+	return runtimeCLISessionWrite(config)
 }

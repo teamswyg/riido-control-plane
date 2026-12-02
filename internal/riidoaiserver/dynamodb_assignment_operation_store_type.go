@@ -6,6 +6,7 @@ import (
 )
 
 type DynamoDBAssignmentOperationStoreConfig struct {
+	EnableExternalSessionFence       bool
 	EnableAssignmentContextRetention bool
 	EnableAgentHistory               bool
 	Region                           string
@@ -18,6 +19,7 @@ type DynamoDBAssignmentOperationStoreConfig struct {
 }
 
 type DynamoDBAssignmentOperationStore struct {
+	enableExternalSessionFence       bool
 	dashboardTerminalTimes           dashboardTerminalCache
 	executionCoverageAuthority       *DynamoDBAIAgentClientSnapshot
 	enableAssignmentContextRetention bool

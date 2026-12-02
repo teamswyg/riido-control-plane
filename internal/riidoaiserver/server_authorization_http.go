@@ -36,6 +36,10 @@ func (s Server) authorizeAIAgentClient(w http.ResponseWriter, r *http.Request, r
 }
 
 func (s Server) authorizeRequest(w http.ResponseWriter, r *http.Request, req AuthorizationRequest) (AuthorizationResult, bool) {
+	if hasExternalSessionCredential(r) {
+		writeError(w, 403, "forbidden")
+		return AuthorizationResult{}, false
+	}
 	if result, handled := s.authorizeCLIAgentRead(w, r, req); handled {
 		return result, result.PrincipalID != ""
 	}
