@@ -3,14 +3,14 @@ package main
 import (
 	"crypto/sha256"
 	"fmt"
-	"github.com/teamswyg/riido-control-plane/internal/riidoaiserver"
 	"os"
 	"strings"
+
+	"github.com/teamswyg/riido-control-plane/internal/riidoaiserver"
 )
 
 func runtimeCLISessionWrite(config runtimeConfig) (runtimeConfig, error) {
-	const prefix = "RIIDO_AI_SERVER_CLI_SESSION_WRITE_"
-	switch os.Getenv(prefix + "ENABLED") {
+	switch os.Getenv("RIIDO_AI_SERVER_CLI_SESSION_WRITE_ENABLED") {
 	case "", "false":
 		return config, nil
 	case "true":
@@ -20,7 +20,7 @@ func runtimeCLISessionWrite(config runtimeConfig) (runtimeConfig, error) {
 	if os.Getenv("RIIDO_AI_SERVER_CLI_NATIVE_SESSION_FENCE") != "true" {
 		return runtimeConfig{}, fmt.Errorf("session writes require the shared native session fence")
 	}
-	credential := os.Getenv(prefix + "SERVICE_TOKEN")
+	credential := os.Getenv("RIIDO_AI_SERVER_CLI_SESSION_WRITE_SERVICE_TOKEN")
 	for _, name := range []string{envExternalAuthzAPIKey, envCLIThreadReadServiceToken, envCLIAgentReadServiceToken} {
 		if credential == os.Getenv(name) {
 			return runtimeConfig{}, fmt.Errorf("session write requires a dedicated service credential")
@@ -43,18 +43,29 @@ func runtimeCLISessionWrite(config runtimeConfig) (runtimeConfig, error) {
 			return runtimeConfig{}, fmt.Errorf("session write requires a dedicated service credential")
 		}
 	}
-	if jobToken := os.Getenv("RIIDO_AI_SERVER_CLI_JOB_READ_SERVICE_TOKEN"); jobToken != "" {
-		if len(jobToken) < 32 || len(jobToken) > 512 || strings.IndexFunc(jobToken, func(r rune) bool { return r < 33 || r > 126 }) >= 0 || jobToken == credential || jobToken == os.Getenv(envExternalAuthzAPIKey) || jobToken == os.Getenv(envCLIThreadReadServiceToken) || jobToken == os.Getenv(envCLIAgentReadServiceToken) {
-			return runtimeConfig{}, fmt.Errorf("job status requires a dedicated service credential")
+	jobToken := os.Getenv("RIIDO_AI_SERVER_CLI_JOB_READ_SERVICE_TOKEN")
+	runToken := os.Getenv("RIIDO_AI_SERVER_CLI_RUN_READ_SERVICE_TOKEN")
+	if runToken != "" && runToken == jobToken {
+		return runtimeConfig{}, fmt.Errorf("job and run status credentials must differ")
+	}
+	for _, entry := range []struct {
+		token  string
+		target *[32]byte
+	}{{jobToken, &config.CLIJobReadTokenHash}, {runToken, &config.CLIRunReadTokenHash}} {
+		if entry.token == "" {
+			continue
 		}
-		jobDigest := fmt.Sprintf("%x", sha256.Sum256([]byte(jobToken)))
+		if len(entry.token) < 32 || len(entry.token) > 512 || strings.IndexFunc(entry.token, func(r rune) bool { return r < 33 || r > 126 }) >= 0 || entry.token == credential || entry.token == os.Getenv(envExternalAuthzAPIKey) || entry.token == os.Getenv(envCLIThreadReadServiceToken) || entry.token == os.Getenv(envCLIAgentReadServiceToken) {
+			return runtimeConfig{}, fmt.Errorf("CLI record reads require a dedicated service credential")
+		}
+		jobDigest := fmt.Sprintf("%x", sha256.Sum256([]byte(entry.token)))
 		for _, item := range creds {
-			if jobToken == strings.TrimSpace(item.Token) || strings.EqualFold(jobDigest, strings.TrimSpace(item.TokenSHA256)) {
-				return runtimeConfig{}, fmt.Errorf("job status requires a dedicated service credential")
+			if entry.token == strings.TrimSpace(item.Token) || strings.EqualFold(jobDigest, strings.TrimSpace(item.TokenSHA256)) {
+				return runtimeConfig{}, fmt.Errorf("CLI record reads require a dedicated service credential")
 			}
 		}
-		config.CLIJobReadTokenHash = sha256.Sum256([]byte(jobToken))
+		*entry.target = sha256.Sum256([]byte(entry.token))
 	}
-	config.SessionWriteAuthorizer, err = riidoaiserver.NewSessionWriteAuthorizer(os.Getenv(prefix+"MONOLITH_ORIGIN"), os.Getenv(prefix+"RESOURCE"), credential)
+	config.SessionWriteAuthorizer, err = riidoaiserver.NewSessionWriteAuthorizer(os.Getenv("RIIDO_AI_SERVER_CLI_SESSION_WRITE_MONOLITH_ORIGIN"), os.Getenv("RIIDO_AI_SERVER_CLI_SESSION_WRITE_RESOURCE"), credential)
 	return config, err
 }
