@@ -30352,6 +30352,48 @@
       ],
       "decision": "Verify route normalization, fail-closed visibility and absence of raw agent IDs, credentials and arbitrary errors in logs. Keep SSE replay behavior and log redaction rules. No performance improvement or historical root cause is claimed.",
       "next_loop": "ai_thread_history"
+    },
+    {
+      "id": "comment_publication_runtime_first_retry_20261202",
+      "observation": "RIID-8902 reproduces a durable comment assignment whose publication times out before its runtime event creates a fallback thread. Retrying the verified comment finds the assignment and returns without its source IDs or conversation; absent membership can also panic during persistent publication. The production record has the same missing-link shape, but the original event timing is not established.",
+      "hypothesis": "Before returning the existing assignment, restore only its runtime fallback thread from the verified comment invocation. Adopt verified legacy comment conversations through the existing helper, preserve explicit membership removal and all runtime result and timing fields, and append the original user history idempotently.",
+      "claims": [
+        "thread_history_must_keep_user_followups",
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_method_assign_ai_agent_task_2.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_publication_runtime_thread.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_publication_timeout_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_publication_runtime_fixture_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_publication_runtime_thread_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "The Dynamo regression fails before the fix and preserves one assignment and thread for running, completed and cancelled runtime events after retry. Focused tests also prove explicit removal and verified legacy conversation adoption. Local full Go tests passed before the equivalent fixture switch and this evidence update; current CI and deployment remain separate gates. There is no schema, timeout, authorization, provider execution, performance threshold or historical-row migration change.",
+      "next_loop": "ai_thread_history"
     }
   ],
   "loop": {

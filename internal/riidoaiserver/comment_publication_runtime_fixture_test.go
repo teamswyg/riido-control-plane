@@ -11,9 +11,10 @@ func TestCommentPublicationRetryRestoresConversationAfterRuntimeEvent(t *testing
 func projectCommentPublicationRuntimeEvent(t *testing.T, client *PersistentAIAgentClientStore, evidence verifiedCommentDelivery, assignmentID, state string) AIAgentTaskThreadRecord {
 	t.Helper()
 	eventType := EventAssignmentRunning
-	if state == "completed" {
+	switch state {
+	case "completed":
 		eventType = EventAssignmentCompleted
-	} else if state == "cancelled" {
+	case "cancelled":
 		eventType = EventAssignmentCancelled
 	}
 	err := client.RecordAIAgentAssignmentEvent(t.Context(), evidence.AgentID, AgentEventRequest{}, TaskEvent{
