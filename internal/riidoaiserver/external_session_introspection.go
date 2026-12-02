@@ -14,7 +14,7 @@ func (a *sessionTicketAuthority) AuthorizeSessionWrite(ctx context.Context, toke
 }
 
 func (a *sessionTicketAuthority) authorizeExternalJob(ctx context.Context, j externalSessionJob) (string, error) {
-	return a.checkSessionAuthority(ctx, j.ID, j.target(), "/internal/cli/session-job/authorize")
+	return a.checkSessionAuthority(ctx, j.ID, j.target(), externalJobAuthorityPath)
 }
 
 func (a *sessionTicketAuthority) checkSessionAuthority(ctx context.Context, token string, t SessionWriteTarget, path string) (string, error) {
@@ -44,7 +44,7 @@ func (a *sessionTicketAuthority) checkSessionAuthority(ctx context.Context, toke
 	}
 	defer res.Body.Close()
 	if res.StatusCode == http.StatusForbidden {
-		return "", ErrAuthorizationForbidden
+		return "", sessionAuthorityDenial(path, res.Body)
 	}
 	if res.StatusCode != http.StatusOK {
 		return "", errSessionAuthorityUnavailable

@@ -20,6 +20,77 @@
   ],
   "chains": [
     {
+      "id": "external_cli_session_summary_delivery_8945",
+      "observation": "A CLI user can continue an existing provider session outside Riido. Session ownership, durable delivery across a worker restart, and visibility of the authored summary must remain consistent with native thread history.",
+      "hypothesis": "Fence native resumes and external leases on their shared session. Recheck the approving account, installation and current task authority at delivery. Commit message identity, completion and queue removal together so replay cannot publish a second copy.",
+      "claims": [
+        "thread_history_must_keep_user_followups",
+        "execution_coverage_must_fence_installation_permission",
+        "assignment_read_scope_must_preserve_captured_leaf_authority"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/external_session_job_apply.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/external_session_job_apply_message.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/external_session_job_cancel.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/external_session_introspection.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/external_run_store.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/server_thread_message_native_resume.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/external_session_lease_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/external_session_pipeline_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/external_session_restart_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/external_session_job_denial_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/external_session_job_access_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/external_run_store_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Expose the job to its approving user only through a current task permission check. Keep only a forked session summary recoverable and record logout, target deletion and loss of membership separately. Serializer and Dynamo HTTP tests cover competing writes, process restart, denial and replay. Deployment also requires the monolith authority and fleet-wide native fencing.",
+      "next_loop": "closed_loop_candidate"
+    },
+    {
       "id": "saved_progress_record_single_parse_8840",
       "observation": "Shared snapshot loads parse each server-owned thread record and then parse the whole record again to restore saved progress display text. A native HTTP fixture CPU profile attributes substantial decode work to this repeated path.",
       "hypothesis": "Decode saved progress lines alongside the record in one pass while preserving field values, omitted/null/empty collections, duplicate-key behavior and rejection of invalid values. This reduces redundant record parsing without changing the storage format, operation locks, repair, CAS or ingress trust.",

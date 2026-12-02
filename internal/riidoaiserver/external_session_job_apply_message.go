@@ -2,7 +2,6 @@ package riidoaiserver
 
 import (
 	"context"
-	"errors"
 )
 
 func (s *DynamoDBAssignmentOperationStore) commitExternalMessage(ctx context.Context, creds AWSCredentials, authority externalJobAuthority, job *externalSessionJob, key sessionDynamoItem, owner externalSessionOwner, finish func(string, string, ...dynamoDBTransactWriteItem) error) error {
@@ -19,8 +18,8 @@ func (s *DynamoDBAssignmentOperationStore) commitExternalMessage(ctx context.Con
 		}
 	}
 	actor, err := authority.authorizeExternalJob(ctx, *job)
-	if errors.Is(err, ErrAuthorizationForbidden) || err == nil && actor != job.OwnerID {
-		return finish("failed", "permission_revoked")
+	if reason := jobAuthorityFailure(actor, job.OwnerID, err); reason != "" {
+		return finish("failed", reason)
 	}
 	if err != nil {
 		return err

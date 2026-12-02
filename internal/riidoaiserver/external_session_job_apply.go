@@ -31,8 +31,8 @@ func (s *DynamoDBAssignmentOperationStore) applyExternalSummary(ctx context.Cont
 	// Check live task membership/installation and the CP-visible thread before
 	// creating a message. Fail closed and retry transient authority outages.
 	actor, err := authority.authorizeExternalJob(ctx, job)
-	if errors.Is(err, ErrAuthorizationForbidden) || err == nil && actor != job.OwnerID {
-		return finish("failed", "permission_revoked")
+	if reason := jobAuthorityFailure(actor, job.OwnerID, err); reason != "" {
+		return finish("failed", reason)
 	}
 	if err != nil {
 		return err
