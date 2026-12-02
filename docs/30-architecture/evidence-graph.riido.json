@@ -20,6 +20,50 @@
   ],
   "chains": [
     {
+      "id": "workspace_profile_snapshot_stage_timing_8840",
+      "observation": "Shared profile snapshot reads can hold the snapshot operation queue while loading and restoring global state. Existing operation hold and HTTP measurements do not identify the internal stage responsible for that hold.",
+      "hypothesis": "Context-scoped timing of queue wait, snapshot load, native item reads, decode, restore and profile projection can identify the next response-time change while using the existing read, repair and persistence paths.",
+      "claims": [
+        "control_plane_performance_hot_paths_must_emit_evidence",
+        "onboarding_completion_must_be_durable_and_idempotent",
+        "desktop_presence_must_observe_committed_account_connections",
+        "execution_coverage_must_fence_installation_permission"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/workspace_profile_snapshot_timing.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/workspace_profile_read_group.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistence.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot_load.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/workspace_profile_snapshot_timing_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Record only profile read groups lasting at least 500 milliseconds. Log bounded stage names, duration, snapshot outcome, cancellation and trace correlation. Snapshot load includes actor wait and the nested item and decode stages. Restore and projection have separate measurements. Synchronize timing updates because a cancelled actor may finish after its caller. The native HTTP fixture checks response parity and attributes a controlled operation wait and DynamoDB read delay. These measurements guide a later performance change and do not establish a speedup or deployment acceptance.",
+      "next_loop": "closed_loop_candidate"
+    },
+    {
       "id": "riido_thread_history_no_candidate_single_operation_8842",
       "observation": "The v3 history handler reacquired the global snapshot operation queue after reconciliation found no visible candidates. A local HTTP request using the native DynamoDB fixture timed out on that second acquisition when an unrelated operation took the lock.",
       "hypothesis": "Projecting history from the already loaded snapshot under the first acquisition removes the second queue wait for requests without visible repair candidates and preserves the existing history projection and permissions.",

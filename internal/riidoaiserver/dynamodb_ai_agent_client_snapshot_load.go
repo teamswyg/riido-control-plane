@@ -11,7 +11,9 @@ func (s *DynamoDBAIAgentClientSnapshot) load(ctx context.Context, credentials AW
 	defer func() {
 		s.observeAIAgentClientSnapshot(AIAgentClientSnapshotLoad, startedAt, snapshotBytes, err)
 	}()
+	itemsStarted := time.Now()
 	items, isAtomic, err := s.loadSnapshotItems(ctx, credentials)
+	recordWorkspaceProfileSnapshotStage(ctx, "snapshot_items", time.Since(itemsStarted))
 	if err != nil {
 		return AIAgentClientSnapshot{}, false, err
 	}
@@ -28,7 +30,9 @@ func (s *DynamoDBAIAgentClientSnapshot) load(ctx context.Context, credentials AW
 			return AIAgentClientSnapshot{}, false, err
 		}
 	}
+	decodeStarted := time.Now()
 	snapshot, snapshotBytes, err = decodeSplitDynamoDBAIAgentClientSnapshot(items)
+	recordWorkspaceProfileSnapshotStage(ctx, "snapshot_decode", time.Since(decodeStarted))
 	if err != nil {
 		return AIAgentClientSnapshot{}, false, err
 	}

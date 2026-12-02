@@ -17,6 +17,7 @@ type membershipSharedDynamoFixture struct {
 	beforeReceiptQuery        func()
 	beforeGenerationRead      func()
 	beforeOwnedSnapshotRead   func()
+	beforeFullSnapshotRead    func()
 	rejectScopedPublication   bool
 	ambiguousScopedCommit     bool
 	ambiguousCreationCommit   bool
