@@ -2,6 +2,7 @@ package riidoaiserver
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -44,7 +45,7 @@ func TestExternalSessionJobRecordsAuthorityDenials(t *testing.T) {
 				if err != nil || status.State != "failed" || status.Reason != reason || status.ResultMessageID != "" || status.UnappliedSummary != "" {
 					t.Fatalf("unexpected job status: %+v, %v", status, err)
 				}
-				if _, err := authority.AuthorizeSessionWrite(t.Context(), "unused", target); err != ErrAuthorizationForbidden {
+				if _, err := authority.AuthorizeSessionWrite(t.Context(), "unused", target); !errors.Is(err, ErrAuthorizationForbidden) {
 					t.Fatalf("unexpected initial ticket error: %v", err)
 				}
 			})
