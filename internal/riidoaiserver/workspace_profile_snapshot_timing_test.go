@@ -13,6 +13,10 @@ import (
 
 func TestWorkspaceProfileTimingAttributesNativeLoadAndLockWait(t *testing.T) {
 	fixture := newMembershipNativeScenario(t, "profile-phase-timing")
+	// Keep the baseline reconciliation fresh while measuring profile-group
+	// contention, even when the instrumented fixture takes over a second.
+	fixture.config.AIAgentGlobalReconcileMinInterval = time.Hour
+	fixture.handler = NewServer(fixture.config).Handler()
 	request := func() (int, string) {
 		req := httptest.NewRequest(http.MethodGet, fixture.base+"/tasks/assigned-agent-profiles", nil)
 		req.Header.Set(aiAgentTokenHeader, fixture.token)
