@@ -13,8 +13,12 @@ func (s *PersistentAIAgentClientStore) ListAIAgentTaskThreadHistory(ctx context.
 	}
 	history, err := s.DevelopmentAIAgentClientStore.ListAIAgentTaskThreadHistory(ctx, principal, taskID)
 	s.operationMu.Unlock()
+	return s.withExternalThreadMessages(ctx, principal.WorkspaceID, taskID, history, err)
+}
+
+func (s *PersistentAIAgentClientStore) withExternalThreadMessages(ctx context.Context, workspaceID, taskID string, history AIAgentTaskThreadHistoryCollectionResponse, err error) (AIAgentTaskThreadHistoryCollectionResponse, error) {
 	if err == nil && s.externalMessages != nil {
-		return s.externalMessages.addExternalMessages(ctx, principal.WorkspaceID, taskID, history)
+		return s.externalMessages.addExternalMessages(ctx, workspaceID, taskID, history)
 	}
 	return history, err
 }

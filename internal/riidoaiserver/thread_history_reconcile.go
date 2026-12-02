@@ -13,6 +13,10 @@ type threadHistoryProjectionRepair struct {
 
 func (s *PersistentAIAgentClientStore) reconcileThreadHistoryProjections(ctx context.Context, principal AuthorizationResult, taskID string, reader AssignmentProjectionReader, inactive *threadHistoryInactiveRead) (bool, error) {
 	candidates, version, err := s.threadHistoryReconcileCandidates(ctx, principal, taskID, inactive)
+	if inactive != nil && inactive.ready {
+		// The snapshot projection is complete and its lock is released before querying external messages.
+		inactive.response, inactive.err = s.withExternalThreadMessages(ctx, principal.WorkspaceID, taskID, inactive.response, inactive.err)
+	}
 	if err != nil || len(candidates) == 0 {
 		return false, err
 	}
