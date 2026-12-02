@@ -22,7 +22,8 @@ func (s Server) handleAgentToolApprovalCreate(w http.ResponseWriter, r *http.Req
 	}
 	approval, err := store.CreateToolApproval(r.Context(), agentID, req)
 	if err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		status, message := toolApprovalErrorResponse(err)
+		writeError(w, status, message)
 		return
 	}
 	writeJSON(w, http.StatusCreated, ToolApprovalCreateResponse{SchemaVersion: SchemaVersion, Approval: approval})
@@ -51,7 +52,8 @@ func (s Server) handleAgentToolApprovalWait(w http.ResponseWriter, r *http.Reque
 		r.Context(), agentID, req.AssignmentID, approvalID, hold, s.config.LongPollTick,
 	)
 	if err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		status, message := toolApprovalErrorResponse(err)
+		writeError(w, status, message)
 		return
 	}
 	writeJSON(w, http.StatusOK, ToolApprovalWaitResponse{SchemaVersion: SchemaVersion, Result: result, Decision: decision})

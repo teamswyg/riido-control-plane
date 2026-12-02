@@ -1,6 +1,9 @@
 package riidoaiserver
 
+import "context"
+
 type createToolApprovalCmd struct {
+	ctx     context.Context
 	agentID string
 	req     ToolApprovalRequest
 	reply   chan toolApprovalCreateResult
@@ -12,6 +15,7 @@ type toolApprovalCreateResult struct {
 }
 
 type listToolApprovalsCmd struct {
+	ctx    context.Context
 	taskID string
 	reply  chan toolApprovalListResult
 }
@@ -22,12 +26,14 @@ type toolApprovalListResult struct {
 }
 
 type decideToolApprovalCmd struct {
+	ctx      context.Context
 	taskID   string
 	decision ToolApprovalDecision
 	reply    chan toolApprovalDecisionResult
 }
 
 type readToolApprovalCmd struct {
+	ctx          context.Context
 	agentID      string
 	assignmentID string
 	approvalID   string

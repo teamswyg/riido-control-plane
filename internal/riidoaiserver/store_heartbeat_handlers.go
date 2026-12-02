@@ -7,12 +7,12 @@ import (
 	"strings"
 )
 
-func (s *Store) handleHeartbeat(state *storeState, agentID string, req AgentHeartbeatRequest) (AgentHeartbeatResponse, []heartbeatMutation, error) {
+func (s *Store) handleHeartbeat(ctx context.Context, state *storeState, agentID string, req AgentHeartbeatRequest) (AgentHeartbeatResponse, []heartbeatMutation, error) {
 	agentID = strings.TrimSpace(agentID)
 	if agentID == "" {
 		return AgentHeartbeatResponse{}, nil, errors.New("agent_id is required")
 	}
-	if err := validateDaemonBinding(s.agentRegistry, agentID, PollRequest{DaemonID: req.DaemonID, DeviceID: req.DeviceID, RuntimeID: req.RuntimeID}); err != nil {
+	if err := validateHeartbeatBinding(ctx, s.agentRegistry, agentID, req); err != nil {
 		return AgentHeartbeatResponse{}, nil, err
 	}
 	assignmentIDs := heartbeatAssignmentIDs(state, agentID, req)

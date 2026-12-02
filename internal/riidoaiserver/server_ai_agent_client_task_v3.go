@@ -1,7 +1,9 @@
 package riidoaiserver
 
 import (
+	"context"
 	"net/http"
+	"time"
 )
 
 func (s Server) handleAIAgentClientTasksV3(w http.ResponseWriter, r *http.Request) {
@@ -23,6 +25,9 @@ func (s Server) handleAIAgentClientTasksV3(w http.ResponseWriter, r *http.Reques
 }
 
 func (s Server) handleAIAgentClientTaskThreadsV3(w http.ResponseWriter, r *http.Request, taskID string) {
+	timing := threadHistoryTiming{started: time.Now(), stage: "authorization"}
+	defer timing.observe(r.Context(), sseLogRoute(r))
+	ctx := context.WithValue(r.Context(), threadHistoryTimingContextKey{}, &timing)
 	principal, ok := s.authorizeAIAgentClient(w, r, AuthorizationRequest{
 		Resource: AuthorizationResourceAIAgentClient,
 		Action:   AuthorizationActionRead,
@@ -31,17 +36,26 @@ func (s Server) handleAIAgentClientTaskThreadsV3(w http.ResponseWriter, r *http.
 	if !ok {
 		return
 	}
-	if err := s.reconcileAIAgentTaskThreadProjections(r.Context(), principal, taskID); err != nil {
+	timing.advance("projection_reconcile")
+	var inactive threadHistoryInactiveRead
+	if err := s.reconcileAIAgentThreadHistory(ctx, principal, taskID, &inactive); err != nil {
 		writeThreadProjectionError(w, r, err)
 		return
 	}
-	response, err := s.aiAgent.ListAIAgentTaskThreadHistory(r.Context(), principal, taskID)
+	response, err := inactive.response, inactive.err
+	if !inactive.ready {
+		timing.advance("thread_history")
+		response, err = s.aiAgent.ListAIAgentTaskThreadHistory(ctx, principal, taskID)
+	}
 	if err != nil {
 		logRequestFailure(r, "thread_history", err)
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	s.syncCommentStatusReactions(r.Context(), principal, taskID)
+	timing.advance("reaction_schedule")
+	s.scheduleCommentStatusReactions(r.Context(), principal, taskID)
+	timing.advance("response")
 	s.repairAgentCommentCount(r.Context(), principal.WorkspaceID, taskID)
 	writeJSON(w, http.StatusOK, response)
+	timing.success = true
 }

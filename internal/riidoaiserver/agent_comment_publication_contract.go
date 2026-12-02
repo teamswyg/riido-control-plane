@@ -21,7 +21,9 @@ type agentCommentPublicationReader interface {
 }
 
 func (s *PersistentAIAgentClientStore) agentCommentPublication(ctx context.Context, event TaskEvent) (agentCommentPublication, error) {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return agentCommentPublication{}, err
+	}
 	defer s.operationMu.Unlock()
 	if err := s.reloadSnapshot(ctx); err != nil {
 		return agentCommentPublication{}, err

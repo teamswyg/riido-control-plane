@@ -4,7 +4,7 @@ import "context"
 
 func (s *Store) CreateToolApproval(ctx context.Context, agentID string, req ToolApprovalRequest) (ToolApprovalRequest, error) {
 	reply := make(chan toolApprovalCreateResult, 1)
-	if err := s.send(ctx, createToolApprovalCmd{agentID: agentID, req: req, reply: reply}); err != nil {
+	if err := s.send(ctx, createToolApprovalCmd{ctx: ctx, agentID: agentID, req: req, reply: reply}); err != nil {
 		return ToolApprovalRequest{}, err
 	}
 	select {
@@ -17,7 +17,7 @@ func (s *Store) CreateToolApproval(ctx context.Context, agentID string, req Tool
 
 func (s *Store) ListTaskToolApprovals(ctx context.Context, taskID string) ([]ToolApprovalRequest, error) {
 	reply := make(chan toolApprovalListResult, 1)
-	if err := s.send(ctx, listToolApprovalsCmd{taskID: taskID, reply: reply}); err != nil {
+	if err := s.send(ctx, listToolApprovalsCmd{ctx: ctx, taskID: taskID, reply: reply}); err != nil {
 		return nil, err
 	}
 	select {
@@ -34,7 +34,7 @@ func (s *Store) DecideToolApproval(
 	decision ToolApprovalDecision,
 ) (ToolApprovalResult, *ToolApprovalDecision, error) {
 	reply := make(chan toolApprovalDecisionResult, 1)
-	if err := s.send(ctx, decideToolApprovalCmd{taskID: taskID, decision: decision, reply: reply}); err != nil {
+	if err := s.send(ctx, decideToolApprovalCmd{ctx: ctx, taskID: taskID, decision: decision, reply: reply}); err != nil {
 		return ToolApprovalResult{}, nil, err
 	}
 	select {
@@ -52,7 +52,7 @@ func (s *Store) readToolApprovalResult(
 	approvalID string,
 ) (ToolApprovalResult, *ToolApprovalDecision, ToolApprovalRequest, error) {
 	reply := make(chan toolApprovalDecisionResult, 1)
-	cmd := readToolApprovalCmd{agentID: agentID, assignmentID: assignmentID, approvalID: approvalID, reply: reply}
+	cmd := readToolApprovalCmd{ctx: ctx, agentID: agentID, assignmentID: assignmentID, approvalID: approvalID, reply: reply}
 	if err := s.send(ctx, cmd); err != nil {
 		return ToolApprovalResult{}, nil, ToolApprovalRequest{}, err
 	}

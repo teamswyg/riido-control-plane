@@ -87,7 +87,7 @@ func (s *Store) loop(state storeState) {
 			response, err := s.commitLegacyAgentEvent(msg.ctx, &state, msg.agentID, msg.req, msg.approval)
 			msg.reply <- eventResult{response: response, err: err}
 		case heartbeatCmd:
-			response, mutations, err := s.handleHeartbeat(&state, msg.agentID, msg.req)
+			response, mutations, err := s.handleHeartbeat(msg.ctx, &state, msg.agentID, msg.req)
 			if err == nil && len(mutations) > 0 {
 				for _, mutation := range mutations {
 					err = s.saveOperation(&state, mutation.operationType, mutation.assignment, mutation.events)
@@ -107,26 +107,13 @@ func (s *Store) loop(state storeState) {
 			response, ok, err := handleGetProviderStatus(&state, msg.agentID)
 			msg.reply <- getProviderStatusResult{response: response, ok: ok, err: err}
 		case createToolApprovalCmd:
-			approval, err := s.handleCreateToolApproval(&state, msg.agentID, msg.req)
-			if err == nil {
-				err = s.saveSnapshot(&state)
-			}
-			msg.reply <- toolApprovalCreateResult{approval: approval, err: err}
+			msg.reply <- s.createToolApprovalCommand(&state, msg)
 		case listToolApprovalsCmd:
-			approvals, err := s.handleListTaskToolApprovals(&state, msg.taskID)
-			msg.reply <- toolApprovalListResult{approvals: approvals, err: err}
+			msg.reply <- s.listToolApprovalsCommand(&state, msg)
 		case decideToolApprovalCmd:
-			result, decision, err := s.handleDecideToolApproval(&state, msg.taskID, msg.decision)
-			if err == nil {
-				err = s.saveSnapshot(&state)
-			}
-			msg.reply <- toolApprovalDecisionResult{result: result, decision: decision, err: err}
+			msg.reply <- s.decideToolApprovalCommand(&state, msg)
 		case readToolApprovalCmd:
-			result, decision, approval, mutated, err := s.handleReadToolApproval(&state, msg.agentID, msg.assignmentID, msg.approvalID)
-			if err == nil && mutated {
-				err = s.saveSnapshot(&state)
-			}
-			msg.reply <- toolApprovalDecisionResult{approval: approval, result: result, decision: decision, mutated: mutated, err: err}
+			msg.reply <- s.readToolApprovalCommand(&state, msg)
 		case listAgentCatalogCmd:
 			msg.reply <- listAgentCatalogResult{records: handleListAgentCatalog(&state)}
 		case getAgentCatalogCmd:

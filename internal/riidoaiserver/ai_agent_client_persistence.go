@@ -57,7 +57,8 @@ type AIAgentClientEventSnapshot struct {
 type PersistentAIAgentClientStore struct {
 	*DevelopmentAIAgentClientStore
 	snapshotStore                 AIAgentClientSnapshotStore
-	operationMu                   sync.Mutex
+	operationMu                   aiAgentOperationMutex
+	workspaceProfileReads         workspaceProfileReadQueue
 	version                       int64
 	snapshotReloadMu              sync.Mutex
 	snapshotReloadInterval        time.Duration
@@ -137,7 +138,9 @@ func (s *PersistentAIAgentClientStore) reloadSnapshot(ctx context.Context) error
 		s.snapshotReloadMu.Unlock()
 		return nil
 	}
+	loadStarted := time.Now()
 	snapshot, ok, err := s.snapshotStore.LoadAIAgentClientSnapshot(ctx)
+	recordWorkspaceProfileSnapshotStage(ctx, "snapshot_load", time.Since(loadStarted))
 	if err != nil || !ok {
 		if err == nil && s.snapshotReloadRequired {
 			err = errAIAgentSnapshotConflict
@@ -146,7 +149,10 @@ func (s *PersistentAIAgentClientStore) reloadSnapshot(ctx context.Context) error
 		return err
 	}
 	s.version = snapshot.Version
-	if err := s.restoreSnapshotPreservingSubscribers(snapshot); err != nil {
+	restoreStarted := time.Now()
+	restoreErr := s.restoreSnapshotPreservingSubscribers(snapshot)
+	recordWorkspaceProfileSnapshotStage(ctx, "snapshot_restore", time.Since(restoreStarted))
+	if err := restoreErr; err != nil {
 		s.snapshotReloadMu.Unlock()
 		return err
 	}

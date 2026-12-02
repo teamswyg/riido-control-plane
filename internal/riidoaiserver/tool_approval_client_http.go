@@ -17,7 +17,8 @@ func (s Server) handleAIAgentClientTaskToolApprovals(w http.ResponseWriter, r *h
 	}
 	approvals, err := store.ListTaskToolApprovals(r.Context(), taskID)
 	if err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		status, message := toolApprovalErrorResponse(err)
+		writeError(w, status, message)
 		return
 	}
 	writeJSON(w, http.StatusOK, ToolApprovalListResponse{SchemaVersion: SchemaVersion, Approvals: approvals})
@@ -50,7 +51,8 @@ func (s Server) handleAIAgentClientTaskToolApprovalDecision(
 	}
 	result, saved, err := store.DecideToolApproval(r.Context(), taskID, decision)
 	if err != nil {
-		writeError(w, http.StatusBadRequest, err.Error())
+		status, message := toolApprovalErrorResponse(err)
+		writeError(w, status, message)
 		return
 	}
 	writeJSON(w, http.StatusOK, ToolApprovalDecisionResponse{SchemaVersion: SchemaVersion, Result: result, Decision: saved})

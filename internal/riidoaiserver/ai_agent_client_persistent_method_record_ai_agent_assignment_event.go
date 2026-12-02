@@ -15,8 +15,11 @@ func (s *PersistentAIAgentClientStore) RecordAIAgentAssignmentEvent(ctx context.
 	if assignment.RecoveryContextFromMetadata(event.Metadata) != nil {
 		return s.DevelopmentAIAgentClientStore.RecordAIAgentAssignmentEvent(ctx, agentID, req, event)
 	}
-	s.operationMu.Lock()
+	err = s.operationMu.lockContext(ctx)
 	timing.lock = time.Since(timing.started).Milliseconds()
+	if err != nil {
+		return err
+	}
 	defer s.operationMu.Unlock()
 	if err = measureProjectionPhase(&timing.reload, func() error { return s.reloadSnapshot(ctx) }); err != nil {
 		return err
