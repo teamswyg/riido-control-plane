@@ -30181,6 +30181,31 @@
       ],
       "decision": "A fresh process retries the same comment with one execution ID and conversation after a timeout; queued, running, completed and explicitly cancelled states are preserved. Context cancellation exits the lock queue without waiting for its owner. Authorization and membership rejection retain existing recovery. No schema changes, deadline expansion or automatic resurrection of historical cancellations. Full Go and focused race tests pass locally; CI and production rollout remain separate checks. Timing establishes future latency attribution rather than claiming a measured historical mutex duration.",
       "next_loop": "ai_thread_history"
+    },
+    {
+      "id": "agent_dashboard_failure_observation_8722",
+      "observation": "RIID-8722: the agent dashboard request was absent from the HTTP route classifier and history 503s omitted their failure stage. A nearby production 503 recorded only the workspace prefix and no trace correlation, so the incident's failing request and dependency could not be identified.",
+      "hypothesis": "Registering the v1 and v2 dashboard routes and recording bounded stages for history load, viewer-scoped task lookup and visible detail load will make subsequent failures attributable while preserving authorization and HTTP responses.",
+      "claims": [
+        "sse_reconnect_must_resume_after_last_event_id",
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {"kind": "code", "path": "internal/riidoaiserver/http_route_ai_agent_device.go"},
+        {"kind": "code", "path": "internal/riidoaiserver/agent_dashboard_http.go"},
+        {"kind": "code", "path": "internal/riidoaiserver/request_failure_observation.go"},
+        {"kind": "code", "path": "internal/riidoaiserver/tracing_correlation.go"}
+      ],
+      "verifiers": [
+        {"kind": "test", "path": "internal/riidoaiserver/http_route_ai_agent_client_test.go"},
+        {"kind": "test", "path": "internal/riidoaiserver/http_route_ai_agent_v1_test.go"},
+        {"kind": "test", "path": "internal/riidoaiserver/agent_dashboard_http_test.go"}
+      ],
+      "evidence": [
+        {"kind": "artifact", "path": "go-ci-baseline-evidence", "redacted": true}
+      ],
+      "decision": "Verify route normalization, fail-closed visibility and absence of raw agent IDs, credentials and arbitrary errors in logs. Keep SSE replay behavior and log redaction rules. No performance improvement or historical root cause is claimed.",
+      "next_loop": "ai_thread_history"
     }
   ],
   "loop": {
