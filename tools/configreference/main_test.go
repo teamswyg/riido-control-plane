@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-const configReferenceGoldenSHA256 = "b02ea9ecc67470d5c55ed218b7703bfaf70e8d90cd5250de67ff0e8ca3d7bb71"
+const configReferenceGoldenSHA256 = "d0924b9d025769adb37f939e054f9ab4fa21b514af448aae31071bf2332963a8"
 
 func TestConfigReferenceEvidence(t *testing.T) {
 	out := filepath.Join(t.TempDir(), "evidence.json")
