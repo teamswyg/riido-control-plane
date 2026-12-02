@@ -20,6 +20,53 @@
   ],
   "chains": [
     {
+      "id": "saved_progress_record_single_parse_8840",
+      "observation": "Shared snapshot loads parse each server-owned thread record and then parse the whole record again to restore saved progress display text. A native HTTP fixture CPU profile attributes substantial decode work to this repeated path.",
+      "hypothesis": "Decode saved progress lines alongside the record in one pass while preserving field values, omitted/null/empty collections, duplicate-key behavior and rejection of invalid values. This reduces redundant record parsing without changing the storage format, operation locks, repair, CAS or ingress trust.",
+      "claims": [
+        "control_plane_performance_hot_paths_must_emit_evidence",
+        "thread_history_v3_must_preserve_run_identity_and_message_order",
+        "thread_history_must_keep_user_followups"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/task_progress_display_restore.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/task_progress_display_decode.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/task_progress_display_restore_failure.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/task_progress_display_decode_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/task_progress_display_persistence_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/task_progress_display_snapshot_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Optimize only the measured server-owned thread record decoder. Keep replay events on their original two-pass path. Keep public AgentThreadProgressLine ingress decoding unchanged. Compare with the exact previous two-pass decoder, including receiver reuse, duplicate or escaped keys, null and empty lines, invalid saved display types, multiline and rune limits. Preserve the prior by-position saved-display behavior across duplicate lines keys. Keep all normal JSON schema validation and full-state persistence. CPU samples and fixture results do not constitute production or UI acceptance; require mixed-load no-regression and existing deployment verification. On decode failure, run the original validation of the same payload to retain error priority and details, including invalid display values in discarded duplicate lines. This failure-only path never returns stale data.",
+      "next_loop": "closed_loop_candidate"
+    },
+    {
       "id": "workspace_profile_snapshot_stage_timing_8840",
       "observation": "Shared profile snapshot reads can hold the snapshot operation queue while loading and restoring global state. Existing operation hold and HTTP measurements do not identify the internal stage responsible for that hold.",
       "hypothesis": "Context-scoped timing of queue wait, snapshot load, native item reads, decode, restore and profile projection can identify the next response-time change while using the existing read, repair and persistence paths.",
