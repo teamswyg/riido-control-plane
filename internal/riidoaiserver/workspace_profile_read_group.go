@@ -1,6 +1,9 @@
 package riidoaiserver
 
-import "context"
+import (
+	"context"
+	"time"
+)
 
 func (s *PersistentAIAgentClientStore) listWorkspaceProfilesTogether(ctx context.Context, principal AuthorizationResult) (AssignedAgentProfileMapResponse, error) {
 	read := workspaceProfileRead{ctx: ctx, principal: principal, result: make(chan workspaceProfileReadResult, 1)}
@@ -20,7 +23,11 @@ func (s *PersistentAIAgentClientStore) listWorkspaceProfilesTogether(ctx context
 }
 
 func (s *PersistentAIAgentClientStore) runWorkspaceProfileReadGroup(ctx context.Context, group *workspaceProfileReadGroup) {
+	ctx, timing := withWorkspaceProfileSnapshotTiming(ctx)
+	started := time.Now()
 	err := s.lockOperationContext(ctx)
+	recordWorkspaceProfileSnapshotStage(ctx, "operation_wait", time.Since(started))
+	defer func() { timing.observe(ctx, err) }()
 	if err == nil {
 		defer s.operationMu.Unlock()
 	}
@@ -28,6 +35,7 @@ func (s *PersistentAIAgentClientStore) runWorkspaceProfileReadGroup(ctx context.
 	if err == nil {
 		err = s.forceReloadMembershipSnapshot(ctx)
 	}
+	started = time.Now()
 	for _, read := range readers {
 		result := workspaceProfileReadResult{err: err, retry: err != nil && ctx.Err() != nil}
 		if err == nil {
@@ -35,4 +43,5 @@ func (s *PersistentAIAgentClientStore) runWorkspaceProfileReadGroup(ctx context.
 		}
 		read.result <- result
 	}
+	recordWorkspaceProfileSnapshotStage(ctx, "projection", time.Since(started))
 }
