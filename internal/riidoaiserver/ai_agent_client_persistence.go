@@ -55,6 +55,7 @@ type AIAgentClientEventSnapshot struct {
 }
 
 type PersistentAIAgentClientStore struct {
+	externalMessages *DynamoDBAssignmentOperationStore
 	*DevelopmentAIAgentClientStore
 	snapshotStore                 AIAgentClientSnapshotStore
 	operationMu                   aiAgentOperationMutex

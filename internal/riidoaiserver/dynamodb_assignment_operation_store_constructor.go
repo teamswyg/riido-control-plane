@@ -27,6 +27,7 @@ func NewDynamoDBAssignmentOperationStore(config DynamoDBAssignmentOperationStore
 		activeLeaseDuration = time.Duration(DefaultAssignmentActiveLeaseSeconds) * time.Second
 	}
 	store := &DynamoDBAssignmentOperationStore{
+		enableExternalSessionFence:       config.EnableExternalSessionFence,
 		enableAssignmentContextRetention: config.EnableAssignmentContextRetention,
 		enableAgentHistory:               config.EnableAgentHistory,
 		commands:                         make(chan dynamoDBAssignmentOperationCommand),

@@ -36,6 +36,11 @@ func run() error {
 		return err
 	}
 	defer store.Close()
+	stopJobs, err := riidoaiserver.StartExternalSessionJobs(store, aiAgentClient, config.SessionWriteAuthorizer)
+	if err != nil {
+		return err
+	}
+	defer stopJobs()
 
 	if err := applyReviewAccountProvisioning(context.Background(), store, config); err != nil {
 		return err

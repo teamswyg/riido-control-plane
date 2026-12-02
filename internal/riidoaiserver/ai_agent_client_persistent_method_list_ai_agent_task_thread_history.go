@@ -6,9 +6,15 @@ func (s *PersistentAIAgentClientStore) ListAIAgentTaskThreadHistory(ctx context.
 	if err := s.lockThreadHistoryOperation(ctx); err != nil {
 		return AIAgentTaskThreadHistoryCollectionResponse{}, err
 	}
-	defer s.operationMu.Unlock()
+
 	if err := s.reloadThreadHistorySnapshot(ctx); err != nil {
+		s.operationMu.Unlock()
 		return AIAgentTaskThreadHistoryCollectionResponse{}, err
 	}
-	return s.DevelopmentAIAgentClientStore.ListAIAgentTaskThreadHistory(ctx, principal, taskID)
+	history, err := s.DevelopmentAIAgentClientStore.ListAIAgentTaskThreadHistory(ctx, principal, taskID)
+	s.operationMu.Unlock()
+	if err == nil && s.externalMessages != nil {
+		return s.externalMessages.addExternalMessages(ctx, principal.WorkspaceID, taskID, history)
+	}
+	return history, err
 }

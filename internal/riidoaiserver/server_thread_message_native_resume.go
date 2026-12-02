@@ -17,7 +17,7 @@ var (
 )
 
 func isNativeSessionConflict(err error) bool {
-	return errors.Is(err, errNativeSessionUnavailable) || errors.Is(err, errNativeSessionConfigurationMismatch) || errors.Is(err, errNativeSessionRuntimeMismatch)
+	return errors.Is(err, errExternalSessionBusy) || errors.Is(err, errNativeSessionUnavailable) || errors.Is(err, errNativeSessionConfigurationMismatch) || errors.Is(err, errNativeSessionRuntimeMismatch)
 }
 
 // Select only the assignment behind the authorized thread. The daemon remains

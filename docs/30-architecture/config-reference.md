@@ -10,12 +10,19 @@ This reader is generated from the runtime config manifest and `cmd/riido_ai_serv
 
 ## Coverage
 
-Runtime env reads: `73`; manifest entries: `73`; secret/credential entries: `11`; operator-only entries: `26`.
+Runtime env reads: `80`; manifest entries: `80`; secret/credential entries: `14`; operator-only entries: `30`.
 
 ## Runtime Env
 
 | Variable | Default | Sensitivity | Meaning |
 | --- | --- | --- | --- |
+| `RIIDO_AI_SERVER_CLI_SESSION_WRITE_ENABLED` | `false` | `operator` | Enable personal CLI approvals for external session writes. Roll out the native session fence to every native writer first. |
+| `RIIDO_AI_SERVER_CLI_SESSION_WRITE_MONOLITH_ORIGIN` | `unset` | `operator` | Exact HTTPS monolith origin for live session ticket checks. |
+| `RIIDO_AI_SERVER_CLI_SESSION_WRITE_RESOURCE` | `unset` | `operator` | Exact HTTPS control-plane audience for external session write tickets. |
+| `RIIDO_AI_SERVER_CLI_SESSION_WRITE_SERVICE_TOKEN` | `unset` | `secret` | Dedicated service credential used by the control plane for monolith session-ticket authorization. |
+| `RIIDO_AI_SERVER_CLI_RUN_READ_SERVICE_TOKEN` | `unset` | `secret` | Dedicated monolith-to-control-plane credential for looking up run records by owner. Configure the matching RIIDO_CLI_RUN_READ_SERVICE_TOKEN at the monolith. |
+| `RIIDO_AI_SERVER_CLI_JOB_READ_SERVICE_TOKEN` | `unset` | `secret` | Dedicated monolith-to-control-plane credential for looking up job status by owner. Configure the matching RIIDO_CLI_JOB_READ_SERVICE_TOKEN at the monolith. |
+| `RIIDO_AI_SERVER_CLI_NATIVE_SESSION_FENCE` | `false` | `operator` | Enable DynamoDB ownership checks when resuming native sessions. Deploy to every native resume writer before enabling external session links. |
 | `RIIDO_AI_SERVER_CLI_AGENT_READ_ENABLED` | `false` | `operator` | Enable the dedicated user CLI Agent-directory reader after its separate monolith ticket service is ready. Does not authorize normal application or Agent run requests. |
 | `RIIDO_AI_SERVER_CLI_AGENT_READ_MONOLITH_ORIGIN` | `unset` | `operator` | Exact HTTPS monolith origin for fixed /internal/cli/agent-read/authorize; no caller-selected path, redirect or cookie. |
 | `RIIDO_AI_SERVER_CLI_AGENT_READ_RESOURCE` | `unset` | `operator` | Exact HTTPS CP origin, distinct from monolith, checked against each purpose-bound authorization reply. |
