@@ -44,18 +44,27 @@ func TestExternalSessionRequiresExplicitReleaseAfterExpiry(t *testing.T) {
 		t.Fatal("stale release", err)
 	}
 }
+
 func TestExternalSessionOwnershipCASAndIdentity(t *testing.T) {
 	key := externalSessionOwnerKey("codex", "native")
 	owner := externalSessionOwner{Revision: "first", NativeAssignmentID: "asn"}
-	create := externalSessionOwnerPut("table", key, externalSessionOwner{}, owner).Put
-	replace := externalSessionOwnerPut("table", key, owner, externalSessionOwner{Revision: "second", NativeAssignmentID: "asn2"}).Put
+	created, err := externalSessionOwnerPut("table", key, externalSessionOwner{}, owner)
+	if err != nil {
+		t.Fatal(err)
+	}
+	create := created.Put
+	replaced, err := externalSessionOwnerPut("table", key, owner, externalSessionOwner{Revision: "second", NativeAssignmentID: "asn2"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	replace := replaced.Put
 	if create.ConditionExpression != "attribute_not_exists(pk)" || replace.ExpressionAttributeValues[":expected"]["S"] != "first" || create.Item["pk"]["S"] != replace.Item["pk"]["S"] {
 		t.Fatal("owner CAS")
 	}
 	if _, ok := create.Item[assignmentContextTTLAttribute]; ok {
 		t.Fatal("ownership must survive expiry")
 	}
-	action := SessionWriteTarget{"workspace", "task", "thread", "link", "request", ""}
+	action := SessionWriteTarget{WorkspaceID: "workspace", TaskID: "task", ThreadID: "thread", Action: "link", IdempotencyKey: "request"}
 	changed := action
 	changed.ThreadID = "other"
 	if action.digest() == changed.digest() {
