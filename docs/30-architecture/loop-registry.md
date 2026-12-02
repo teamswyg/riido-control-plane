@@ -260,7 +260,7 @@ Machine-readable path bindings are emitted in `architecture_index` evidence.
 | `server_route_handlers_must_stay_semantically_split` | `closed_loop_candidate` | `64` | `29` | `4ef101212cb8` |
 | `public_aws_adapter_facade_must_preserve_contract` | `closed_loop_candidate` | `16` | `3` | `63e2430c6175` |
 | `review_account_seed_must_preserve_redacted_seed_evidence` | `closed_loop_candidate` | `31` | `10` | `8e5762edc74d` |
-| `runtime_adapter_config_must_preserve_public_env_contract` | `closed_loop_candidate` | `85` | `20` | `ea0d679df4d8` |
+| `runtime_adapter_config_must_preserve_public_env_contract` | `closed_loop_candidate` | `85` | `20` | `fc416b85feef` |
 | `repo_identity_must_anchor_public_module_boundary` | `closed_loop_candidate` | `5` | `2` | `e3986cb7510a` |
 | `shared_contract_compat_must_preserve_generated_contract_surface` | `closed_loop_candidate` | `10` | `6` | `e89a931a3e22` |
 | `request_authorization_must_preserve_security_boundary` | `closed_loop_candidate` | `114` | `54` | `795823ce5c6b` |
@@ -288,7 +288,7 @@ Machine-readable path bindings are emitted in `architecture_index` evidence.
 | `onboarding_completion_must_be_durable_and_idempotent` | `ai_thread_history` | `51` | `25` | `62f2dbc865fd` |
 | `desktop_presence_must_observe_committed_account_connections` | `closed_loop_candidate` | `47` | `22` | `509d113d6db1` |
 | `cli_installation_link_must_preserve_key_and_policy_fences` | `closed_loop_candidate` | `116` | `56` | `6bdf412228d9` |
-| `execution_coverage_must_fence_installation_permission` | `closed_loop_candidate` | `118` | `28` | `104cfebadeb1` |
+| `execution_coverage_must_fence_installation_permission` | `closed_loop_candidate` | `118` | `28` | `500781f70939` |
 | `assignment_read_scope_must_preserve_captured_leaf_authority` | `closed_loop_candidate` | `210` | `78` | `50a50f1f12c7` |
 
 ## Claim Surface Evidence
