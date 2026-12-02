@@ -17,7 +17,7 @@ func (f *coverageLifecycleFixture) restart(t *testing.T) {
 	t.Helper()
 	f.cli.actor.Close()
 	f.devices = openCoverageEnrollmentFixture(t, f.endpoint, false)
-	operations, err := NewExecutionCoverageAssignmentStore(f.devices.snapshotStore, time.Minute)
+	operations, err := NewExecutionCoverageAssignmentStore(f.devices.snapshotStore, time.Minute, false)
 	if err != nil {
 		t.Fatal(err)
 	}

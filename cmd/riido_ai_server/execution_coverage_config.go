@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"os"
 	"time"
 
 	"github.com/teamswyg/riido-control-plane/internal/riidoaiserver"
@@ -26,7 +27,7 @@ func executionCoverageAssignmentStoreFromEnv(parts runtimeConfigParts, activeLea
 		return nil, err
 	}
 	if enabled {
-		return riidoaiserver.NewExecutionCoverageAssignmentStore(parts.aiAgentClientStore, activeLease)
+		return riidoaiserver.NewExecutionCoverageAssignmentStore(parts.aiAgentClientStore, activeLease, os.Getenv(envCLINativeSessionFence) == "true")
 	}
 	return assignmentOperationStoreFromEnv(parts.aiAgentClientDev, activeLease)
 }

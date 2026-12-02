@@ -9,6 +9,8 @@ import (
 	"github.com/teamswyg/riido-control-plane/internal/riidoaiserver"
 )
 
+const envCLINativeSessionFence = "RIIDO_AI_SERVER_CLI_NATIVE_SESSION_FENCE"
+
 func runtimeCLISessionWrite(config runtimeConfig) (runtimeConfig, error) {
 	switch os.Getenv("RIIDO_AI_SERVER_CLI_SESSION_WRITE_ENABLED") {
 	case "", "false":
@@ -17,7 +19,7 @@ func runtimeCLISessionWrite(config runtimeConfig) (runtimeConfig, error) {
 	default:
 		return runtimeConfig{}, fmt.Errorf("invalid session write enable setting")
 	}
-	if os.Getenv("RIIDO_AI_SERVER_CLI_NATIVE_SESSION_FENCE") != "true" {
+	if os.Getenv(envCLINativeSessionFence) != "true" {
 		return runtimeConfig{}, fmt.Errorf("session writes require the shared native session fence")
 	}
 	credential := os.Getenv("RIIDO_AI_SERVER_CLI_SESSION_WRITE_SERVICE_TOKEN")
