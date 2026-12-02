@@ -34,7 +34,7 @@ func newCoverageLifecycleFixture(t *testing.T, provider string) *coverageLifecyc
 	if recorder.Code != http.StatusCreated || json.Unmarshal(recorder.Body.Bytes(), &enrolled) != nil || enrolled.ExecutionCoverageGeneration == "" {
 		t.Fatalf("actual covered enrollment status=%d", recorder.Code)
 	}
-	operations, err := NewExecutionCoverageAssignmentStore(devices.snapshotStore, time.Minute)
+	operations, err := NewExecutionCoverageAssignmentStore(devices.snapshotStore, time.Minute, false)
 	if err != nil {
 		t.Fatal(err)
 	}

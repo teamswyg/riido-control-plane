@@ -18,7 +18,7 @@ func assignmentOperationStoreFromEnv(enabled bool, activeLeaseDuration time.Dura
 		return nil, err
 	}
 	store, err := riidoaiserver.NewDynamoDBAssignmentOperationStore(riidoaiserver.DynamoDBAssignmentOperationStoreConfig{
-		EnableExternalSessionFence:       os.Getenv("RIIDO_AI_SERVER_CLI_NATIVE_SESSION_FENCE") == "true",
+		EnableExternalSessionFence:       os.Getenv(envCLINativeSessionFence) == "true",
 		EnableAssignmentContextRetention: true,
 		Region:                           base.region,
 		EnableAgentHistory:               true,

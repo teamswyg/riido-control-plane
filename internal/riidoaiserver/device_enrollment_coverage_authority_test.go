@@ -17,7 +17,7 @@ func TestCoverageAuthorityFactoryUsesTheSnapshotAuthority(t *testing.T) {
 	fixture := newMembershipSharedDynamoFixture(t)
 	snapshot := newSnapshotDynamoDBStore(t, time.Now(), fixture.server.URL, nil)
 	t.Cleanup(func() { _ = snapshot.Close() })
-	operations, err := NewExecutionCoverageAssignmentStore(snapshot, time.Minute)
+	operations, err := NewExecutionCoverageAssignmentStore(snapshot, time.Minute, false)
 	if err != nil {
 		t.Fatal(err)
 	}

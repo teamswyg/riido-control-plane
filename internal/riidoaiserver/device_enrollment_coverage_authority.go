@@ -15,12 +15,13 @@ func ExecutionCoverageAuthorityCompatible(snapshot AIAgentClientSnapshotStore, a
 
 // NewExecutionCoverageAssignmentStore shares the exact credential provider and
 // native table authority at construction, before either adapter accepts work.
-func NewExecutionCoverageAssignmentStore(snapshot AIAgentClientSnapshotStore, activeLease time.Duration) (*DynamoDBAssignmentOperationStore, error) {
+func NewExecutionCoverageAssignmentStore(snapshot AIAgentClientSnapshotStore, activeLease time.Duration, enableExternalSessionFence bool) (*DynamoDBAssignmentOperationStore, error) {
 	clients, ok := snapshot.(*DynamoDBAIAgentClientSnapshot)
 	if !ok || clients == nil {
 		return nil, errCLIInstallationUnavailable
 	}
 	operations, err := NewDynamoDBAssignmentOperationStore(DynamoDBAssignmentOperationStoreConfig{
+		EnableExternalSessionFence:       enableExternalSessionFence,
 		EnableAssignmentContextRetention: true, EnableAgentHistory: true,
 		Region: clients.region, TableName: clients.tableName, Endpoint: clients.endpoint,
 		HTTPClient: clients.httpClient, Now: clients.now, ActiveLeaseDuration: activeLease,
