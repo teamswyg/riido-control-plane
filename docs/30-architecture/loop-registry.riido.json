@@ -5518,7 +5518,7 @@
         "docs/30-architecture/config-reference.md",
         "docs/30-architecture/agent-task-context.md"
       ],
-      "semantic_hash": "ea0d679df4d8bdb93aa71c2cdb865965c56f7979194235a031d05e4043862855"
+      "semantic_hash": "fc416b85feef6813c2931615baa3ce77345034da032a95ef44b7f4ffa361e5b2"
     },
     {
       "id": "repo_identity_must_anchor_public_module_boundary",
@@ -7985,7 +7985,7 @@
         "docs/30-architecture/config-reference.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "104cfebadeb18025d328d6231396adf91baba5e31780ef80e0927c668519341b"
+      "semantic_hash": "500781f709390d5fe4b5dcfbe38c26d67f5eba5c47c0b4eb88eb3c8632e03cbb"
     },
     {
       "id": "assignment_read_scope_must_preserve_captured_leaf_authority",
