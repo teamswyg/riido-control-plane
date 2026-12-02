@@ -39,6 +39,7 @@ func (s *DevelopmentAIAgentClientStore) assignAIAgentTask(ctx context.Context, p
 	if req.AssignmentID != "" {
 		for _, thread := range s.taskThreads[taskID] {
 			if thread.AssignmentID == req.AssignmentID && thread.AgentID == req.AgentID {
+				thread = s.restoreRuntimeThreadCommentPublicationLocked(principal, agent, thread, req)
 				return s.rememberTaskRequestReceiptLocked(receiptKey, actionResponseFromThread(thread, principal.WorkspaceID)), nil
 			}
 		}

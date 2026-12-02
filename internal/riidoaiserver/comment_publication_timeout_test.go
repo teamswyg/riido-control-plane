@@ -23,11 +23,11 @@ func (s *timeoutCommentPublisher) CreateAIAgentTaskAgentAssignment(_ context.Con
 // rollback and therefore cannot reproduce cancellation followed by a stale fence.
 func TestCommentPublicationTimeoutRetriesSameDurableExecutionAfterRestart(t *testing.T) {
 	for _, state := range []string{"queued", "running", "completed", "cancelled"} {
-		t.Run(state, func(t *testing.T) { checkCommentPublicationTimeoutRetry(t, state) })
+		t.Run(state, func(t *testing.T) { checkCommentPublicationTimeoutRetry(t, state, false) })
 	}
 }
 
-func checkCommentPublicationTimeoutRetry(t *testing.T, state string) {
+func checkCommentPublicationTimeoutRetry(t *testing.T, state string, projectRuntimeEvent bool) {
 	t.Helper()
 	f := newMembershipSharedDynamoFixture(t)
 	client, assignments := newMembershipDynamoReplica(t, f)
@@ -69,6 +69,10 @@ func checkCommentPublicationTimeoutRetry(t *testing.T, state string) {
 	} else if state != "queued" {
 		advanceFailedPublicationExecution(t, assignments, projection.Assignment, state)
 	}
+	var runtimeThread AIAgentTaskThreadRecord
+	if projectRuntimeEvent {
+		runtimeThread = projectCommentPublicationRuntimeEvent(t, client, evidence, publisher.assignmentID, state)
+	}
 	want := AIAgentTaskActionResponse{}
 	applyAssignmentStateActionResponse(&want, AssignmentState(state))
 	// A fresh process must reuse the request and generation, not merely a cache.
@@ -84,8 +88,5 @@ func checkCommentPublicationTimeoutRetry(t *testing.T, state string) {
 			t.Fatalf("retry changed execution: %+v %v", response, err)
 		}
 	}
-	threads, err := restartedClient.ListAIAgentTaskThreads(t.Context(), AuthorizationResult{PrincipalID: "user-1", WorkspaceID: evidence.WorkspaceID}, evidence.TaskID)
-	if err != nil || len(threads.Threads) != 1 || threads.Threads[0].ConversationID != "comment:root" {
-		t.Fatalf("retry duplicated or moved conversation: %+v %v", threads, err)
-	}
+	assertCommentPublicationRetryThreads(t, restartedClient, evidence, projectRuntimeEvent, runtimeThread)
 }
