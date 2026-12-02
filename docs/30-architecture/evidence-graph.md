@@ -13,7 +13,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 - chains: `305`
 - claim refs: `497`
 - change refs: `3276`
-- verifier refs: `1987`
+- verifier refs: `1988`
 - evidence refs: `882`
 
 ## Compiled Chain Summary
@@ -25,7 +25,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 
 | Next Loop | Chains | Claims | Changes | Verifiers | Evidence |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `closed_loop_candidate` | `200` | `316` | `2114` | `1209` | `554` |
+| `closed_loop_candidate` | `200` | `316` | `2114` | `1210` | `554` |
 | `control_plane_performance_harness` | `32` | `37` | `248` | `263` | `81` |
 | `ai_thread_history` | `27` | `48` | `457` | `251` | `81` |
 | `operational_readiness_release_harness` | `22` | `40` | `179` | `107` | `69` |
@@ -40,7 +40,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 
 | Chain | Claims | Changes | Verifiers | Evidence | Next Loop |
 | --- | ---: | ---: | ---: | ---: | --- |
-| `external_cli_session_summary_delivery_8945` | `3` | `6` | `6` | `1` | `closed_loop_candidate` |
+| `external_cli_session_summary_delivery_8945` | `3` | `6` | `7` | `1` | `closed_loop_candidate` |
 | `saved_progress_record_single_parse_8840` | `3` | `3` | `3` | `1` | `closed_loop_candidate` |
 | `workspace_profile_snapshot_stage_timing_8840` | `4` | `4` | `1` | `1` | `closed_loop_candidate` |
 | `riido_thread_history_no_candidate_single_operation_8842` | `4` | `3` | `3` | `1` | `closed_loop_candidate` |

@@ -13,23 +13,29 @@ var (
 	errExternalJobTargetDeleted = errors.New("external job target deleted")
 )
 
-// Only deferred jobs publish these two stable, known denial reasons.
+// A deferred job is terminal only when the authority returns a known denial.
+// An incomplete response can be retried without publishing a message.
 func sessionAuthorityDenial(path string, body io.Reader) error {
-	if path == externalJobAuthorityPath {
-		raw, err := io.ReadAll(io.LimitReader(body, (4<<10)+1))
-		var denial struct {
-			Code string `json:"error"`
-		}
-		if err == nil && len(raw) <= 4<<10 && json.Unmarshal(raw, &denial) == nil {
-			switch denial.Code {
-			case "logged_out":
-				return errExternalJobLoggedOut
-			case "target_deleted":
-				return errExternalJobTargetDeleted
-			}
-		}
+	if path != externalJobAuthorityPath {
+		return ErrAuthorizationForbidden
 	}
-	return ErrAuthorizationForbidden
+	raw, err := io.ReadAll(io.LimitReader(body, (4<<10)+1))
+	var denial struct {
+		Code string `json:"error"`
+	}
+	if err != nil || len(raw) > 4<<10 || json.Unmarshal(raw, &denial) != nil {
+		return errSessionAuthorityUnavailable
+	}
+	switch denial.Code {
+	case "access_denied":
+		return ErrAuthorizationForbidden
+	case "logged_out":
+		return errExternalJobLoggedOut
+	case "target_deleted":
+		return errExternalJobTargetDeleted
+	default:
+		return errSessionAuthorityUnavailable
+	}
 }
 
 func jobAuthorityFailure(actor, owner string, err error) string {

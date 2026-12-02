@@ -29,7 +29,11 @@ func TestExternalSessionJobRecordsAuthorityDenials(t *testing.T) {
 						return
 					}
 					w.WriteHeader(http.StatusForbidden)
-					_ = json.NewEncoder(w).Encode(map[string]string{"error": reason})
+					code := reason
+					if reason == "permission_revoked" {
+						code = "access_denied"
+					}
+					_ = json.NewEncoder(w).Encode(map[string]string{"error": code})
 				}))
 				t.Cleanup(api.Close)
 				authority := &sessionTicketAuthority{origin: api.URL, resource: "cp", client: api.Client()}

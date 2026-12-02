@@ -58,7 +58,7 @@ func (a *sessionTicketAuthority) checkSessionAuthority(ctx context.Context, toke
 		Expires   time.Time `json:"expires_at"`
 	}
 	if err != nil || len(payload) > 4<<10 || json.Unmarshal(payload, &verdict) != nil || verdict.Schema != "riido-cli-session-write.v1" || verdict.Resource != a.resource || verdict.Digest != t.digest() || !cliInstallationID(verdict.Principal) || !verdict.Expires.After(time.Now()) || verdict.Expires.After(time.Now().Add(time.Minute)) {
-		return "", ErrAuthorizationForbidden
+		return "", errSessionAuthorityUnavailable
 	}
 	return verdict.Principal, nil
 }

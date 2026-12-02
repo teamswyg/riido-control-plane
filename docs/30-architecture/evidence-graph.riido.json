@@ -73,6 +73,10 @@
         },
         {
           "kind": "test",
+          "path": "internal/riidoaiserver/external_session_job_retry_test.go"
+        },
+        {
+          "kind": "test",
           "path": "internal/riidoaiserver/external_session_job_access_test.go"
         },
         {
@@ -87,7 +91,7 @@
           "redacted": true
         }
       ],
-      "decision": "Expose the job to its approving user only through a current task permission check. Keep only a forked session summary recoverable and record logout, target deletion and loss of membership separately. Serializer and Dynamo HTTP tests cover competing writes, process restart, denial and replay. Deployment also requires the monolith authority and fleet-wide native fencing.",
+      "decision": "Expose the job to its approving user only through a current task permission check. Keep only a forked session summary recoverable and record logout, target deletion and loss of membership separately. Unreadable success responses and unrecognized denial responses keep the job eligible for retry. Serializer and Dynamo HTTP tests cover competing writes, process restart, denial and replay. Deployment also requires the monolith authority and fleet-wide native fencing.",
       "next_loop": "closed_loop_candidate"
     },
     {
