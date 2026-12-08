@@ -39,11 +39,15 @@ const (
 
 type RuntimeKind string
 
+const RuntimeKindAntigravity RuntimeKind = "antigravity"
+
 const (
 	RuntimeKindCodex      RuntimeKind = "codex"
 	RuntimeKindClaudeCode RuntimeKind = "claude_code"
 	RuntimeKindCursor     RuntimeKind = "cursor"
 	RuntimeKindOpenClaw   RuntimeKind = "openclaw"
+	RuntimeKindGemini     RuntimeKind = "gemini"
+	RuntimeKindCopilot    RuntimeKind = "copilot"
 )
 
 type RuntimeAvailability string

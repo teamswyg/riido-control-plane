@@ -1210,7 +1210,7 @@ export type RuntimeDetectionState = "detected" | "missing" | "error";
 /**
  * device에 설치되어 device owner가 제어하는 runtime입니다.
  */
-export type RuntimeKind = "codex" | "claude_code" | "cursor" | "openclaw";
+export type RuntimeKind = "codex" | "claude_code" | "cursor" | "openclaw" | "gemini" | "copilot" | "antigravity";
 
 /**
  * runtime이 제공하는 model 후보 record입니다. model_id는 runtime 범위 안에서만 의미가 있는 opaque identifier입니다.

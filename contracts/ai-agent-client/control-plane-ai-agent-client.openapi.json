@@ -8054,7 +8054,10 @@
           "codex",
           "claude_code",
           "cursor",
-          "openclaw"
+          "openclaw",
+          "gemini",
+          "copilot",
+          "antigravity"
         ],
         "type": "string"
       },

@@ -607,6 +607,15 @@
         },
         {
           "value": "openclaw"
+        },
+        {
+          "value": "gemini"
+        },
+        {
+          "value": "copilot"
+        },
+        {
+          "value": "antigravity"
         }
       ]
     },
