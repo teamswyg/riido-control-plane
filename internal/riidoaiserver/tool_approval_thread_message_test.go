@@ -22,6 +22,17 @@ func TestHTTPThreadMessageApprovesPendingToolApprovalKoreanImperative(t *testing
 	assertHTTPThreadMessageApprovesPendingToolApproval(t, "<p>승인해</p>")
 }
 
+func TestHTTPThreadMessageApprovesPendingToolApprovalKoreanRequests(t *testing.T) {
+	for _, body := range []string{
+		"승인해줘", "<p>승인해 줘</p>", "승인해주세요", "<p>승인해 주세요.</p>",
+		"허용해줘", "<p>허용해 줘</p>", "허용해주세요", "<p>허용해 주세요!</p>",
+	} {
+		t.Run(body, func(t *testing.T) {
+			assertHTTPThreadMessageApprovesPendingToolApproval(t, body)
+		})
+	}
+}
+
 func TestHTTPThreadMessageApprovesOnlyCurrentToolRequest(t *testing.T) {
 	assertHTTPThreadMessageApprovesPendingToolApproval(t, "<p>APPROVE THIS TOOL REQUEST ONLY.</p>")
 }

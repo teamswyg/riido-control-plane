@@ -15,6 +15,8 @@ func threadMessageApprovesToolApproval(body string) bool {
 		"go ahead", "직접 실행해 주세요", "승인할게 진행해줘",
 		"너가 직접 진행해줘 승인할게", "go 명령 실행도 해줘",
 		"승인해", "승인할게", "승인합니다", "허용합니다", "approve this tool request only",
+		"승인해줘", "승인해 줘", "승인해주세요", "승인해 주세요",
+		"허용해줘", "허용해 줘", "허용해주세요", "허용해 주세요",
 	} {
 		if text == phrase {
 			return true
