@@ -25,6 +25,11 @@ func TestThreadMessageRejectsGenericFollowupPhrases(t *testing.T) {
 		"계속 진행해줘",
 		"검증과 PR 리뷰 후 승인·저장도 확인해줘.",
 		"승인해도 될까요?",
+		"승인해줘?",
+		"허용해 주세요?",
+		"승인해줘라는 답글이 왜 실패했는지 확인해줘",
+		"검토하고 PR을 승인해줘",
+		"승인해줘. 그리고 다음 작업도 진행해줘",
 		"Follow up on the task and verify the approval flow.",
 		mentionHTML("agent-public-openclaw") + "<blockquote>" + mentionHTML("agent-public-openclaw") + "</blockquote> 승인",
 		mentionHTML("agent-public-openclaw") + "<code>" + mentionHTML("agent-public-openclaw") + "</code> 승인",
@@ -41,6 +46,8 @@ func TestThreadMessageRejectsToolApprovalExecutionNegations(t *testing.T) {
 		"실행하지마",
 		"실행하지 말아줘",
 		"명령 실행은 안 해도 돼",
+		"승인하지 말아줘",
+		"허용하지 말아줘",
 	} {
 		if threadMessageApprovesToolApproval(body) {
 			t.Fatalf("threadMessageApprovesToolApproval(%q) = true", body)
