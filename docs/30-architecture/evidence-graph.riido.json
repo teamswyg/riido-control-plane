@@ -30394,6 +30394,63 @@
       ],
       "decision": "The Dynamo regression fails before the fix and preserves one assignment and thread for running, completed and cancelled runtime events after retry. Focused tests also prove explicit removal and verified legacy conversation adoption. Local full Go tests passed before the equivalent fixture switch and this evidence update; current CI and deployment remain separate gates. There is no schema, timeout, authorization, provider execution, performance threshold or historical-row migration change.",
       "next_loop": "ai_thread_history"
+    },
+    {
+      "id": "korean_approval_reply_20261209",
+      "observation": "TEST-4 operational records show an undecided tool approval and a later queued instruction with the exact reply 승인해줘. The existing whole-message matcher recognizes 승인해 but omits 승인해줘. The HTTP regression reproduces the missing approval decision before the fix.",
+      "hypothesis": "Add explicit Korean request and polite forms to the existing whole-message allowlist. Keep the same authorized thread/assignment pending-approval decision path, expiry rules and no-pending behavior; do not use substring matching or infer consent from general follow-up instructions.",
+      "claims": [
+        "thread_history_must_keep_user_followups",
+        "sse_reconnect_must_resume_after_last_event_id",
+        "thread_history_v3_must_expose_stable_conversation_grouping",
+        "ambiguous_task_context_must_ask_before_work",
+        "server_route_handlers_must_stay_semantically_split",
+        "device_client_status_must_distinguish_install_update_and_ready",
+        "onboarding_completion_must_be_durable_and_idempotent",
+        "desktop_presence_must_observe_committed_account_connections",
+        "execution_coverage_must_fence_installation_permission"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/thread_message_tool_approval_intent.go"
+        },
+        {
+          "kind": "manifest",
+          "path": "docs/20-domain/ai-agent-client-api.riido.json"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/tool_approval_thread_message_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/tool_approval_thread_message_assert_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/tool_approval_thread_message_no_pending_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/thread_message_tool_approval_intent_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/tool_approval_thread_match_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Focused HTTP tests deliver approval to the current waiting execution for 승인해줘 and explicit spacing/polite variants, preserve the original thread/assignment and reject new work when no approval is pending. Questions, negations and concrete work instructions remain non-approval. Shared contract bindings receive regenerated hashes only; there is no schema, permission, provider, publication or performance-policy change. CI and production rollout remain separate checks; historical pending/queued requests are not automatically approved or cancelled.",
+      "next_loop": "ai_thread_history"
     }
   ],
   "loop": {
