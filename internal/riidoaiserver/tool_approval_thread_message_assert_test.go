@@ -38,6 +38,14 @@ func assertApprovalChatHistoryMessage(t *testing.T, server http.Handler, threadI
 		t.Fatalf("history json: %v", err)
 	}
 	thread := historyThreadByID(t, out, threadID)
+	if len(out.Threads) != 1 {
+		t.Fatalf("approval reply created another thread: %+v", out.Threads)
+	}
+	for _, message := range thread.Messages {
+		if message.AssignmentID != "" && message.AssignmentID != thread.AssignmentID {
+			t.Fatalf("approval reply created another execution: %+v", message)
+		}
+	}
 	if !historyMessagesContainUserBody(thread.Messages, body) {
 		t.Fatalf("history missed approval reply: %+v", thread.Messages)
 	}
