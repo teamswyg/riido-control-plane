@@ -1,16 +1,36 @@
 package riidoaiserver
 
+import "fmt"
+
+var errCLIThreadContinued = fmt.Errorf("%w: execution has a follow-up", ErrAIAgentTaskThreadConflict)
+
+// A completed question stays waiting in retained history after its answer starts
+// another run. Link by parent, not list order or a conversation-wide timestamp.
+func (in cliAgentExecution) continuedThreads(history AIAgentTaskThreadHistoryCollectionResponse) map[string]bool {
+	continued := make(map[string]bool)
+	for _, row := range history.Threads {
+		if row.TaskID == in.TaskID && row.AgentID == in.AgentID && row.ParentThreadID != "" && row.ParentThreadID != row.ThreadID {
+			continued[row.ParentThreadID] = true
+		}
+	}
+	return continued
+}
+
 // Check the actual assignment, not just the conversation, which can outlive a run.
 func (in cliAgentExecution) checkThread(actor string, history AIAgentTaskThreadHistoryCollectionResponse) error {
 	if history.TaskID != in.TaskID {
 		return ErrAuthorizationForbidden
 	}
+	continued := in.continuedThreads(history)
 	for _, t := range history.Threads {
 		if t.TaskID != in.TaskID || t.AgentID != in.AgentID {
 			continue
 		}
 		active := t.AssignmentState == AgentAssignmentStateRunning || t.AssignmentState == AgentAssignmentStateQueued || t.AssignmentState == AgentAssignmentStateWaiting
 		if in.Action == "agent-start" {
+			if t.AssignmentState == AgentAssignmentStateWaiting && continued[t.ThreadID] {
+				continue
+			}
 			if active || t.AssignmentState == AgentAssignmentStateStopping {
 				return ErrAIAgentTaskThreadConflict
 			}
@@ -24,6 +44,9 @@ func (in cliAgentExecution) checkThread(actor string, history AIAgentTaskThreadH
 		}
 		if t.AssignmentID != in.AssignmentID || t.RunID != in.RunID || !active {
 			return ErrAIAgentTaskThreadConflict
+		}
+		if continued[t.ThreadID] {
+			return errCLIThreadContinued
 		}
 		return nil
 	}

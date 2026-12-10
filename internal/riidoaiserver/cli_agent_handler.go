@@ -1,6 +1,7 @@
 package riidoaiserver
 
 import (
+	"context"
 	"errors"
 	"net/http"
 )
@@ -51,4 +52,20 @@ func (s Server) handleCLIAgentExecution(w http.ResponseWriter, r *http.Request, 
 	default:
 		writeJSON(w, http.StatusAccepted, cliAgentResult{TaskID: result.TaskID, AgentID: result.AgentID, ThreadID: result.ThreadID, AssignmentID: result.AssignmentID, RunID: result.RunID, State: string(result.AssignmentState), Status: string(result.WorkStatus)})
 	}
+}
+
+// Retry a lost reply against its original parent only to read the actor's
+// receipt. A new request on that parent must never create another assignment.
+func (s Server) priorCLIExecution(ctx context.Context, actor AuthorizationResult, in cliAgentExecution, history AIAgentTaskThreadHistoryCollectionResponse, req AssignAIAgentTaskRequest) (AIAgentTaskActionResponse, bool, error) {
+	targetErr := in.checkThread(actor.PrincipalID, history)
+	if in.Action == "agent-send" && errors.Is(targetErr, errCLIThreadContinued) {
+		req.RequestID = threadMessageRequestID(in.ThreadID, req.RequestID)
+	} else if in.Action != "agent-start" {
+		return AIAgentTaskActionResponse{}, false, targetErr
+	}
+	response, found, err := s.findTaskRequestReceipt(ctx, actor, in.TaskID, req)
+	if err != nil || found {
+		return response, found, err
+	}
+	return AIAgentTaskActionResponse{}, false, targetErr
 }

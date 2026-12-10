@@ -18,13 +18,12 @@ func (s Server) applyCLIExecution(ctx context.Context, actor AuthorizationResult
 	// Namespace receipts so a CLI retry cannot collide with a web request.
 	requestID := "personal-cli:" + in.Action + ":" + in.Key
 	req := AssignAIAgentTaskRequest{AgentID: in.AgentID, RequestID: requestID, Instruction: in.Message, VerifiedTaskContext: &evidence.Context}
-	if in.Action == "agent-start" {
-		if response, found, err := s.findTaskRequestReceipt(ctx, actor, in.TaskID, req); err != nil || found {
-			return response, err
-		}
-	}
-	if err = in.checkThread(actor.PrincipalID, history); err != nil {
+	previous, found, err := s.priorCLIExecution(ctx, actor, in, history, req)
+	if err != nil {
 		return empty, err
+	}
+	if found {
+		return previous, recheck()
 	}
 	switch in.Action {
 	case "agent-start":
@@ -53,7 +52,7 @@ func (s Server) applyCLIExecution(ctx context.Context, actor AuthorizationResult
 			return empty, err
 		}
 		if ready.Replay != nil {
-			return *ready.Replay, nil
+			return *ready.Replay, recheck()
 		}
 		if ready.Selected.AssignmentID != in.AssignmentID || ready.Selected.AgentID != in.AgentID || ready.Selected.RunID != in.RunID || ready.Selected.RequestedBy != actor.PrincipalID {
 			return empty, ErrAIAgentTaskThreadConflict
