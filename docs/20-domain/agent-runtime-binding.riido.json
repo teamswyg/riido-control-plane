@@ -15,6 +15,7 @@
     {"name": "runtime_provider", "required": true}
   ],
   "binding_rules": [
+    {"id":"acp-runtime-identity", "kind":"registry", "rule":"Gemini CLI, GitHub Copilot CLI and Antigravity use distinct runtime kinds. Preserve selected device, model and native session identity; installation, authentication and account entitlement are separate checks."},
     {"id": "unique-agent", "kind": "registry", "rule": "normalized agent_id must be unique"},
     {"id": "assignment-provider-match", "kind": "assignment", "rule": "requested runtime_provider must match the registered binding"},
     {"id": "daemon-id-match", "kind": "daemon", "rule": "poll daemon_id must match the registered binding"},
