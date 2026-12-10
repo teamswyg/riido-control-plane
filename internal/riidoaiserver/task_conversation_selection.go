@@ -12,7 +12,7 @@ func selectAIAgentHistoryThreadForFollowup(history AIAgentTaskThreadHistoryColle
 			ThreadID: thread.ThreadID, ConversationID: thread.ConversationID,
 			ParentThreadID: thread.ParentThreadID, TaskID: thread.TaskID,
 			AssignmentID: thread.AssignmentID, AgentID: thread.AgentID,
-			RunID: thread.RunID, WorkStatus: thread.WorkStatus,
+			RunID: thread.RunID, WorkStatus: thread.WorkStatus, RequestedBy: thread.RequestedBy,
 			AssignmentState:  thread.AssignmentState,
 			ExecutionContext: copyExecutionContext(thread.ExecutionContext),
 			AgentSnapshot:    copyTaskThreadAgentSnapshot(history.AgentSnapshots[thread.AgentSnapshotID]),

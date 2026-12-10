@@ -435,20 +435,6 @@ type SubmitAIAgentTaskCommentRequest struct {
 	SourceCommentID string `json:"source_comment_id,omitempty"`
 }
 
-type CreateAIAgentTaskThreadMessageRequest struct {
-	commentInvocation               *CommentInvocation
-	membershipPublicationGeneration string
-	targetAgentID                   string
-	RequestID                       string                       `json:"request_id,omitempty"`
-	DocumentSnapshot                *AIAgentTaskDocumentSnapshot `json:"document_snapshot,omitempty"`
-	Body                            string                       `json:"body"`
-	SourceMessageID                 string                       `json:"source_message_id,omitempty"`
-	AssignmentID                    string                       `json:"-"`
-	toolApproval                    bool
-	toolApprovalWithoutPending      bool
-	durableState                    AssignmentState
-}
-
 type StopAIAgentTaskRequest struct {
 	AgentID      string `json:"agent_id,omitempty"`
 	AssignmentID string `json:"assignment_id,omitempty"`

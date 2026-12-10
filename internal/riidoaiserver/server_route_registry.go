@@ -27,6 +27,7 @@ var serverRoutes = []serverRoute{
 	{"POST " + externalJobLookupPath, Server.handleExternalJob},
 	{"POST " + externalJobCancelPath, Server.handleExternalJob},
 	{"POST /internal/cli/run-record", Server.handleRunRead},
+	{"POST /v1/cli/agent-execution", Server.handleExternalSession},
 	{"POST /v1/cli/run-record", Server.handleExternalSession},
 	{"POST /v1/cli/session-push", Server.handleExternalSession},
 	{"POST /v1/cli/session-leases", Server.handleExternalSession},
