@@ -8058,6 +8058,14 @@
         ],
         "type": "string"
       },
+      "RuntimeLoginMethod": {
+        "description": "provider 로그인 복구 경로입니다. desktop-app은 데스크톱 앱/웹 로그인, cli는 provider CLI 로그인입니다.",
+        "enum": [
+          "desktop-app",
+          "cli"
+        ],
+        "type": "string"
+      },
       "RuntimeModelRecord": {
         "description": "runtime이 제공하는 model 후보 record입니다. model_id는 runtime 범위 안에서만 의미가 있는 opaque identifier입니다.",
         "properties": {
@@ -8120,6 +8128,9 @@
           "last_detected_at": {
             "format": "date-time",
             "type": "string"
+          },
+          "login_method": {
+            "$ref": "#/components/schemas/RuntimeLoginMethod"
           },
           "models": {
             "items": {

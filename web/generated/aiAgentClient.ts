@@ -1213,6 +1213,11 @@ export type RuntimeDetectionState = "detected" | "missing" | "error";
 export type RuntimeKind = "codex" | "claude_code" | "cursor" | "openclaw";
 
 /**
+ * provider 로그인 복구 경로입니다. desktop-app은 데스크톱 앱/웹 로그인, cli는 provider CLI 로그인입니다.
+ */
+export type RuntimeLoginMethod = "desktop-app" | "cli";
+
+/**
  * runtime이 제공하는 model 후보 record입니다. model_id는 runtime 범위 안에서만 의미가 있는 opaque identifier입니다.
  */
 export interface RuntimeModelRecord {
@@ -1245,6 +1250,7 @@ export interface RuntimeRecord {
   health_status?: ProviderHealthStatus;
   kind: RuntimeKind;
   last_detected_at?: string;
+  login_method?: RuntimeLoginMethod;
   models: RuntimeModelRecord[];
   owner_principal_id?: string;
   /**
