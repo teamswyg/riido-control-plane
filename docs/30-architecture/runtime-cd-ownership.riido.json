@@ -406,6 +406,10 @@
     ],
     "allowed_public_non_cd_runtime_keys": [
       {
+        "name": "RIIDO_AI_SERVER_DEVELOPER_READ_CONFIG_JSON",
+        "reason": "Optional monolith-to-control-plane request-bound read assertions for MCP and Open API; contains dedicated signing configuration, is disabled by default, and does not activate or change CLI credentials."
+      },
+      {
         "name": "RIIDO_AI_SERVER_COMMENT_DELIVERY_EVIDENCE_URL",
         "reason": "Runtime configuration for authenticated monolith comment delivery; operator-owned and disabled until coordinated rollout."
       },

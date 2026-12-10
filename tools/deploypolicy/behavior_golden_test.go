@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-const deployPolicyGoldenSHA256 = "a050646ba60de8ef1fb58ce94e36ec2943c9f2f71b1d4b90fc1d7a92f93746c2"
+const deployPolicyGoldenSHA256 = "6a91b1a39b5ee7f0a7e3ab20f77ec5d19b150b2bcbf9a952845d1e40783d2209"
 
 func TestDeployPolicyBehaviorGolden(t *testing.T) {
 	parsed := loadRuntimeCDOwnership(t)

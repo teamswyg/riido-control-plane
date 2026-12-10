@@ -8,6 +8,7 @@
   "evidence_artifact":"config-reference-evidence",
   "source_dir":"cmd/riido_ai_server",
   "entries":[
+    {"name":"RIIDO_AI_SERVER_DEVELOPER_READ_CONFIG_JSON","default":"empty","owner":"cmd/riido_ai_server","sensitivity":"secret","meaning":"Optional issuer/resource/dedicated signing key for exact request-bound monolith Agent and thread reads. Empty disables the port; CLI credentials and routes are unchanged."},
     {"name":"RIIDO_AI_SERVER_CLI_SESSION_WRITE_ENABLED","default":"false","owner":"cmd/riido_ai_server","sensitivity":"operator","meaning":"Enable personal CLI approvals for external session writes. Roll out the native session fence to every native writer first."},
     {"name":"RIIDO_AI_SERVER_CLI_SESSION_WRITE_MONOLITH_ORIGIN","default":"unset","owner":"cmd/riido_ai_server","sensitivity":"operator","meaning":"Exact HTTPS monolith origin for live session ticket checks."},
     {"name":"RIIDO_AI_SERVER_CLI_SESSION_WRITE_RESOURCE","default":"unset","owner":"cmd/riido_ai_server","sensitivity":"operator","meaning":"Exact HTTPS control-plane audience for external session write tickets."},

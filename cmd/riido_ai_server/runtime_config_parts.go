@@ -65,7 +65,7 @@ func configFromEnvParts(timing runtimeTimingConfig, parts runtimeConfigParts) (r
 	if err != nil {
 		return runtimeConfig{}, err
 	}
-	return runtimeCLIThreadRead(runtimeConfig{
+	return runtimeDeveloperReads(runtimeConfig{
 		ExecutionCoverageEnrollment: coverageEnrollment,
 		CLIInstallationService:      installationService,
 		CommentDelivery:             commentDelivery,
