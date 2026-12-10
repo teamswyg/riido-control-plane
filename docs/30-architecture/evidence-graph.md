@@ -13,7 +13,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 - chains: `309`
 - claim refs: `513`
 - change refs: `3294`
-- verifier refs: `2004`
+- verifier refs: `2006`
 - evidence refs: `887`
 
 ## Compiled Chain Summary
@@ -27,7 +27,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `closed_loop_candidate` | `201` | `318` | `2122` | `1216` | `556` |
 | `control_plane_performance_harness` | `32` | `37` | `248` | `263` | `81` |
-| `ai_thread_history` | `30` | `62` | `467` | `261` | `84` |
+| `ai_thread_history` | `30` | `62` | `467` | `263` | `84` |
 | `operational_readiness_release_harness` | `22` | `40` | `179` | `107` | `69` |
 | `closed_loop_candidate_decision` | `10` | `35` | `191` | `95` | `52` |
 | `provider_acceptance_harness` | `5` | `7` | `23` | `16` | `13` |
@@ -348,7 +348,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | `comment_publication_runtime_first_retry_20261202` | `2` | `2` | `3` | `1` | `ai_thread_history` |
 | `korean_approval_reply_20261209` | `9` | `2` | `5` | `1` | `ai_thread_history` |
 | `runtime_login_method_recovery_9128` | `2` | `4` | `4` | `2` | `closed_loop_candidate` |
-| `personal_cli_agent_execution_9119` | `3` | `6` | `2` | `1` | `ai_thread_history` |
+| `personal_cli_agent_execution_9119` | `3` | `6` | `4` | `1` | `ai_thread_history` |
 
 ## Loop
 
