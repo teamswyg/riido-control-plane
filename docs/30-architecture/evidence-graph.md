@@ -12,9 +12,9 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 - loop registry: `docs/30-architecture/loop-registry.riido.json`
 - chains: `308`
 - claim refs: `510`
-- change refs: `3287`
-- verifier refs: `2000`
-- evidence refs: `885`
+- change refs: `3288`
+- verifier refs: `2002`
+- evidence refs: `886`
 
 ## Compiled Chain Summary
 
@@ -25,9 +25,9 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 
 | Next Loop | Chains | Claims | Changes | Verifiers | Evidence |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `closed_loop_candidate` | `200` | `316` | `2118` | `1212` | `554` |
+| `closed_loop_candidate` | `201` | `318` | `2122` | `1216` | `556` |
 | `control_plane_performance_harness` | `32` | `37` | `248` | `263` | `81` |
-| `ai_thread_history` | `30` | `61` | `464` | `261` | `84` |
+| `ai_thread_history` | `29` | `59` | `461` | `259` | `83` |
 | `operational_readiness_release_harness` | `22` | `40` | `179` | `107` | `69` |
 | `closed_loop_candidate_decision` | `10` | `35` | `191` | `95` | `52` |
 | `provider_acceptance_harness` | `5` | `7` | `23` | `16` | `13` |
@@ -40,7 +40,6 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 
 | Chain | Claims | Changes | Verifiers | Evidence | Next Loop |
 | --- | ---: | ---: | ---: | ---: | --- |
-| `runtime_login_method_reconnect_9128` | `2` | `3` | `2` | `1` | `ai_thread_history` |
 | `external_cli_session_summary_delivery_8945` | `3` | `10` | `9` | `1` | `closed_loop_candidate` |
 | `saved_progress_record_single_parse_8840` | `3` | `3` | `3` | `1` | `closed_loop_candidate` |
 | `workspace_profile_snapshot_stage_timing_8840` | `4` | `4` | `1` | `1` | `closed_loop_candidate` |
@@ -348,6 +347,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | `agent_dashboard_failure_observation_8722` | `2` | `4` | `3` | `1` | `ai_thread_history` |
 | `comment_publication_runtime_first_retry_20261202` | `2` | `2` | `3` | `1` | `ai_thread_history` |
 | `korean_approval_reply_20261209` | `9` | `2` | `5` | `1` | `ai_thread_history` |
+| `runtime_login_method_recovery_9128` | `2` | `4` | `4` | `2` | `closed_loop_candidate` |
 
 ## Loop
 
