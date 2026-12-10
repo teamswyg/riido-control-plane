@@ -30554,6 +30554,14 @@
         {
           "kind": "test",
           "path": "internal/riidoaiserver/cli_agent_target_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/cli_agent_waiting_reply_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/cli_agent_start_target_test.go"
         }
       ],
       "evidence": [
@@ -30563,7 +30571,7 @@
           "redacted": true
         }
       ],
-      "decision": "A retried start or follow-up returns the original receipt. The HTTP tests reject a changed message, revoked authority, concurrent starts, cross-agent mentions and stale stop requests. Ownership tests reject another requester and terminal assignments. Keep tool approval decisions in the existing interactive flow.",
+      "decision": "A retried start or follow-up returns the original receipt. The HTTP tests reject a changed message, revoked authority, concurrent starts, cross-agent mentions and stale stop requests. Ownership tests reject another requester and terminal assignments. A retained waiting thread can have a newer same-agent reply. A new message or stop against that parent must fail, while the requester may recover the original receipt after an authorization recheck. Once the child finishes, the waiting parent must not block a fresh start. Keep tool approval decisions in the existing interactive flow.",
       "next_loop": "ai_thread_history"
     }
   ],
