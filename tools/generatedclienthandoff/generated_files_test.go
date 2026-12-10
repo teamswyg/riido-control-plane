@@ -40,10 +40,10 @@ func TestGeneratedClientHandoffRejectsNonRiidoWorkBranch(t *testing.T) {
 func assertGeneratedClientHandoffHashes(t *testing.T, out string) {
 	t.Helper()
 	want := map[string]string{
-		"README.generated.md":           "b8341b920f9022a48e2b63e1b7c802823f65d3c31f09cc1f9b6da0939dce10e4",
-		"PR_BODY.generated.md":          "b57861a99840ba2790c6cdceb2e411922f98118ca807e8a0004f7eed273642e0",
+		"README.generated.md":           "aae9ffa720a4429162664b3e6a0be2f29158a36c87e8e7351cfe20cd384c569c",
+		"PR_BODY.generated.md":          "adcf0667a3db50ed075adae3e639fb8b4331519b08d9260ac82a0832bebdb57c",
 		"apiHistory.generated.ts":       "f896f4caa756e324295a5d4df90e6437e318a873a3c221932620c7b5bbaa775e",
-		"contractManifest.generated.ts": "2a1a1240ed4c116cdb62e9da0561512339f51c648eec6c936980bddb5a47f058",
+		"contractManifest.generated.ts": "4086b1c8d4f9193fa3b366080b6e1978bb12fed5e0793b0715b870f52ce1183f",
 		"index.ts":                      "4f8d1b47853ebfa45c713d0ee5e40c13d19bfcb136418e6b2f4769f494909508",
 		"react.ts":                      "079eead5d4755055e92e09c456893f45fdc10eadbbbb1f32bd1b26ac893136c3",
 	}

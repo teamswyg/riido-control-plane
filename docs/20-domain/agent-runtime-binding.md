@@ -34,6 +34,7 @@ Executable SSOT: [`agent-runtime-binding.riido.json`](agent-runtime-binding.riid
 
 | Rule | Kind | Statement |
 | --- | --- | --- |
+| `acp-runtime-identity` | registry | Gemini CLI, GitHub Copilot CLI and Antigravity use distinct runtime kinds. Preserve selected device, model and native session identity; installation, authentication and account entitlement are separate checks. |
 | `unique-agent` | registry | normalized agent_id must be unique |
 | `assignment-provider-match` | assignment | requested runtime_provider must match the registered binding |
 | `daemon-id-match` | daemon | poll daemon_id must match the registered binding |
