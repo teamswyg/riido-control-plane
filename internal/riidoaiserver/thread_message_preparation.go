@@ -2,6 +2,21 @@ package riidoaiserver
 
 import "context"
 
+type CreateAIAgentTaskThreadMessageRequest struct {
+	verifiedTaskContext             *AIAgentTaskContext
+	commentInvocation               *CommentInvocation
+	membershipPublicationGeneration string
+	targetAgentID                   string
+	RequestID                       string                       `json:"request_id,omitempty"`
+	DocumentSnapshot                *AIAgentTaskDocumentSnapshot `json:"document_snapshot,omitempty"`
+	Body                            string                       `json:"body"`
+	SourceMessageID                 string                       `json:"source_message_id,omitempty"`
+	AssignmentID                    string                       `json:"-"`
+	toolApproval                    bool
+	toolApprovalWithoutPending      bool
+	durableState                    AssignmentState
+}
+
 type preparedThreadMessage struct {
 	CommentInvocation  *CommentInvocation
 	Selected           AIAgentTaskThreadRecord
