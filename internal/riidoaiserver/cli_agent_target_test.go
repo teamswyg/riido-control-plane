@@ -25,6 +25,7 @@ func (a *cliAgentAuthority) AuthorizeSessionWrite(_ context.Context, _ string, t
 }
 
 func cliAgentCaller(t *testing.T, f *commentCallFixture) func(cliAgentExecution, int) cliAgentResult {
+	t.Helper()
 	return func(in cliAgentExecution, expected int) cliAgentResult {
 		t.Helper()
 		b, err := json.Marshal(in)

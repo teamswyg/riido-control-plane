@@ -30,8 +30,10 @@ type cliAgentResult struct {
 	Status       string `json:"work_status"`
 }
 
-var cliExecutionID = regexp.MustCompile(`^[A-Za-z0-9_-][A-Za-z0-9_.:-]{0,255}$`)
-var cliExecutionKey = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,128}$`)
+var (
+	cliExecutionID  = regexp.MustCompile(`^[A-Za-z0-9_-][A-Za-z0-9_.:-]{0,255}$`)
+	cliExecutionKey = regexp.MustCompile(`^[A-Za-z0-9_.-]{1,128}$`)
+)
 
 func (in cliAgentExecution) valid() bool {
 	for _, id := range []string{in.WorkspaceID, in.TeamID, in.TaskID, in.AgentID} {
@@ -57,6 +59,8 @@ func (in cliAgentExecution) target() SessionWriteTarget {
 	if in.Action == "agent-start" {
 		thread = in.AgentID
 	}
-	return SessionWriteTarget{WorkspaceID: in.WorkspaceID, TaskID: in.TaskID, ThreadID: thread, Action: in.Action, IdempotencyKey: in.Key,
-		ContentDigest: externalSessionDigest(in.TeamID, in.AgentID, in.ThreadID, in.AssignmentID, in.RunID, in.Message)}
+	return SessionWriteTarget{
+		WorkspaceID: in.WorkspaceID, TaskID: in.TaskID, ThreadID: thread, Action: in.Action, IdempotencyKey: in.Key,
+		ContentDigest: externalSessionDigest(in.TeamID, in.AgentID, in.ThreadID, in.AssignmentID, in.RunID, in.Message),
+	}
 }
