@@ -30510,6 +30510,61 @@
       ],
       "decision": "Deploy the accepting control plane before the daemon producer and then the reconnect client. Only desktop-app and cli are retained; omitted or unsupported values remain empty for compatibility. This additive metadata does not alter runtime identity, access grants, availability, scheduling or telemetry cardinality and makes no performance improvement claim.",
       "next_loop": "closed_loop_candidate"
+    },
+    {
+      "id": "personal_cli_agent_execution_9119",
+      "observation": "A signed-in user can operate an assigned agent from the CLI. A delayed send or stop can otherwise reach a different requester, a replaced run or an agent outside the approved task.",
+      "hypothesis": "Bind each ticket to the caller, task, agent, action and payload. Check current authority immediately before dispatch and match the thread, assignment and run when handling follow-ups or stops.",
+      "claims": [
+        "thread_history_must_keep_user_followups",
+        "execution_coverage_must_fence_installation_permission",
+        "assignment_read_scope_must_preserve_captured_leaf_authority"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/cli_agent_handler.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/cli_agent_dispatch.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/cli_agent_execution.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/cli_agent_target.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/server_thread_message_assignment.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/thread_message_preparation.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/cli_agent_execution_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/cli_agent_target_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "A retried start or follow-up returns the original receipt. The HTTP tests reject a changed message, revoked authority, concurrent starts, cross-agent mentions and stale stop requests. Ownership tests reject another requester and terminal assignments. Keep tool approval decisions in the existing interactive flow.",
+      "next_loop": "ai_thread_history"
     }
   ],
   "loop": {

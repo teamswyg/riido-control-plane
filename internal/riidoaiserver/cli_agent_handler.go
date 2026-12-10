@@ -1,0 +1,54 @@
+package riidoaiserver
+
+import (
+	"errors"
+	"net/http"
+)
+
+func (s Server) handleCLIAgentExecution(w http.ResponseWriter, r *http.Request, token string) {
+	var in cliAgentExecution
+	r.Body = http.MaxBytesReader(w, r.Body, 128<<10)
+	if decodeJSON(r, &in) != nil || !in.valid() {
+		writeError(w, http.StatusBadRequest, "invalid execution request")
+		return
+	}
+	if s.config.SessionWriteAuthorizer == nil || s.aiAgent == nil || s.assignment == nil || s.config.CommentDelivery.EvidenceBaseURL == "" || s.config.CommentDelivery.Key == "" {
+		writeError(w, http.StatusServiceUnavailable, "execution unavailable")
+		return
+	}
+	target := in.target()
+	actor, ok := s.authorizeSessionTarget(w, r, token, target)
+	if !ok {
+		return
+	}
+	ctx := r.Context()
+	release, err := s.taskAgentExecutionGate.beginPublication(ctx, in.TaskID)
+	if err != nil {
+		writeError(w, 409, "execution busy")
+		return
+	}
+	defer release()
+	recheck := func() error {
+		current, err := s.config.SessionWriteAuthorizer.AuthorizeSessionWrite(ctx, token, target)
+		if err != nil {
+			return err
+		}
+		if current != actor.PrincipalID {
+			return ErrAuthorizationForbidden
+		}
+		return nil
+	}
+	result, err := s.applyCLIExecution(ctx, actor, in, recheck)
+	switch {
+	case errors.Is(err, ErrAuthorizationForbidden), errors.Is(err, ErrAIAgentNotFound):
+		writeError(w, 403, "forbidden")
+	case errors.Is(err, ErrAIAgentTaskThreadConflict), errors.Is(err, errThreadMessageExecutionCancelled), isNativeSessionConflict(err):
+		writeError(w, 409, "execution changed")
+	case err != nil:
+		writeError(w, 503, "execution unavailable")
+	case result.TaskID != in.TaskID || result.AgentID != in.AgentID:
+		writeError(w, 503, "execution result unavailable")
+	default:
+		writeJSON(w, http.StatusAccepted, cliAgentResult{TaskID: result.TaskID, AgentID: result.AgentID, ThreadID: result.ThreadID, AssignmentID: result.AssignmentID, RunID: result.RunID, State: string(result.AssignmentState), Status: string(result.WorkStatus)})
+	}
+}
