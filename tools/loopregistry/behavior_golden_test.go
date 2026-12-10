@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const loopRegistryBehaviorGoldenSHA256 = "27968c1c7172aeb1cfa9956cd54823591b75e55a601a68d9ee1e1e8bafbb4dc6"
+const loopRegistryBehaviorGoldenSHA256 = "a39813cd4bd77ba2e63fb4e4ca1ff2d04404992a1673f6a878b309cef83802ce"
 
 var (
 	loopRegistryDocSemanticHashPattern = regexp.MustCompile(
