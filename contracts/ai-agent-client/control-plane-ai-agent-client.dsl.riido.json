@@ -606,6 +606,15 @@
         },
         {
           "value": "openclaw"
+        },
+        {
+          "value": "gemini"
+        },
+        {
+          "value": "copilot"
+        },
+        {
+          "value": "antigravity"
         }
       ]
     },
@@ -679,6 +688,19 @@
         },
         {
           "value": "runtime-error"
+        }
+      ]
+    },
+    {
+      "name": "RuntimeLoginMethod",
+      "type": "string",
+      "description": "provider 로그인 복구 경로입니다. desktop-app은 데스크톱 앱/웹 로그인, cli는 provider CLI 로그인입니다.",
+      "values": [
+        {
+          "value": "desktop-app"
+        },
+        {
+          "value": "cli"
         }
       ]
     },
@@ -1276,6 +1298,10 @@
         {
           "name": "requires_experimental_opt_in",
           "type": "boolean"
+        },
+        {
+          "name": "login_method",
+          "ref": "RuntimeLoginMethod"
         },
         {
           "name": "models",

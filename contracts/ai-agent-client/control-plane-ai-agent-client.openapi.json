@@ -8054,7 +8054,18 @@
           "codex",
           "claude_code",
           "cursor",
-          "openclaw"
+          "openclaw",
+          "gemini",
+          "copilot",
+          "antigravity"
+        ],
+        "type": "string"
+      },
+      "RuntimeLoginMethod": {
+        "description": "provider 로그인 복구 경로입니다. desktop-app은 데스크톱 앱/웹 로그인, cli는 provider CLI 로그인입니다.",
+        "enum": [
+          "desktop-app",
+          "cli"
         ],
         "type": "string"
       },
@@ -8120,6 +8131,9 @@
           "last_detected_at": {
             "format": "date-time",
             "type": "string"
+          },
+          "login_method": {
+            "$ref": "#/components/schemas/RuntimeLoginMethod"
           },
           "models": {
             "items": {

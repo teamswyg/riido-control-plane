@@ -7,18 +7,15 @@ import (
 )
 
 func normalizeRuntimeKind(kind RuntimeKind) RuntimeKind {
-	switch RuntimeKind(strings.TrimSpace(string(kind))) {
-	case RuntimeKindCodex:
-		return RuntimeKindCodex
-	case RuntimeKindClaudeCode, RuntimeKind("claude"):
+	kind = RuntimeKind(strings.TrimSpace(string(kind)))
+	if kind == "claude" {
 		return RuntimeKindClaudeCode
-	case RuntimeKindCursor:
-		return RuntimeKindCursor
-	case RuntimeKindOpenClaw:
-		return RuntimeKindOpenClaw
-	default:
-		return ""
 	}
+	switch kind {
+	case RuntimeKindCodex, RuntimeKindClaudeCode, RuntimeKindCursor, RuntimeKindOpenClaw, RuntimeKindGemini, RuntimeKindCopilot, RuntimeKindAntigravity:
+		return kind
+	}
+	return ""
 }
 
 func normalizeRuntimeModels(kind RuntimeKind, models []RuntimeModelRecord) []RuntimeModelRecord {
@@ -47,6 +44,12 @@ func normalizeRuntimeModels(kind RuntimeKind, models []RuntimeModelRecord) []Run
 
 func defaultRuntimeModel(kind RuntimeKind) RuntimeModelRecord {
 	switch kind {
+	case RuntimeKindAntigravity:
+		return RuntimeModelRecord{ModelID: providercatalog.DefaultRuntimeModelID, Label: "Antigravity default", IsDefault: true}
+	case RuntimeKindGemini:
+		return RuntimeModelRecord{ModelID: providercatalog.DefaultGeminiModelID, Label: "Gemini CLI default", IsDefault: true}
+	case RuntimeKindCopilot:
+		return RuntimeModelRecord{ModelID: providercatalog.DefaultRuntimeModelID, Label: "GitHub Copilot default", IsDefault: true}
 	case RuntimeKindCodex:
 		return RuntimeModelRecord{ModelID: providercatalog.DefaultCodexModelID, Label: "Codex 기본 모델", IsDefault: true}
 	case RuntimeKindClaudeCode:
@@ -61,16 +64,9 @@ func defaultRuntimeModel(kind RuntimeKind) RuntimeModelRecord {
 }
 
 func runtimeProviderForAIAgentRuntime(kind RuntimeKind) string {
-	switch normalizeRuntimeKind(kind) {
-	case RuntimeKindCodex:
-		return "codex"
-	case RuntimeKindClaudeCode:
+	kind = normalizeRuntimeKind(kind)
+	if kind == RuntimeKindClaudeCode {
 		return "claude"
-	case RuntimeKindCursor:
-		return "cursor"
-	case RuntimeKindOpenClaw:
-		return "openclaw"
-	default:
-		return ""
 	}
+	return string(kind)
 }

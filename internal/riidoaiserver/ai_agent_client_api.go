@@ -39,11 +39,15 @@ const (
 
 type RuntimeKind string
 
+const RuntimeKindAntigravity RuntimeKind = "antigravity"
+
 const (
 	RuntimeKindCodex      RuntimeKind = "codex"
 	RuntimeKindClaudeCode RuntimeKind = "claude_code"
 	RuntimeKindCursor     RuntimeKind = "cursor"
 	RuntimeKindOpenClaw   RuntimeKind = "openclaw"
+	RuntimeKindGemini     RuntimeKind = "gemini"
+	RuntimeKindCopilot    RuntimeKind = "copilot"
 )
 
 type RuntimeAvailability string
@@ -153,6 +157,7 @@ type RuntimeRecord struct {
 	LastDetectedAt            time.Time                              `json:"last_detected_at,omitempty"`
 	HasAssignedAgent          bool                                   `json:"has_assigned_agent"`
 	RequiresExperimentalOptIn bool                                   `json:"requires_experimental_opt_in"`
+	LoginMethod               RuntimeLoginMethod                     `json:"login_method,omitempty"`
 	Models                    []RuntimeModelRecord                   `json:"models"`
 }
 
@@ -167,6 +172,7 @@ type RuntimeSnapshotRecord struct {
 	DiagnosticCode            hostintegration.ProviderDiagnosticCode `json:"diagnostic_code,omitempty"`
 	DiagnosticSummary         string                                 `json:"diagnostic_summary,omitempty"`
 	RequiresExperimentalOptIn bool                                   `json:"requires_experimental_opt_in,omitempty"`
+	LoginMethod               RuntimeLoginMethod                     `json:"login_method,omitempty"`
 	Models                    []RuntimeModelRecord                   `json:"models,omitempty"`
 }
 

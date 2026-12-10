@@ -30451,6 +30451,65 @@
       ],
       "decision": "Focused HTTP tests deliver approval to the current waiting execution for 승인해줘 and explicit spacing/polite variants, preserve the original thread/assignment and reject new work when no approval is pending. Questions, negations and concrete work instructions remain non-approval. Shared contract bindings receive regenerated hashes only; there is no schema, permission, provider, publication or performance-policy change. CI and production rollout remain separate checks; historical pending/queued requests are not automatically approved or cancelled.",
       "next_loop": "ai_thread_history"
+    },
+    {
+      "id": "runtime_login_method_recovery_9128",
+      "observation": "An installed Claude or Codex runtime can lose authentication. A reconnect UI needs to distinguish a desktop-app bundled executable from a standalone CLI, while strict runtime snapshot decoding rejects fields unknown to the server.",
+      "hypothesis": "Accept an optional bounded login_method before deploying the daemon producer, normalize unknown values to empty, and expose it in RuntimeRecord without changing runtime identity, visibility or polling work.",
+      "claims": [
+        "agent_runtime_binding_must_preserve_identity_and_visibility_contract",
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_runtime_login_method.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_daemon_runtime.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_api.go"
+        },
+        {
+          "kind": "manifest",
+          "path": "contracts/ai-agent-client/control-plane-ai-agent-client.dsl.riido.json"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver"
+        },
+        {
+          "kind": "tool",
+          "path": "tools/aiagentclientapi"
+        },
+        {
+          "kind": "tool",
+          "path": "tools/generatedclienthandoff"
+        },
+        {
+          "kind": "tool",
+          "path": "tools/reactquerygen"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "ai-agent-client-api-evidence",
+          "redacted": true
+        },
+        {
+          "kind": "artifact",
+          "path": "loop-registry-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Deploy the accepting control plane before the daemon producer and then the reconnect client. Only desktop-app and cli are retained; omitted or unsupported values remain empty for compatibility. This additive metadata does not alter runtime identity, access grants, availability, scheduling or telemetry cardinality and makes no performance improvement claim.",
+      "next_loop": "closed_loop_candidate"
     }
   ],
   "loop": {
