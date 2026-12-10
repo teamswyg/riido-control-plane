@@ -20,6 +20,48 @@
   ],
   "chains": [
     {
+      "id": "runtime_login_method_reconnect_9128",
+      "observation": "Runtime reconnect guidance must distinguish desktop-app login from CLI login. Daemon snapshot decoding rejects unknown fields, so the server must accept login_method before the daemon sends it.",
+      "hypothesis": "Normalize the optional login_method to desktop-app, cli, or empty, include it in runtime change detection, and project the same enum through the generated client contract without changing authorization or polling semantics.",
+      "claims": [
+        "control_plane_performance_hot_paths_must_emit_evidence",
+        "thread_history_must_keep_user_followups"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_daemon_runtime.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_runtime_login_method.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_api.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "tools/generatedclienthandoff/generated_files_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "tools/reactquerygen/behavior_golden_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "loop-registry-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Keep login_method optional for older daemons and normalize unsupported values to empty. Generated API and client verifier tests cover the projection; focused runtime tests and full Go CI verify the server boundary. Deploy control-plane before daemon and then client. This additive metadata does not establish a performance improvement.",
+      "next_loop": "ai_thread_history"
+    },
+    {
       "id": "external_cli_session_summary_delivery_8945",
       "observation": "A CLI user can continue an existing provider session outside Riido. Session ownership, durable delivery across a worker restart, and visibility of the authored summary must remain consistent with native thread history.",
       "hypothesis": "Fence native resumes and external leases on their shared session. Recheck the approving account, installation and current task authority at delivery. Commit message identity, completion and queue removal together so replay cannot publish a second copy.",
