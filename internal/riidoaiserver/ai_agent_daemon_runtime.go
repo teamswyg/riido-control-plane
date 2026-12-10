@@ -335,6 +335,7 @@ func deviceRuntimeSnapshotChangedForEvent(prev DeviceRecord, prevOK bool, next D
 			p.DiagnosticSummary != rt.DiagnosticSummary ||
 			p.HasAssignedAgent != rt.HasAssignedAgent ||
 			p.RequiresExperimentalOptIn != rt.RequiresExperimentalOptIn ||
+			p.LoginMethod != rt.LoginMethod ||
 			!equalRuntimeModelRecords(p.Models, rt.Models) {
 			return true
 		}
@@ -522,6 +523,7 @@ func normalizeRuntimeSnapshotRecords(deviceID, ownerPrincipalID, daemonID, daemo
 			OwnerPrincipalID:          ownerPrincipalID,
 			LastDetectedAt:            now,
 			RequiresExperimentalOptIn: runtime.RequiresExperimentalOptIn,
+			LoginMethod:               normalizeRuntimeLoginMethod(runtime.LoginMethod),
 			Models:                    normalizeRuntimeModels(runtime.Kind, runtime.Models),
 		})
 	}
