@@ -7,6 +7,7 @@ import (
 )
 
 type runtimeConfig struct {
+	DeveloperReads              *riidoaiserver.DeveloperReadVerifier
 	CLIRunReadTokenHash         [32]byte
 	CLIJobReadTokenHash         [32]byte
 	SessionWriteAuthorizer      riidoaiserver.SessionWriteAuthorizer

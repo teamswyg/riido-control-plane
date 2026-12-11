@@ -10,12 +10,13 @@ This reader is generated from the runtime config manifest and `cmd/riido_ai_serv
 
 ## Coverage
 
-Runtime env reads: `80`; manifest entries: `80`; secret/credential entries: `14`; operator-only entries: `30`.
+Runtime env reads: `81`; manifest entries: `81`; secret/credential entries: `15`; operator-only entries: `30`.
 
 ## Runtime Env
 
 | Variable | Default | Sensitivity | Meaning |
 | --- | --- | --- | --- |
+| `RIIDO_AI_SERVER_DEVELOPER_READ_CONFIG_JSON` | `empty` | `secret` | Optional issuer/resource/dedicated signing key for exact request-bound monolith Agent and thread reads. Empty disables the port; CLI credentials and routes are unchanged. |
 | `RIIDO_AI_SERVER_CLI_SESSION_WRITE_ENABLED` | `false` | `operator` | Enable personal CLI approvals for external session writes. Roll out the native session fence to every native writer first. |
 | `RIIDO_AI_SERVER_CLI_SESSION_WRITE_MONOLITH_ORIGIN` | `unset` | `operator` | Exact HTTPS monolith origin for live session ticket checks. |
 | `RIIDO_AI_SERVER_CLI_SESSION_WRITE_RESOURCE` | `unset` | `operator` | Exact HTTPS control-plane audience for external session write tickets. |

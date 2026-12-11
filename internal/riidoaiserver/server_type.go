@@ -6,6 +6,7 @@ import (
 )
 
 type ServerConfig struct {
+	DeveloperReads           *DeveloperReadVerifier
 	CLIRunReadTokenHash      [32]byte
 	CLIJobReadTokenHash      [32]byte
 	SessionWriteAuthorizer   SessionWriteAuthorizer

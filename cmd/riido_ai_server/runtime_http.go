@@ -25,6 +25,7 @@ func newRuntimeHTTPServers(config runtimeConfig, store *riidoaiserver.Store, aiA
 
 func newRuntimeHandler(config runtimeConfig, store *riidoaiserver.Store, aiAgentClient riidoaiserver.AIAgentClientStore, httpTransactions *riidoaiserver.HTTPTransactionMetrics, traceRecorder riidoaiserver.TraceRecorder) http.Handler {
 	return riidoaiserver.NewServer(riidoaiserver.ServerConfig{
+		DeveloperReads:           config.DeveloperReads,
 		CLIRunReadTokenHash:      config.CLIRunReadTokenHash,
 		CLIJobReadTokenHash:      config.CLIJobReadTokenHash,
 		SessionWriteAuthorizer:   config.SessionWriteAuthorizer,

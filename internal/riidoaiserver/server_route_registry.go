@@ -24,6 +24,7 @@ func (s Server) handleControlPlaneOwnerGraphQL(w http.ResponseWriter, r *http.Re
 }
 
 var serverRoutes = []serverRoute{
+	{"/v1/developer/workspaces/", Server.handleDeveloperReads},
 	{"POST " + externalJobLookupPath, Server.handleExternalJob},
 	{"POST " + externalJobCancelPath, Server.handleExternalJob},
 	{"POST /internal/cli/run-record", Server.handleRunRead},

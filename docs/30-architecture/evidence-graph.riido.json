@@ -30510,6 +30510,78 @@
       ],
       "decision": "Deploy the accepting control plane before the daemon producer and then the reconnect client. Only desktop-app and cli are retained; omitted or unsupported values remain empty for compatibility. This additive metadata does not alter runtime identity, access grants, availability, scheduling or telemetry cardinality and makes no performance improvement claim.",
       "next_loop": "closed_loop_candidate"
+    },
+    {
+      "id": "mcp_open_api_task_agent_thread_reads_9014",
+      "observation": "MCP OAuth and Workspace API keys could request Agent work through monolith, but could not read the task Agent directory or thread history. Original credentials do not establish control-plane application or CLI authority.",
+      "hypothesis": "Let monolith verify the original credential and current workspace/team MEMBER+ task authority for each page, then accept only a dedicated request-bound assertion at a default-off CP read port while preserving existing visibility and projections.",
+      "claims": [
+        "request_authorization_must_preserve_security_boundary",
+        "thread_history_must_keep_user_followups",
+        "server_route_handlers_must_stay_semantically_split",
+        "runtime_adapter_config_must_preserve_public_env_contract"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "cmd/riido_ai_server/developer_read_config.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/developer_read_verify.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/developer_read_http.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/developer_read_agents.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/developer_read_threads.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/server_authorization_http.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "cmd/riido_ai_server/developer_read_config_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/developer_read_signature_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/developer_read_boundary_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/developer_read_directory_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/developer_read_threads_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/developer_read_wire_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Use a separate HMAC assertion bound to issuer/resource, subject/surface, workspace/task/purpose, exact GET URI and at most 30 seconds. Reject its use at generic authorization, other pages and writes. Return public Agent profiles and visible paged thread messages; keep hidden and absent targets indistinguishable. Do not create runs or change CLI credentials, grants or client behavior. Full local tests, lint and real monolith PostgreSQL/CP loopback reads establish code integration; shared configuration, real-account acceptance and deployment remain separate gates. The generic authorizer guard also touches shared SSE/history-bound files; existing SSE delivery and history identity are unchanged.",
+      "next_loop": "closed_loop_candidate"
     }
   ],
   "loop": {
