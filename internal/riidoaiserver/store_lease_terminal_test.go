@@ -14,9 +14,11 @@ type terminalLeaseOperations struct {
 func (s *terminalLeaseOperations) LoadAgentActiveAssignment(context.Context, string) (AssignmentActiveLease, bool, error) {
 	return AssignmentActiveLease{}, false, nil
 }
+
 func (s *terminalLeaseOperations) RefreshAgentActiveAssignment(context.Context, Assignment, time.Time) error {
 	return nil
 }
+
 func (s *terminalLeaseOperations) SaveAssignmentOperation(ctx context.Context, r AssignmentOperationRecord) error {
 	if s.terminalOnSave {
 		s.terminalOnSave = false
@@ -26,6 +28,7 @@ func (s *terminalLeaseOperations) SaveAssignmentOperation(ctx context.Context, r
 	}
 	return s.conditionalTestOperations.SaveAssignmentOperation(ctx, r)
 }
+
 func TestLeaseRepairPreservesDurableTerminal(t *testing.T) {
 	for _, terminal := range []AssignmentState{AssignmentFailed, AssignmentCompleted, AssignmentCancelled} {
 		t.Run(string(terminal), func(t *testing.T) {
@@ -45,6 +48,7 @@ func TestLeaseRepairPreservesDurableTerminal(t *testing.T) {
 		})
 	}
 }
+
 func TestLeaseRepairLosesRaceToProviderTerminal(t *testing.T) {
 	now := time.Now()
 	a := Assignment{ID: "a", TaskID: "t", AgentID: "agent", State: AssignmentRunning, CreatedAt: now.Add(-time.Hour), UpdatedAt: now.Add(-time.Minute * 3)}
