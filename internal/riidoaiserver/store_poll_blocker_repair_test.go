@@ -58,6 +58,7 @@ func TestRepairQueuedAssignmentBlockerFailsStaleActiveBlocker(t *testing.T) {
 	blocker := blockerRepairAssignment("asn-blocker", "", AssignmentRunning, now.Add(-time.Hour))
 	blocker.AgentID = "agent-old"
 	state.assignments[blocker.ID] = blocker
+	operationStore.projections = map[string]AssignmentProjection{blocker.ID: {Assignment: blocker}}
 	assignment := blockerRepairAssignment("asn-current", blocker.ID, AssignmentQueued, now)
 
 	if err := store.repairQueuedAssignmentBlockerForClaim(&state, &assignment); err != nil {

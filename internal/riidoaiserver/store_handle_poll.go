@@ -35,7 +35,10 @@ func (s *Store) handlePoll(ctx context.Context, state *storeState, agentID strin
 				return PollResponse{}, false, nil, "", err
 			}
 			if expired {
-				stale := s.failStaleAssignment(state, assignment)
+				stale, saved, err := s.repairExpiredAssignment(state, assignment, "active assignment lease expired", nil)
+				if saved || err != nil {
+					return response, saved, nil, "", err
+				}
 				recordPollAction(state, response.Action, count)
 				return response, false, &stale, AssignmentOperationAgentEvent, nil
 			}
@@ -45,6 +48,7 @@ func (s *Store) handlePoll(ctx context.Context, state *storeState, agentID strin
 			return response, false, nil, "", nil
 		}
 	}
+	beforeDurableSeq := state.nextEventSeq
 	durableAssignment, staleAssignment, ok, err := s.loadDurableActiveAssignment(state, agentID, s.now())
 	if err != nil {
 		return PollResponse{}, false, nil, "", err
@@ -54,6 +58,10 @@ func (s *Store) handlePoll(ctx context.Context, state *storeState, agentID strin
 		return response, false, staleAssignment, AssignmentOperationAgentEvent, nil
 	}
 	if ok {
+		if isTerminal(durableAssignment.State) && state.nextEventSeq > beforeDurableSeq {
+			recordPollAction(state, response.Action, count)
+			return response, true, nil, "", nil
+		}
 		switch {
 		case durableAssignment.State.Code() == AssignmentStateCodeCancelling:
 			response.Action = PollCancel
@@ -78,7 +86,10 @@ func (s *Store) handlePoll(ctx context.Context, state *storeState, agentID strin
 				return PollResponse{}, false, nil, "", err
 			}
 			if expired {
-				stale := s.failStaleAssignment(state, assignment)
+				stale, saved, err := s.repairExpiredAssignment(state, assignment, "active assignment lease expired", nil)
+				if saved || err != nil {
+					return response, saved, nil, "", err
+				}
 				recordPollAction(state, response.Action, count)
 				return response, false, &stale, AssignmentOperationAgentEvent, nil
 			}

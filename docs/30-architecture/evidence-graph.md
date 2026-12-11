@@ -12,8 +12,8 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 - loop registry: `docs/30-architecture/loop-registry.riido.json`
 - chains: `309`
 - claim refs: `514`
-- change refs: `3294`
-- verifier refs: `2008`
+- change refs: `3300`
+- verifier refs: `2010`
 - evidence refs: `887`
 
 ## Compiled Chain Summary
@@ -25,7 +25,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 
 | Next Loop | Chains | Claims | Changes | Verifiers | Evidence |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `closed_loop_candidate` | `202` | `322` | `2128` | `1222` | `557` |
+| `closed_loop_candidate` | `202` | `322` | `2134` | `1224` | `557` |
 | `control_plane_performance_harness` | `32` | `37` | `248` | `263` | `81` |
 | `ai_thread_history` | `29` | `59` | `461` | `259` | `83` |
 | `operational_readiness_release_harness` | `22` | `40` | `179` | `107` | `69` |
@@ -250,7 +250,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | `stream_relay_checkpoint_boundary_coverage_loop` | `1` | `4` | `4` | `3` | `closed_loop_candidate` |
 | `eventbridge_stream_relay_boundary_coverage_loop` | `1` | `6` | `4` | `3` | `closed_loop_candidate` |
 | `device_enrollment_normalization_coverage_loop` | `1` | `2` | `2` | `2` | `closed_loop_candidate` |
-| `assignment_active_lease_expiry_coverage_loop` | `1` | `6` | `7` | `2` | `closed_loop_candidate` |
+| `assignment_active_lease_expiry_coverage_loop` | `1` | `12` | `9` | `2` | `closed_loop_candidate` |
 | `assignment_progress_line_structured_metadata_coverage_loop` | `1` | `2` | `2` | `2` | `closed_loop_candidate` |
 | `tool_approval_late_decision_timeout_coverage_loop` | `1` | `2` | `2` | `2` | `closed_loop_candidate` |
 | `desktop_device_enroll_http_error_coverage_loop` | `1` | `2` | `2` | `2` | `closed_loop_candidate` |

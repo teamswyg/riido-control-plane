@@ -39,11 +39,13 @@ func (s *Store) assignmentActiveLeaseExpired(state *storeState, assignment Assig
 	return false, nil
 }
 
-func (s *Store) failStaleAssignment(state *storeState, assignment Assignment) Assignment {
-	return s.failStaleAssignmentWithMessage(state, assignment, "active assignment lease expired", nil)
-}
-
 func (s *Store) failStaleAssignmentWithMessage(state *storeState, assignment Assignment, message string, metadata map[string]string) Assignment {
+	if current, ok := state.assignments[assignment.ID]; ok && isTerminal(current.State) {
+		return current
+	}
+	if isTerminal(assignment.State) {
+		return assignment
+	}
 	now := s.now()
 	assignment.State = AssignmentFailed
 	assignment.UpdatedAt = now

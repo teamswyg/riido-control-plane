@@ -40,11 +40,15 @@ func (s *Store) handleHeartbeat(ctx context.Context, state *storeState, agentID 
 		}
 		if expired {
 			beforeEventSeq := state.nextEventSeq
-			stale := s.failStaleAssignment(state, assignment)
+			stale, saved, err := s.repairExpiredAssignment(state, assignment, "active assignment lease expired", nil)
+			if err != nil {
+				return AgentHeartbeatResponse{}, nil, err
+			}
 			mutations = append(mutations, heartbeatMutation{
-				assignment:    stale,
-				operationType: AssignmentOperationAgentEvent,
-				events:        eventsAfterSeq(state, beforeEventSeq),
+				assignment:            stale,
+				operationAlreadySaved: saved,
+				operationType:         AssignmentOperationAgentEvent,
+				events:                eventsAfterSeq(state, beforeEventSeq),
 			})
 			continue
 		}

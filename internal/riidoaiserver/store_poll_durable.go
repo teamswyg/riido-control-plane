@@ -34,7 +34,10 @@ func (s *Store) loadDurableActiveAssignment(state *storeState, agentID string, a
 		return assignment, nil, true, nil
 	}
 	if lease.Expired(at) {
-		stale := s.failStaleAssignment(state, assignment)
+		stale, saved, err := s.repairExpiredAssignment(state, assignment, "active assignment lease expired", nil)
+		if saved || err != nil {
+			return stale, nil, saved && err == nil, err
+		}
 		return Assignment{}, &stale, false, nil
 	}
 	if !lease.HeartbeatAt.IsZero() && lease.HeartbeatAt.After(assignment.UpdatedAt) {
