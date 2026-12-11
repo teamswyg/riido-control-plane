@@ -29,9 +29,10 @@ type heartbeatResult struct {
 }
 
 type heartbeatMutation struct {
-	assignment    Assignment
-	operationType AssignmentOperationType
-	events        []TaskEvent
+	operationAlreadySaved bool
+	assignment            Assignment
+	operationType         AssignmentOperationType
+	events                []TaskEvent
 }
 
 type providerStatusCmd struct {

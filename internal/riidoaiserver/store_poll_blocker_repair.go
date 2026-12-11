@@ -43,9 +43,15 @@ func (s *Store) repairQueuedAssignmentBlockerForClaim(state *storeState, assignm
 	if !expired {
 		return nil
 	}
-	stale := s.failStaleAssignmentWithMessage(state, blocker, "blocked queued assignment repaired after stale blocker lease expired", map[string]string{
+	stale, _, err := s.repairExpiredAssignment(state, blocker, "blocked queued assignment repaired after stale blocker lease expired", map[string]string{
 		"blocked_assignment_id": assignment.ID,
 	})
+	if err != nil {
+		return err
+	}
+	if !isTerminal(stale.State) {
+		return nil
+	}
 	assignment.BlockedByAssignmentID = ""
 	assignment.UpdatedAt = stale.UpdatedAt
 	state.assignments[assignment.ID] = *assignment

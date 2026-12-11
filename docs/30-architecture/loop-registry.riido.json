@@ -1031,7 +1031,7 @@
         "docs/20-domain/ai-agent-client-api.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "adf6722d2d2bf5fa510bc7529174e81daa6b7309b958c4bd0160c10367bdf5a8"
+      "semantic_hash": "d4d2a07be137ec5e9bcbf72f07098e2850680c3702f8d15976a8fafe4e9279e3"
     },
     {
       "id": "thread_history_v3_must_expose_stable_conversation_grouping",
@@ -1121,7 +1121,7 @@
         "docs/20-domain/ai-agent-client-api.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "6a5b1b699564b5291de80c1a90f179a5179cea66b30355642e32687f393195ad"
+      "semantic_hash": "bf7486059de4222d4cad48dfdd0a9d46da70aaffc1c966efd1f9e498c7ef12fa"
     },
     {
       "id": "thread_history_v3_must_preserve_run_identity_and_message_order",
@@ -1764,7 +1764,7 @@
         "docs/30-architecture/evidence-graph.md",
         "docs/30-architecture/module-decomposition.md"
       ],
-      "semantic_hash": "a142771cf4cd1fa29d162c70dfe074441e1db00a9aabd906835a1d1411a647dc"
+      "semantic_hash": "2ac4d98e42b0e0dbd03399aa2a094a23108c6d03b5c74a93b3509c2d56cf92d3"
     },
     {
       "id": "control_plane_meta_evidence_must_self_expire",
@@ -5062,7 +5062,7 @@
         "docs/30-architecture/module-decomposition.md",
         "docs/30-architecture/integration-matrix.md"
       ],
-      "semantic_hash": "3eb6e45f111bdef9fd061f9c3ef0fb1eedabd05dc715ec7f8822cca37cc98879"
+      "semantic_hash": "6f832269acb62710f0b1ef53aa13d069b155bc589fbe2792df60c2eabc8a275e"
     },
     {
       "id": "store_snapshot_file_outbox_must_preserve_durable_replay_evidence",
@@ -5139,7 +5139,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "1ed17b5578a997bc614cf1c1df15b03d62fe7651d5435cad2ee15a1930c9634a"
+      "semantic_hash": "1d2bb5a63766cd1dcbf0eb72346655c835479863cb256e7c0dccb34c679ade6e"
     },
     {
       "id": "server_route_handlers_must_stay_semantically_split",
@@ -5260,7 +5260,7 @@
         "docs/30-architecture/evidence-graph.md",
         "docs/30-architecture/module-decomposition.md"
       ],
-      "semantic_hash": "e9b144d03bc1986c7ca4d42bdeddc8239b031d2b2acbc9f0db64488e4e5ebcb0"
+      "semantic_hash": "e4022e815de01df3c0efc0c3e6574265f4387216c0c1a1301521dea52326bb7c"
     },
     {
       "id": "public_aws_adapter_facade_must_preserve_contract",
@@ -5308,7 +5308,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "21e0e28bfd00075da20277f73722eca12823fb3fda62fe7ceb11742969a2ab10"
+      "semantic_hash": "7a5edc4c90d8c1fccd46bf2b19373aa314eda7b07d273cffa8107030cde9bcd7"
     },
     {
       "id": "review_account_seed_must_preserve_redacted_seed_evidence",
@@ -5382,7 +5382,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "7e2533f3a6c03db642f6a651e33bf414c0ac677e2d72290c298b24455de1ce14"
+      "semantic_hash": "43f521dfa39e22c13507c4175509aca0d40f664f042dbe989d55152d44ea524c"
     },
     {
       "id": "runtime_adapter_config_must_preserve_public_env_contract",
@@ -5518,7 +5518,7 @@
         "docs/30-architecture/config-reference.md",
         "docs/30-architecture/agent-task-context.md"
       ],
-      "semantic_hash": "82909f2979ed772103218361021ea79274cb7a85cd42dc95a8346f1054c389bd"
+      "semantic_hash": "24707dd1448a498fac5910d5bb2548df9c96ea7d81c4b64cca500cf2161f7c43"
     },
     {
       "id": "repo_identity_must_anchor_public_module_boundary",
@@ -5552,7 +5552,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "73f0e7287aceb3acd5aac1694702ee404e109259900990678f25beda57c92c7e"
+      "semantic_hash": "1881a7dd32409c468a219381aabd46b8d4622dc4f29cf4e57b34a730d066ce87"
     },
     {
       "id": "shared_contract_compat_must_preserve_generated_contract_surface",
@@ -5600,7 +5600,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "1bd4870b2788d48d6be8642e5739c5127b9fd273c56fd2eb10650b02fc6fe54b"
+      "semantic_hash": "9cf1137ad208f2e61f273cff13140d8c07966807bdce743a0bec7068754b48c2"
     },
     {
       "id": "request_authorization_must_preserve_security_boundary",
@@ -5800,7 +5800,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "feaac01d2a2c12b1b35391281ef0f153a2c03e0e85e6b1cd320366e62cdac03b"
+      "semantic_hash": "cba0c80027f6e5fa8f471f050be3aadb0a43975b9721e1f3e9041f235593ce4f"
     },
     {
       "id": "health_ready_command_must_preserve_public_runtime_probe",
@@ -5860,7 +5860,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "83176433929a7828dad090b9574a896612a1f0d98faf03b0ecd2a3369b2525ba"
+      "semantic_hash": "929b944ab437669b12d4804e169a53c8450b0b3e8bd58fed8f2cf249e6f83bae"
     },
     {
       "id": "runtime_deployment_boundary_must_preserve_public_private_ownership",
@@ -5933,7 +5933,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "01d1f3aa0a2baf8f91e3f918de64157c1d241860bc2a1c3758228481f7431715"
+      "semantic_hash": "4ff38ce9db4215d4dffdf89b8fd96048c815f81af645f6d18abc0f8aedb258ef"
     },
     {
       "id": "config_reference_must_preserve_env_manifest_parity",
@@ -6004,7 +6004,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "1ccaf4866d8b0ce179285d14f061c9299907404307273b002cf126f7301ee823"
+      "semantic_hash": "661b30ca9236627d0bdbb7a62bcca3d20038ac6f0516b78964fff2e63cbb012e"
     },
     {
       "id": "agent_runtime_binding_must_preserve_identity_and_visibility_contract",
@@ -6061,7 +6061,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "9e2d348befcd3907a2527d6aa33a0c1fdaaf3973c239c6caf39d6fb573c3640e"
+      "semantic_hash": "af7f5783c4bd15bd83dba96c5b06be76851e988a11765c2c3b36305409e52ff4"
     },
     {
       "id": "assignment_operation_journal_must_preserve_replay_and_claim_ports",
@@ -6271,7 +6271,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "9dfaf5393767b1a52b8abab7d18a7ae17b145e497288aca2d7db56a7f9041d91"
+      "semantic_hash": "4b5e16cb09d935dfa525dba17c076649a311064f9a06b952f3d7a8ee368727fd"
     },
     {
       "id": "cloudwatch_emf_shape_must_preserve_metric_scope_evidence",
@@ -6337,7 +6337,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "0086a26a7af7c3c2c1c92ab44786087cf72cae94fbc56c3d9545544c6381d25a"
+      "semantic_hash": "b1cc8463f8ea3f37ae9e70940ff863395c87bdac3e8b1369053ab662689d4dcb"
     },
     {
       "id": "saas_control_plane_boundaries_must_remain_executable",
@@ -6392,7 +6392,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "2a96a49c0ae253d0c5ae5fa99692012aee7c669e9ec50425121244bdf86c1716"
+      "semantic_hash": "a8194e5f47b13f2ce3eeac5b5fa53a1d21bc9ebaf14aecdf2d794fdec3d1b23f"
     },
     {
       "id": "snapshot_cqrs_gate_must_scope_store_split_decisions",
@@ -6440,7 +6440,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "22a6490e3764a8c1ab1d18c41f766dd6c5d6017b7fc4487733551b7bd45f4c31"
+      "semantic_hash": "1a40e116ecd03d4cdc7adc151608c92069632cd78611e1a441a5b69f8ff08b18"
     },
     {
       "id": "store_safe_routing_must_preserve_provider_status_decisions",
@@ -6526,7 +6526,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "24187b8f31156b327d28d083552c4c792b99b36b0705e16dbd777595b3f1f049"
+      "semantic_hash": "3aba067b62071ccb0feaedef26267f767be98725f89f497cc80b706e416c8479"
     },
     {
       "id": "go_ci_baseline_must_preserve_broad_ci_contract",
@@ -6579,7 +6579,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "1ee5f2cedb09171b86e4196158b01ce4f59454f002668d16c6b052486d840fbc"
+      "semantic_hash": "066d9da18c0112c2b108010aea4759eda2c421fb8d14329c457568a86d7038f7"
     },
     {
       "id": "module_decomposition_must_preserve_surface_area_ratchet",
@@ -6669,7 +6669,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "c4a55d3ade660c335c0b7efd62e43c85a0081bcd5d6ef1423be5ea0df2412835"
+      "semantic_hash": "98f3853d9844200c39fd4da40b486d6d8eb0aff11de3ffc011e4a8b4c7358fb1"
     },
     {
       "id": "web_frontend_api_must_preserve_cors_contract",
@@ -6725,7 +6725,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "cb4c430d984e9cf847697529ff873e4f6023880e92e0261b2850b29f2dec0bfc"
+      "semantic_hash": "1ead2824aadf83d40e8211379314bcfc25d6162718a73829b955c054a85e25a6"
     },
     {
       "id": "ai_agent_risk_evidence_must_preserve_boundary_manifest",
@@ -6780,7 +6780,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "bc4ab6621a55e98e60f175d806423254ab26607978a3324e721402011728e7fd"
+      "semantic_hash": "5bf63864600e50b36b3edd61d6f7beb371bfc73543a0e2a2a890a0ff8402f260"
     },
     {
       "id": "migration_ledger_must_preserve_historical_evidence",
@@ -6834,7 +6834,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "c741a5d0d74e3b258d3f832f6fd8aee86c4e17cb80c83f046c27dc7920f933b9"
+      "semantic_hash": "5f58c785965cf16a1fc9950c603d5176a856cf3ae061a4838ec426a0e19b6e03"
     },
     {
       "id": "metrics_http_adapter_must_preserve_public_metrics_contract",
@@ -6907,7 +6907,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "b5f5b6b0ab3ffc07faed5c21019a8c61f57bba4fc9bec91b4a7295767cd7cdae"
+      "semantic_hash": "2603219a5817eecf3c9d44e92938ba8532d8ad306e1fe7dc2be2047bd8c625a1"
     },
     {
       "id": "agent_catalog_rbac_must_preserve_catalog_authorization_contract",
@@ -6995,7 +6995,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "ab5c14656355dcc9541de716eec547fecd750d5d40092158180a98c9a103e191"
+      "semantic_hash": "16ec812652ad0b51a844a8f4ecd902b4a9b6576cb6dbf7d928cdb0d5f08e667d"
     },
     {
       "id": "integration_matrix_must_preserve_public_private_boundary",
@@ -7050,7 +7050,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "1734de19f031f0d020d392d89d69aa43dd3bc9ced2e8fc12db974c4726027501"
+      "semantic_hash": "87117f1a6cb3b09d25481495c0165aaf14fa63d497215a2767e58dd8a71a7bc9"
     },
     {
       "id": "context_map_must_guard_public_boundaries",
@@ -7132,7 +7132,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "6f03cecdbc587c00a8d3d85868cee2e4288d98afa39da2f4e96121ba47f25b05"
+      "semantic_hash": "6dce80ef25fb0dfb820a499882e68093428549f2a109cddea07d52dc13be60d6"
     },
     {
       "id": "api_client_delivery_must_preserve_generated_handoff_boundary",
@@ -7231,7 +7231,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "11f8632900edda22b00691a7e37e1a32c50a305e9cdcdc3e463553b25ed6d6a3"
+      "semantic_hash": "da8b8c7cd570ce904d4409e37ba45eef9ad66f416201debfbf64e0c15b15e555"
     },
     {
       "id": "react_query_generator_must_preserve_generated_client_surface",
@@ -7369,7 +7369,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "875d25bb94b6edeb8e130c6d67000896ab08bc28b05919a5e9a1fa5722511bdc"
+      "semantic_hash": "4232a3e27e3dc2dc5a4112f09d4a95c09a191f847a3681c53ac52e603c643e40"
     },
     {
       "id": "device_client_status_must_distinguish_install_update_and_ready",
@@ -7809,7 +7809,7 @@
         "docs/30-architecture/config-reference.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "20d4f5c9ed486b6ee3e15cc274c6da225adcac6a5bd07a4f8d383c2ee63118eb"
+      "semantic_hash": "ca02f648320ba3f8b03f722c8838355fefe8920edc44ee2b25668a0e072f32d4"
     },
     {
       "id": "execution_coverage_must_fence_installation_permission",
@@ -7985,7 +7985,7 @@
         "docs/30-architecture/config-reference.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "a38f63cb77562290dbf952b68fd7e4c38b87b5fe34689e7815953281fb8f5146"
+      "semantic_hash": "3827a8f9781437dea63dfc4213ec7bbb0806a3365021ca63a9428d476a369cfd"
     },
     {
       "id": "assignment_read_scope_must_preserve_captured_leaf_authority",
