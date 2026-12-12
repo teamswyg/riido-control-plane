@@ -70,7 +70,7 @@ Executable SSOT: [`syntax-hash.riido.json`](syntax-hash.riido.json).
 | `knowledge_coverage_guard` | `tools/knowledgecoverage` | 100% | `1df4ce6f3352` | `operational_readiness_checks_must_bind_release_items_to_evidence` |
 | `baseline_ci_parity_guard` | `tools/ciworkflowparity` | 100% | `7dca39e1d076` | `operational_readiness_checks_must_bind_release_items_to_evidence` |
 | `dependency_allowlist_guard` | `tools/dependencyallowlist` | 100% | `5a72db5d07b4` | `context_map_must_guard_public_boundaries` |
-| `ai_native_deployment_preflight_guard` | `tools/ainativepreflight` | 100% | `7d8e93425906` | `operational_readiness_checks_must_bind_release_items_to_evidence` |
+| `ai_native_deployment_preflight_guard` | `tools/ainativepreflight` | 100% | `b566488fdb7a` | `operational_readiness_checks_must_bind_release_items_to_evidence` |
 | `dependency_allowlist_layers_adapter` | `tools/dependencyallowlist/layers` | 100% | `9acb9c8eebf2` | `context_map_must_guard_public_boundaries` |
 | `provider_status_guard` | `tools/providerstatus` | 100% | `f1f9b73bec0a` | `store_safe_routing_must_preserve_provider_status_decisions` |
 | `provider_status_path_adapter` | `tools/providerstatus/pathutil` | 100% | `429078cba0e3` | `store_safe_routing_must_preserve_provider_status_decisions` |
@@ -123,8 +123,8 @@ Executable SSOT: [`syntax-hash.riido.json`](syntax-hash.riido.json).
 
 ## Repository Coverage
 
-- Go files: `5030`
-- tracked files: `5030`
+- Go files: `5031`
+- tracked files: `5031`
 - untracked files: `0`
 - coverage: `100.00%`
 
@@ -170,12 +170,12 @@ Executable SSOT: [`syntax-hash.riido.json`](syntax-hash.riido.json).
 
 - formula: `analysis_reduction_basis_points*efficiency_weight + compression_gain*compression_weight`
 - constraint gate: `coverage>=floor && golden_commands==targets && collisions==0 && relocations==tracked && physical_violations==0`
-- tracked files: `5030`
-- unique syntax hashes: `4827`
+- tracked files: `5031`
+- unique syntax hashes: `4828`
 - compression gain: `203`
 - analysis reduction: `4.03%`
 - collision count: `0`
-- relocation mappings: `5030`
+- relocation mappings: `5031`
 - missing relocation mappings: `0`
 - relocation coverage: `100.00%`
 - golden commands: `112`
