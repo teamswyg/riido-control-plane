@@ -28,6 +28,11 @@ func (s Server) publishAgentComment(ctx context.Context, event TaskEvent) error 
 	if err != nil || publication.MessageID == "" {
 		return err
 	}
+	if publication.Public {
+		// Subscribers and Slack channel members can differ from the people
+		// authorized to read the sources used for the reply.
+		publication.Body = "Riido에서 에이전트 답변을 확인하세요."
+	}
 	payload, err := json.Marshal(publication)
 	if err != nil {
 		return err
