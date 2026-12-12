@@ -30639,6 +30639,137 @@
       ],
       "decision": "Use a separate HMAC assertion bound to issuer/resource, subject/surface, workspace/task/purpose, exact GET URI and at most 30 seconds. Reject its use at generic authorization, other pages and writes. Return public Agent profiles and visible paged thread messages; keep hidden and absent targets indistinguishable. Do not create runs or change CLI credentials, grants or client behavior. Full local tests, lint and real monolith PostgreSQL/CP loopback reads establish code integration; shared configuration, real-account acceptance and deployment remain separate gates. The generic authorizer guard also touches shared SSE/history-bound files; existing SSE delivery and history identity are unchanged.",
       "next_loop": "closed_loop_candidate"
+    },
+    {
+      "id": "personal_cli_agent_execution_9119",
+      "observation": "A signed-in user can operate an assigned agent from the CLI. A delayed send or stop can otherwise reach a different requester, a replaced run or an agent outside the approved task.",
+      "hypothesis": "Bind each ticket to the caller, task, agent, action and payload. Check current authority immediately before dispatch and match the thread, assignment and run when handling follow-ups or stops.",
+      "claims": [
+        "thread_history_must_keep_user_followups",
+        "execution_coverage_must_fence_installation_permission",
+        "assignment_read_scope_must_preserve_captured_leaf_authority"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/cli_agent_handler.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/cli_agent_dispatch.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/cli_agent_execution.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/cli_agent_target.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/server_thread_message_assignment.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/thread_message_preparation.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/cli_agent_execution_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/cli_agent_target_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/cli_agent_waiting_reply_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/cli_agent_start_target_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "A retried start or follow-up returns the original receipt. The HTTP tests reject a changed message, revoked authority, concurrent starts, cross-agent mentions and stale stop requests. Ownership tests reject another requester and terminal assignments. A retained waiting thread can have a newer same-agent reply. A new message or stop against that parent must fail, while the requester may recover the original receipt after an authorization recheck. Once the child finishes, the waiting parent must not block a fresh start. Keep tool approval decisions in the existing interactive flow.",
+      "next_loop": "ai_thread_history"
+    },
+    {
+      "id": "shared_agent_reply_notice_9195",
+      "observation": "A shared agent comment has task subscribers and can reach a Slack channel. The publication carries no source access decision for those recipients.",
+      "hypothesis": "A generic notice can link to the committed reply without copying its contents or expanding the audience through mentions in the reply.",
+      "claims": [
+        "thread_history_must_keep_user_followups",
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_comment_publication_transport.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_comment_publication_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Use the same generic notice and message ID on every shared delivery attempt. A private agent reply retains its requester-only publication.",
+      "next_loop": "ai_thread_history"
+    },
+    {
+      "id": "cli_installation_origin_9197",
+      "observation": "The production image promotion reuses the task definition. A CLI device connection can fail during browser approval even when HTTP health checks pass if the installation resource differs from the public Monolith origin.",
+      "hypothesis": "Checking the explicit installation resource before image promotion and again before task registration catches this discrepancy independently of the Agent read endpoints.",
+      "claims": [
+        "operational_readiness_checks_must_bind_release_items_to_evidence",
+        "cli_installation_link_must_preserve_key_and_policy_fences"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "tools/ainativepreflight/contract.go"
+        },
+        {
+          "kind": "code",
+          "path": "tools/ainativepreflight/main.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "tools/ainativepreflight/main_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "tools/ainativepreflight/boundary_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Require the production Monolith origin and reject a missing setting or the AI server origin. The valid task fixtures and the mismatch test cover the deployment check. Existing-device sign-in still requires an independent staging check. Runtime policy and Agent read routes are unchanged.",
+      "next_loop": "closed_loop_candidate"
     }
   ],
   "loop": {

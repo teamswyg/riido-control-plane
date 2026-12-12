@@ -45,15 +45,23 @@ func (s Server) readInvocationEvidence(ctx context.Context, task string, c *Comm
 	if root.TaskID != task || root.TeamID == "" || root.ThreadID == "" || root.AssignmentID == "" || c.PrincipalID == "" || c.WorkspaceID == "" || c.EvidenceAgentID == "" {
 		return verifiedCommentDelivery{}, ErrAuthorizationForbidden
 	}
-	path := strings.TrimRight(s.config.CommentDelivery.EvidenceBaseURL, "/") + "/internal/agent-assignment-context/" + url.PathEscape(c.WorkspaceID) + "/" + url.PathEscape(root.TeamID) + "/" + url.PathEscape(task) + "/" + url.PathEscape(c.PrincipalID)
+	evidence, err := s.readAgentExecutionEvidence(ctx, AuthorizationResult{PrincipalID: c.PrincipalID, WorkspaceID: c.WorkspaceID}, root.TeamID, task)
+	if err != nil {
+		return verifiedCommentDelivery{}, err
+	}
+	evidence.directConversationID = root.ThreadID
+	evidence.AgentID = c.EvidenceAgentID
+	return evidence, nil
+}
+
+func (s Server) readAgentExecutionEvidence(ctx context.Context, principal AuthorizationResult, team, task string) (verifiedCommentDelivery, error) {
+	path := strings.TrimRight(s.config.CommentDelivery.EvidenceBaseURL, "/") + "/internal/agent-assignment-context/" + url.PathEscape(principal.WorkspaceID) + "/" + url.PathEscape(team) + "/" + url.PathEscape(task) + "/" + url.PathEscape(principal.PrincipalID)
 	evidence, err := s.fetchInvocationEvidence(ctx, path)
 	if err != nil {
 		return verifiedCommentDelivery{}, err
 	}
-	if evidence.Context.TeamID != root.TeamID || evidence.TaskID != task || evidence.PrincipalID != c.PrincipalID || evidence.WorkspaceID != c.WorkspaceID {
+	if evidence.Context.TeamID != team || evidence.TaskID != task || evidence.PrincipalID != principal.PrincipalID || evidence.WorkspaceID != principal.WorkspaceID {
 		return verifiedCommentDelivery{}, ErrAuthorizationForbidden
 	}
-	evidence.directConversationID = root.ThreadID
-	evidence.AgentID = c.EvidenceAgentID
 	return evidence, nil
 }
