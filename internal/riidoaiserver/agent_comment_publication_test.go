@@ -11,12 +11,13 @@ import (
 )
 
 func TestPublishAgentCommentUsesCommittedReplyAndStableReplayIdentity(t *testing.T) {
+	const original = `Project notes <span data-type="mention" data-id="member">Teammate</span>`
 	store := NewDevelopmentAIAgentClientStore()
 	store.agents["agent"] = AgentClientRecord{AgentID: "agent", Name: "Reviewer", WorkspaceID: "workspace", OwnerPrincipalID: "requester", Visibility: AgentVisibilityPublic}
 	store.taskThreads["task"] = []AIAgentTaskThreadRecord{{
 		TaskID: "task", AgentID: "agent", ThreadID: "thread", ConversationID: "comment:root",
 		AssignmentID: "assignment", RunID: "run", AssignmentState: AgentAssignmentStateCompleted,
-		CommentKind: AgentTaskCommentTaskCompleted, ResultMessage: "Verified result", CompletedAt: time.Now(),
+		CommentKind: AgentTaskCommentTaskCompleted, ResultMessage: original, CompletedAt: time.Now(),
 	}}
 	posts := make(chan agentCommentPublication, 3)
 	var attempts atomic.Int32
@@ -57,13 +58,16 @@ func TestPublishAgentCommentUsesCommittedReplyAndStableReplayIdentity(t *testing
 	if !reflect.DeepEqual(post, replay) {
 		t.Fatalf("reply identity changed on retry: %+v vs %+v", post, replay)
 	}
-	if post.MessageID == "" || post.RootCommentID != "root" || post.ThreadID != "thread" || post.Body != "Verified result" || !post.Public {
+	if post.MessageID == "" || post.RootCommentID != "root" || post.ThreadID != "thread" || post.Body != "Riido에서 에이전트 답변을 확인하세요." || !post.Public {
 		t.Fatalf("incorrect published reply: %+v", post)
 	}
 	agent := store.agents["agent"]
 	agent.Visibility = AgentVisibilityPrivate
 	store.agents["agent"] = agent
-	if err := s.publishAgentComment(t.Context(), event); err != nil || len(posts) != 1 || (<-posts).Public {
-		t.Fatalf("private Agent reply escaped its audience: %v", err)
+	if err := s.publishAgentComment(t.Context(), event); err != nil || len(posts) != 1 {
+		t.Fatalf("private Agent reply publication failed: %v", err)
+	}
+	if private := <-posts; private.Public || private.Body != original || private.RequesterID != "requester" {
+		t.Fatal("requester-only publication lost its committed reply or audience")
 	}
 }
