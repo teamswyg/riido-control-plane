@@ -11,6 +11,7 @@ func fixture() container {
 	for k, v := range map[string]string{"RIIDO_AI_SERVER_TASK_CONTEXT_LOCATOR_VERSION": "2", "RIIDO_AI_SERVER_ASSIGNMENT_READ_SCOPE": "true"} {
 		c.Environment = append(c.Environment, entry{Name: k, Value: v})
 	}
+	c.Environment = append(c.Environment, entry{Name: "RIIDO_AI_SERVER_CLI_INSTALLATION_RESOURCE", Value: "https://monolith.riido.io"})
 	for k, path := range urlPaths {
 		c.Environment = append(c.Environment, entry{Name: k, Value: "https://monolith.example.com" + path})
 	}
@@ -33,6 +34,18 @@ func TestValidWrappedAndBare(t *testing.T) {
 	b, _ := json.Marshal(map[string]any{"taskDefinition": task{Containers: []container{c}}})
 	if e := validate(b, "ai"); e != nil {
 		t.Fatal(e)
+	}
+}
+
+func TestRejectProductionCLIInstallationAudienceMismatch(t *testing.T) {
+	c := fixture()
+	for i := range c.Environment {
+		if c.Environment[i].Name == "RIIDO_AI_SERVER_CLI_INSTALLATION_RESOURCE" {
+			c.Environment[i].Value = "https://ai-api.riido.io"
+		}
+	}
+	if err := validateFixture(c); err == nil {
+		t.Fatal("accepted the AI server as the CLI installation resource")
 	}
 }
 

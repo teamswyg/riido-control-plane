@@ -55,7 +55,11 @@ func validate(body []byte, name string) error {
 			return fmt.Errorf("%s must be absent for requester-private native context", k)
 		}
 	}
-	for k, v := range map[string]string{"RIIDO_AI_SERVER_TASK_CONTEXT_LOCATOR_VERSION": "2", "RIIDO_AI_SERVER_ASSIGNMENT_READ_SCOPE": "true"} {
+	for k, v := range map[string]string{
+		"RIIDO_AI_SERVER_TASK_CONTEXT_LOCATOR_VERSION": "2",
+		"RIIDO_AI_SERVER_ASSIGNMENT_READ_SCOPE":        "true",
+		"RIIDO_AI_SERVER_CLI_INSTALLATION_RESOURCE":    "https://monolith.riido.io",
+	} {
 		if env[k] != v {
 			return fmt.Errorf("%s must be %s", k, v)
 		}
