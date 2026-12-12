@@ -30457,6 +30457,36 @@
       ],
       "decision": "A retried start or follow-up returns the original receipt. The HTTP tests reject a changed message, revoked authority, concurrent starts, cross-agent mentions and stale stop requests. Ownership tests reject another requester and terminal assignments. A retained waiting thread can have a newer same-agent reply. A new message or stop against that parent must fail, while the requester may recover the original receipt after an authorization recheck. Once the child finishes, the waiting parent must not block a fresh start. Keep tool approval decisions in the existing interactive flow.",
       "next_loop": "ai_thread_history"
+    },
+    {
+      "id": "shared_agent_reply_notice_9195",
+      "observation": "A shared agent comment has task subscribers and can reach a Slack channel. The publication carries no source access decision for those recipients.",
+      "hypothesis": "A generic notice can link to the committed reply without copying its contents or expanding the audience through mentions in the reply.",
+      "claims": [
+        "thread_history_must_keep_user_followups",
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_comment_publication_transport.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_comment_publication_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Use the same generic notice and message ID on every shared delivery attempt. A private agent reply retains its requester-only publication.",
+      "next_loop": "ai_thread_history"
     }
   ],
   "loop": {
