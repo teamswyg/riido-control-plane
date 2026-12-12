@@ -30639,6 +30639,44 @@
       ],
       "decision": "Use a separate HMAC assertion bound to issuer/resource, subject/surface, workspace/task/purpose, exact GET URI and at most 30 seconds. Reject its use at generic authorization, other pages and writes. Return public Agent profiles and visible paged thread messages; keep hidden and absent targets indistinguishable. Do not create runs or change CLI credentials, grants or client behavior. Full local tests, lint and real monolith PostgreSQL/CP loopback reads establish code integration; shared configuration, real-account acceptance and deployment remain separate gates. The generic authorizer guard also touches shared SSE/history-bound files; existing SSE delivery and history identity are unchanged.",
       "next_loop": "closed_loop_candidate"
+    },
+    {
+      "id": "cli_installation_origin_9197",
+      "observation": "The production image promotion reuses the task definition. A CLI device connection can fail during browser approval even when HTTP health checks pass if the installation resource differs from the public Monolith origin.",
+      "hypothesis": "Checking the explicit installation resource before image promotion and again before task registration catches this discrepancy independently of the Agent read endpoints.",
+      "claims": [
+        "operational_readiness_checks_must_bind_release_items_to_evidence",
+        "cli_installation_link_must_preserve_key_and_policy_fences"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "tools/ainativepreflight/contract.go"
+        },
+        {
+          "kind": "code",
+          "path": "tools/ainativepreflight/main.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "tools/ainativepreflight/main_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "tools/ainativepreflight/boundary_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Require the production Monolith origin and reject a missing setting or the AI server origin. The valid task fixtures and the mismatch test cover the deployment check. Existing-device sign-in still requires an independent staging check. Runtime policy and Agent read routes are unchanged.",
+      "next_loop": "closed_loop_candidate"
     }
   ],
   "loop": {
