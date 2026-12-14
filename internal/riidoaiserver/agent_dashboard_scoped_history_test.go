@@ -2,6 +2,7 @@ package riidoaiserver
 
 import (
 	"context"
+	"strings"
 	"testing"
 	"time"
 )
@@ -39,5 +40,29 @@ func TestAgentDashboardUsesScopedHistoryAndRetainsStartupHistory(t *testing.T) {
 		if run.Assignment.AgentID != "agent" {
 			t.Fatal("foreign agent leaked")
 		}
+	}
+}
+
+func TestScopeAgentDashboardRunsKeepsCurrentIncarnationOfViewerWorkspace(t *testing.T) {
+	createdAt := time.Date(2026, 3, 1, 9, 0, 0, 0, time.UTC)
+	runs := []AgentDashboardRun{
+		{Assignment: Assignment{ID: "deleted-incarnation", CreatedAt: createdAt.Add(-time.Hour)}},
+		{Assignment: Assignment{ID: "clock-skew", CreatedAt: createdAt.Add(-time.Second)}},
+		{Assignment: Assignment{ID: "current", WorkspaceID: "workspace-a", CreatedAt: createdAt.Add(time.Minute)}},
+		{Assignment: Assignment{ID: "undated"}},
+		{Assignment: Assignment{ID: "foreign", WorkspaceID: "workspace-b", CreatedAt: createdAt.Add(time.Hour)}},
+	}
+	ids := func(agentCreatedAt time.Time) string {
+		out := []string{}
+		for _, run := range scopeAgentDashboardRuns(runs, "workspace-a", agentCreatedAt) {
+			out = append(out, run.Assignment.ID)
+		}
+		return strings.Join(out, ",")
+	}
+	if got := ids(createdAt); got != "clock-skew,current,undated" {
+		t.Fatalf("scoped runs=%s", got)
+	}
+	if got := ids(time.Time{}); got != "deleted-incarnation,clock-skew,current,undated" {
+		t.Fatalf("runs without agent created_at=%s", got)
 	}
 }
