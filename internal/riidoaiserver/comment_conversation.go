@@ -2,9 +2,12 @@ package riidoaiserver
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
 )
+
+var errCommentConversationBusy = fmt.Errorf("%w: conversation execution is still active", ErrAIAgentTaskThreadConflict)
 
 // The root is supplied only by the authenticated comment evidence service.
 // A triggering reply is a message identity, never a new conversation identity.
@@ -51,8 +54,8 @@ func (s Server) prepareCommentConversation(ctx context.Context, principal Author
 		if err != nil {
 			return err
 		}
-		if !taskThreadMessageStartsNewExecution(selected) {
-			return ErrAIAgentTaskThreadConflict
+		if !taskThreadMessageStartsNewExecution(selected) || (selected.WorkStatus == AgentWorkStatusWaitingForUser && selected.AssignmentState == AgentAssignmentStateRunning) {
+			return errCommentConversationBusy
 		}
 		var resumeErr error
 		since, resumeErr = s.applyThreadNativeResume(ctx, principal, selected, req, owner)

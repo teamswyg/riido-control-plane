@@ -61,7 +61,7 @@ func (s Server) dispatchCommentMentions(ctx context.Context, event TaskEvent) er
 		return errors.New("comment evidence service unavailable")
 	}
 	for index, target := range ids {
-		if call.Outcomes["target:"+target] != "" {
+		if outcome := call.Outcomes["target:"+target]; outcome != "" && outcome != commentInvocationPending {
 			continue
 		}
 		stop, err := s.dispatchCommentTarget(ctx, principal, event, call, body, target, commentChildBudget(call.Remaining, len(ids), index), notice)

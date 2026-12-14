@@ -78,7 +78,7 @@ func TestCommentMentionPrecheckRejectsMismatchedAssignmentScope(t *testing.T) {
 	}
 }
 
-func TestCommentMentionPrecheckRejectsActiveTargetInSameConversation(t *testing.T) {
+func TestCommentMentionPrecheckAllowsDeferredTargetInSameConversation(t *testing.T) {
 	f := newCommentCallFixture(t)
 	if w := f.complete(t, mentionHTML("agent-owned-codex")); w.Code != 200 {
 		t.Fatal(w.Code)
@@ -88,7 +88,7 @@ func TestCommentMentionPrecheckRejectsActiveTargetInSameConversation(t *testing.
 		t.Fatal("comment handoff policy not injected")
 	}
 	reasons, err := f.s.config.AgentMentionPrecheck(t.Context(), projection.Assignment, "agent-owned-codex")
-	if err != nil || !slices.Contains(reasons, "session_conflict") {
+	if err != nil || len(reasons) != 0 {
 		t.Fatalf("active target: %v %v", reasons, err)
 	}
 	if len(f.threads(t)) != 2 {

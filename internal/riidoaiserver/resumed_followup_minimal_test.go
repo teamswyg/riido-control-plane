@@ -24,7 +24,7 @@ func TestResumedCommentPromptDoesNotRepeatDirectory(t *testing.T) {
 	s := NewServer(ServerConfig{AIAgentClient: f.client})
 	req := AssignRequest{AgentID: "agent-owned-codex", ResumeSessionID: "native-http-session", Prompt: "codex 세션 id 알려줘"}
 	err := s.appendCommentInvocationPrompt(t.Context(), AuthorizationResult{PrincipalID: "user-1", WorkspaceID: defaultAIAgentClientWorkspaceID}, "task-new", &req)
-	if err != nil || req.Prompt != "codex 세션 id 알려줘" {
+	if err != nil || req.Prompt != "codex 세션 id 알려줘"+humanCommentMentionInstructions {
 		t.Fatalf("resumed request repeated directory and delegation instructions: %q err=%v", req.Prompt, err)
 	}
 }

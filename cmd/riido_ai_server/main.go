@@ -46,7 +46,10 @@ func run() error {
 		return err
 	}
 	httpTransactions := riidoaiserver.NewHTTPTransactionMetrics()
-	servers := newRuntimeHTTPServers(config, store, aiAgentClient, httpTransactions, traceRecorder)
+	server := newRuntimeServer(config, store, aiAgentClient, httpTransactions, traceRecorder)
+	stopHandoffs := server.StartPendingCommentInvocations()
+	defer stopHandoffs()
+	servers := runtimeHTTPServers(config, server.Handler())
 	metricsCancel, metricsErrCh := startMetricsPublisher(
 		riidoaiserver.NewObservedMetricsReader(store, httpTransactions, config.AIAgentClientMetrics),
 		config.MetricsLogInterval,

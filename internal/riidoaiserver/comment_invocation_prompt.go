@@ -8,6 +8,7 @@ import (
 )
 
 func (s Server) appendCommentInvocationPrompt(ctx context.Context, principal AuthorizationResult, taskID string, req *AssignRequest) error {
+	req.Prompt += humanCommentMentionInstructions
 	if req.ResumeSessionID != "" {
 		return nil // The native session already has its delegation instructions.
 	}

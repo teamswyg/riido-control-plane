@@ -9,10 +9,14 @@ import (
 )
 
 func newRuntimeHTTPServers(config runtimeConfig, store *riidoaiserver.Store, aiAgentClient riidoaiserver.AIAgentClientStore, httpTransactions *riidoaiserver.HTTPTransactionMetrics, traceRecorder riidoaiserver.TraceRecorder) []*http.Server {
+	return runtimeHTTPServers(config, newRuntimeHandler(config, store, aiAgentClient, httpTransactions, traceRecorder))
+}
+
+func runtimeHTTPServers(config runtimeConfig, handler http.Handler) []*http.Server {
 	servers := []*http.Server{
 		{
 			Addr:              config.Addr,
-			Handler:           observeRuntimeReadyProbe(newRuntimeHandler(config, store, aiAgentClient, httpTransactions, traceRecorder)),
+			Handler:           observeRuntimeReadyProbe(handler),
 			ConnState:         observeRuntimeConnections(),
 			ReadHeaderTimeout: 5 * time.Second,
 		},
@@ -24,6 +28,10 @@ func newRuntimeHTTPServers(config runtimeConfig, store *riidoaiserver.Store, aiA
 }
 
 func newRuntimeHandler(config runtimeConfig, store *riidoaiserver.Store, aiAgentClient riidoaiserver.AIAgentClientStore, httpTransactions *riidoaiserver.HTTPTransactionMetrics, traceRecorder riidoaiserver.TraceRecorder) http.Handler {
+	return newRuntimeServer(config, store, aiAgentClient, httpTransactions, traceRecorder).Handler()
+}
+
+func newRuntimeServer(config runtimeConfig, store *riidoaiserver.Store, aiAgentClient riidoaiserver.AIAgentClientStore, httpTransactions *riidoaiserver.HTTPTransactionMetrics, traceRecorder riidoaiserver.TraceRecorder) riidoaiserver.Server {
 	return riidoaiserver.NewServer(riidoaiserver.ServerConfig{
 		DeveloperReads:           config.DeveloperReads,
 		CLIRunReadTokenHash:      config.CLIRunReadTokenHash,
@@ -49,5 +57,5 @@ func newRuntimeHandler(config runtimeConfig, store *riidoaiserver.Store, aiAgent
 		AssignmentReadScope:      config.AssignmentReadScope,
 		AgentCommentCount:        config.AgentCommentCount,
 		AgentCommentBackfill:     config.AgentCommentBackfill,
-	}).Handler()
+	})
 }

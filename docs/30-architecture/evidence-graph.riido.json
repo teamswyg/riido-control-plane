@@ -20,6 +20,75 @@
   ],
   "chains": [
     {
+      "id": "busy_comment_handoff_and_person_mentions",
+      "observation": "A second handoff into a running native conversation was permanently rejected; person-addressed replies could print a plain @name without a typed recipient.",
+      "hypothesis": "Persist an explicit pending outcome before acknowledgment and retry through the existing authorization and request-receipt boundary. Give initial and resumed comment turns the member-ID and HTML contract, using existing requester-scoped comment reads.",
+      "claims": [
+        "thread_history_must_keep_user_followups"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_invocation_target.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_invocation_outcome.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_invocation_pending.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_invocation_worker.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_member_prompt.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_invocation_busy_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_invocation_pending_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_invocation_pending_storage_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_invocation_pending_access_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_invocation_pending_page_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/resumed_followup_minimal_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_comment_publication_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Keep active native work intact. Restart and concurrent retry tests require one follow-up in the same native session; failed persistence cannot acknowledge a lost pending request. Recheck current authority on delivery, retain dependency failures, and never replay old failed notices. Person mentions require verified member identities; raw names are not automatically resolved. Preserve typed body and publication identity on retry. Model adherence and recipient notification remain separate operational checks. Rollback pauses pending delivery without deleting requests.",
+      "next_loop": "closed_loop_candidate"
+    },
+    {
       "id": "external_cli_session_summary_delivery_8945",
       "observation": "A CLI user can continue an existing provider session outside Riido. Session ownership, durable delivery across a worker restart, and visibility of the authored summary must remain consistent with native thread history.",
       "hypothesis": "Fence native resumes and external leases on their shared session. Recheck the approving account, installation and current task authority at delivery. Commit message identity, completion and queue removal together so replay cannot publish a second copy.",
