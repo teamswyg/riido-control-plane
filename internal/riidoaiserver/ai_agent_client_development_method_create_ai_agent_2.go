@@ -40,7 +40,7 @@ func (s *DevelopmentAIAgentClientStore) createAIAgentWithProfileColor(ctx contex
 		return AgentClientRecordResponse{}, err
 	}
 	now := time.Now().UTC()
-	agentID := uniqueAIAgentIDLocked(s.agents, "agent-"+principal.PrincipalID+"-"+input.RuntimeID)
+	agentID := uniqueAIAgentIDLocked(s.agents, "agent-"+principal.PrincipalID+"-"+input.RuntimeID+"-"+newAIAgentIDNonce())
 	agent := AgentClientRecord{
 		ReferenceFolders:    referenceFolders,
 		AgentID:             agentID,
