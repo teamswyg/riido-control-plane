@@ -30639,6 +30639,48 @@
       ],
       "decision": "Use a separate HMAC assertion bound to issuer/resource, subject/surface, workspace/task/purpose, exact GET URI and at most 30 seconds. Reject its use at generic authorization, other pages and writes. Return public Agent profiles and visible paged thread messages; keep hidden and absent targets indistinguishable. Do not create runs or change CLI credentials, grants or client behavior. Full local tests, lint and real monolith PostgreSQL/CP loopback reads establish code integration; shared configuration, real-account acceptance and deployment remain separate gates. The generic authorizer guard also touches shared SSE/history-bound files; existing SSE delivery and history identity are unchanged.",
       "next_loop": "closed_loop_candidate"
+    },
+    {
+      "id": "recreated_agent_dashboard_history_20261214",
+      "observation": "An agent recreated by the same owner on the same runtime after a delete reuses the deleted agent ID by design. Assignment history stays keyed by agent ID, so the dashboard of the recreated agent listed and counted runs that were queued for the deleted agent.",
+      "hypothesis": "Other reused-ID boundaries already tell agent incarnations apart by agent created_at. Dropping dashboard runs queued before the viewed agent was created, with a small clock-skew tolerance, hides the deleted agent history while keeping undated runs and the existing viewer workspace scope.",
+      "claims": [
+        "deleted_agent_threads_must_remain_visible",
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_dashboard_incarnation.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_dashboard_http.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_dashboard_recreated_agent_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_dashboard_scoped_history_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_dashboard_http_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Filter dashboard history and active runs by the viewed agent creation time before task lookup, counts and paging. Agents or runs without timestamps keep the previous behavior. Agent ID generation, deleted agent threads and snapshots, and stored assignment history are unchanged.",
+      "next_loop": "closed_loop_candidate"
     }
   ],
   "loop": {
