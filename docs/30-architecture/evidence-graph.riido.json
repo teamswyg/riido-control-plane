@@ -30639,6 +30639,43 @@
       ],
       "decision": "Use a separate HMAC assertion bound to issuer/resource, subject/surface, workspace/task/purpose, exact GET URI and at most 30 seconds. Reject its use at generic authorization, other pages and writes. Return public Agent profiles and visible paged thread messages; keep hidden and absent targets indistinguishable. Do not create runs or change CLI credentials, grants or client behavior. Full local tests, lint and real monolith PostgreSQL/CP loopback reads establish code integration; shared configuration, real-account acceptance and deployment remain separate gates. The generic authorizer guard also touches shared SSE/history-bound files; existing SSE delivery and history identity are unchanged.",
       "next_loop": "closed_loop_candidate"
+    },
+    {
+      "id": "recreated_agent_dashboard_history_scope",
+      "observation": "Agent IDs are derived from the owner and runtime, so deleting an Agent and creating a new one on the same runtime reuses the ID. The new Agent dashboard then showed recent history and completed counts recorded for the deleted Agent.",
+      "hypothesis": "Assignment history stays keyed by Agent ID, so the dashboard handler can scope runs to the opened Agent incarnation: keep viewer-workspace runs queued at or after the Agent created_at minus a small clock-skew tolerance, and keep undated runs and Agents without created_at unchanged.",
+      "claims": [
+        "deleted_agent_threads_must_remain_visible"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_dashboard_run_scope.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_dashboard_http.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_dashboard_recreated_agent_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_dashboard_scoped_history_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Filter only the dashboard read model before task lookup, counts and pagination. Assignment journals, task threads, captured deleted-Agent snapshots and Agent ID allocation are unchanged, so prior replies remain visible on their tasks. Runs queued more than five seconds before the current Agent was created are excluded; legacy rows without timestamps and Agents without created_at keep their previous behavior. Regenerated syntax-hash, module-decomposition and evidence-graph readers reflect the split helper and do not claim a performance change.",
+      "next_loop": "ai_thread_history"
     }
   ],
   "loop": {

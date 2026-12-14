@@ -33,19 +33,24 @@ func scanRepository(root string, graph syntaxGraph, cfg constraints) (repoCovera
 	return out, nil
 }
 
+// repositoryGoFiles lists Go sources the go tool would build. Like the go tool it ignores
+// names starting with "." or "_", and it skips go-build work directories and the process
+// temp directories, so a test run whose TMPDIR sits inside the repository does not count
+// generated sources such as _testmain.go or fixtures written by concurrent tests.
 func repositoryGoFiles(root string) ([]string, error) {
 	files := []string{}
+	scratch := scratchDirs()
 	err := filepath.WalkDir(root, func(path string, entry os.DirEntry, err error) error {
-		if err != nil {
+		if err != nil || path == root {
 			return err
 		}
-		if entry.IsDir() {
-			if entry.Name() == ".git" {
+		if ignoredByGoTool(entry.Name()) || scratch[path] {
+			if entry.IsDir() {
 				return filepath.SkipDir
 			}
 			return nil
 		}
-		if filepath.Ext(path) != ".go" {
+		if entry.IsDir() || filepath.Ext(path) != ".go" {
 			return nil
 		}
 		rel, err := filepath.Rel(root, path)
@@ -57,11 +62,4 @@ func repositoryGoFiles(root string) ([]string, error) {
 	})
 	sort.Strings(files)
 	return files, err
-}
-
-func basisPoints(part, total int) int {
-	if total == 0 {
-		return 0
-	}
-	return part * 10000 / total
 }

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 func readJSON(path string, value any) error {
@@ -45,4 +46,29 @@ func repoRoot(start string) (string, error) {
 		}
 		dir = next
 	}
+}
+
+func basisPoints(part, total int) int {
+	if total == 0 {
+		return 0
+	}
+	return part * 10000 / total
+}
+
+func ignoredByGoTool(name string) bool {
+	return strings.HasPrefix(name, ".") || strings.HasPrefix(name, "_") || strings.HasPrefix(name, "go-build")
+}
+
+func scratchDirs() map[string]bool {
+	dirs := map[string]bool{}
+	for _, dir := range []string{os.TempDir(), os.Getenv("GOTMPDIR")} {
+		if dir == "" {
+			continue
+		}
+		dirs[filepath.Clean(dir)] = true
+		if resolved, err := filepath.EvalSymlinks(dir); err == nil {
+			dirs[resolved] = true
+		}
+	}
+	return dirs
 }
