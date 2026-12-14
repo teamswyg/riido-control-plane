@@ -5,6 +5,8 @@ import (
 	"time"
 )
 
+const commentInvocationPending = "pending"
+
 type commentInvocationRecorder interface {
 	RecordCommentInvocationOutcome(context.Context, string, string, string, string, string) error
 }
@@ -21,7 +23,7 @@ func (s *DevelopmentAIAgentClientStore) RecordCommentInvocationOutcome(ctx conte
 			continue
 		}
 		binding := copyCommentInvocation(thread.CommentInvocation)
-		if binding.Outcomes[key] != "" {
+		if prior := binding.Outcomes[key]; prior == outcome || (prior != "" && prior != commentInvocationPending) {
 			return nil
 		}
 		if binding.Outcomes == nil {
@@ -47,5 +49,12 @@ func (s *PersistentAIAgentClientStore) RecordCommentInvocationOutcome(ctx contex
 	if err := s.DevelopmentAIAgentClientStore.RecordCommentInvocationOutcome(ctx, taskID, threadID, key, outcome, notice); err != nil {
 		return err
 	}
-	return s.saveSnapshot(ctx)
+	if err := s.saveSnapshot(ctx); err != nil {
+		// Do not acknowledge an in-memory pending/accepted outcome after a failed save.
+		s.snapshotReloadMu.Lock()
+		s.snapshotReloadRequired = true
+		s.snapshotReloadMu.Unlock()
+		return err
+	}
+	return nil
 }

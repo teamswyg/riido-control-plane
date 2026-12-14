@@ -16,7 +16,7 @@ func TestPublishAgentCommentUsesCommittedReplyAndStableReplayIdentity(t *testing
 	store.taskThreads["task"] = []AIAgentTaskThreadRecord{{
 		TaskID: "task", AgentID: "agent", ThreadID: "thread", ConversationID: "comment:root",
 		AssignmentID: "assignment", RunID: "run", AssignmentState: AgentAssignmentStateCompleted,
-		CommentKind: AgentTaskCommentTaskCompleted, ResultMessage: "Verified result", CompletedAt: time.Now(),
+		CommentKind: AgentTaskCommentTaskCompleted, ResultMessage: `<p><span data-type="mention" data-id="member-1" data-category="teamMember" data-mention-kind="member" data-mention-id="member-1">@Recipient</span> Verified result</p>`, CompletedAt: time.Now(),
 	}}
 	posts := make(chan agentCommentPublication, 3)
 	var attempts atomic.Int32
@@ -57,7 +57,7 @@ func TestPublishAgentCommentUsesCommittedReplyAndStableReplayIdentity(t *testing
 	if !reflect.DeepEqual(post, replay) {
 		t.Fatalf("reply identity changed on retry: %+v vs %+v", post, replay)
 	}
-	if post.MessageID == "" || post.RootCommentID != "root" || post.ThreadID != "thread" || post.Body != "Verified result" || !post.Public {
+	if post.MessageID == "" || post.RootCommentID != "root" || post.ThreadID != "thread" || post.Body != `<p><span data-type="mention" data-id="member-1" data-category="teamMember" data-mention-kind="member" data-mention-id="member-1">@Recipient</span> Verified result</p>` || !post.Public {
 		t.Fatalf("incorrect published reply: %+v", post)
 	}
 	agent := store.agents["agent"]
