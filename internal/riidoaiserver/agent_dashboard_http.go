@@ -71,7 +71,7 @@ func (s Server) handleAgentDashboard(w http.ResponseWriter, r *http.Request, age
 	}
 	scopedRuns := make([]AgentDashboardRun, 0, len(history.Runs))
 	for _, run := range history.Runs {
-		if run.Assignment.WorkspaceID == "" || run.Assignment.WorkspaceID == principal.WorkspaceID {
+		if dashboardRunVisibleForAgent(run.Assignment, principal.WorkspaceID, agent.CreatedAt) {
 			scopedRuns = append(scopedRuns, run)
 		}
 	}
