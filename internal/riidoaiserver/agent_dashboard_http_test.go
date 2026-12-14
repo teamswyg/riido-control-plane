@@ -19,6 +19,9 @@ func TestAgentDashboardHTTPPermissionsAndUnavailable(t *testing.T) {
 			for _, id := range []string{"visible", "secret"} {
 				applyAssignmentToState(&state, Assignment{ID: id, TaskID: id, AgentID: "agent-owned-codex", WorkspaceID: defaultAIAgentClientWorkspaceID, State: AssignmentCompleted, CreatedAt: now, UpdatedAt: now})
 			}
+			// A run queued before the agent was created belongs to a deleted agent that had the same ID.
+			deletedAt := time.Date(2026, 1, 2, 3, 0, 0, 0, time.UTC)
+			applyAssignmentToState(&state, Assignment{ID: "deleted-agent-run", TaskID: "deleted-agent-run", AgentID: "agent-owned-codex", WorkspaceID: defaultAIAgentClientWorkspaceID, State: AssignmentCompleted, CreatedAt: deletedAt, UpdatedAt: deletedAt})
 			store := newStoreWithConfig(StoreConfig{}, state)
 			defer store.Close()
 			contextReader := &dashboardTestContext{}
@@ -56,8 +59,8 @@ func TestAgentDashboardHTTPPermissionsAndUnavailable(t *testing.T) {
 			if err := json.Unmarshal(response.Body.Bytes(), &view); err != nil {
 				t.Fatal(err)
 			}
-			if view.Total != 1 || view.CompletedRuns != 1 || strings.Contains(response.Body.String(), "secret") {
-				t.Fatalf("unauthorized history leaked: %s", response.Body.String())
+			if view.Total != 1 || view.CompletedRuns != 1 || strings.Contains(response.Body.String(), "secret") || strings.Contains(response.Body.String(), "deleted-agent-run") {
+				t.Fatalf("unauthorized or deleted agent history leaked: %s", response.Body.String())
 			}
 			if len(contextReader.calls) != 1 || contextReader.calls[0] != "visible" {
 				t.Fatalf("metadata calls=%v", contextReader.calls)

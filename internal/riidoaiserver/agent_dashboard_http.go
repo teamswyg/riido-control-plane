@@ -71,7 +71,10 @@ func (s Server) handleAgentDashboard(w http.ResponseWriter, r *http.Request, age
 	}
 	scopedRuns := make([]AgentDashboardRun, 0, len(history.Runs))
 	for _, run := range history.Runs {
-		if run.Assignment.WorkspaceID == "" || run.Assignment.WorkspaceID == principal.WorkspaceID {
+		// Agent IDs derive from owner and runtime, so a recreated agent reuses the ID and journal of a
+		// deleted agent. Runs queued before this agent was created belong to the deleted agent.
+		previousAgent := !agent.CreatedAt.IsZero() && !run.Assignment.CreatedAt.IsZero() && run.Assignment.CreatedAt.Before(agent.CreatedAt.Add(-5*time.Second))
+		if !previousAgent && (run.Assignment.WorkspaceID == "" || run.Assignment.WorkspaceID == principal.WorkspaceID) {
 			scopedRuns = append(scopedRuns, run)
 		}
 	}
@@ -81,9 +84,6 @@ func (s Server) handleAgentDashboard(w http.ResponseWriter, r *http.Request, age
 	checked := map[string]bool{}
 	for _, run := range history.Runs {
 		assignment := run.Assignment
-		if assignment.WorkspaceID != "" && assignment.WorkspaceID != principal.WorkspaceID {
-			continue
-		}
 		if checked[assignment.TaskID] {
 			continue
 		}
