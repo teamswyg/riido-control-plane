@@ -69,13 +69,7 @@ func (s Server) handleAgentDashboard(w http.ResponseWriter, r *http.Request, age
 		writeError(w, http.StatusServiceUnavailable, "dashboard history is unavailable")
 		return
 	}
-	scopedRuns := make([]AgentDashboardRun, 0, len(history.Runs))
-	for _, run := range history.Runs {
-		if run.Assignment.WorkspaceID == "" || run.Assignment.WorkspaceID == principal.WorkspaceID {
-			scopedRuns = append(scopedRuns, run)
-		}
-	}
-	history.Runs = scopedRuns
+	history.Runs = scopeAgentDashboardRuns(history.Runs, agent, principal.WorkspaceID)
 	token, _ := requestToken(r)
 	tasks := map[string]AIAgentTaskContextComponent{}
 	checked := map[string]bool{}
