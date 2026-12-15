@@ -32,10 +32,10 @@ func (s Server) handleCLIAgentExecution(w http.ResponseWriter, r *http.Request, 
 	recheck := func() error {
 		current, err := s.config.SessionWriteAuthorizer.AuthorizeSessionWrite(ctx, token, target)
 		if err != nil {
-			return err
+			return s.cliExecutionError("reauthorization", err)
 		}
 		if current != actor.PrincipalID {
-			return ErrAuthorizationForbidden
+			return s.cliExecutionError("actor_changed", ErrAuthorizationForbidden)
 		}
 		return nil
 	}
@@ -68,4 +68,19 @@ func (s Server) priorCLIExecution(ctx context.Context, actor AuthorizationResult
 		return response, found, err
 	}
 	return AIAgentTaskActionResponse{}, false, targetErr
+}
+
+// Only static stage names cross the reporting boundary. The original error
+// stays local so the response and the authorization decision remain unchanged.
+func (s Server) reportCLIExecutionDenial(stage string) {
+	if s.config.CLIAgentDenied != nil {
+		s.config.CLIAgentDenied(stage)
+	}
+}
+
+func (s Server) cliExecutionError(stage string, err error) error {
+	if errors.Is(err, ErrAuthorizationForbidden) || errors.Is(err, ErrAIAgentNotFound) {
+		s.reportCLIExecutionDenial(stage)
+	}
+	return err
 }

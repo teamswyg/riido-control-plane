@@ -9,6 +9,9 @@ func (s Server) authorizeSessionTarget(w http.ResponseWriter, r *http.Request, t
 	actor, err := s.config.SessionWriteAuthorizer.AuthorizeSessionWrite(r.Context(), token, target)
 	if err != nil || !cliInstallationID(actor) {
 		if errors.Is(err, ErrAuthorizationForbidden) || err == nil {
+			if r.URL.Path == cliAgentExecutionPath {
+				s.reportCLIExecutionDenial("initial_authorization")
+			}
 			writeError(w, 403, "forbidden")
 		} else {
 			writeError(w, 503, "session authorization unavailable")
