@@ -26,6 +26,9 @@ func TestRequestFailureObservationBoundsCauseAndCorrelates(t *testing.T) {
 	}{
 		{"cancelled", fmt.Errorf("Bearer private: %w", context.Canceled), "cancelled"},
 		{"deadline", context.DeadlineExceeded, "deadline_exceeded"},
+		{"snapshot budget", withFailureStage("owned_save_encode", errSnapshotItemBudget), "snapshot_item_budget"},
+		{"snapshot storage", withFailureStage("owned_save_chunks", errors.New("secret")), "owned_save_chunks"},
+		{"unrecognized stage", withFailureStage("private-task", errors.New("secret")), "unknown"},
 		{"unknown", errors.New("/Users/private/customer Bearer credential"), "unknown"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

@@ -1,6 +1,8 @@
 package riidoaiserver
 
 import (
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"strings"
 )
@@ -28,4 +30,22 @@ func snapshotPartRaw(item map[string]map[string]string, items []map[string]map[s
 		compressed.WriteString(body)
 	}
 	return gunzipBase64(compressed.String())
+}
+
+func conversationChunkHashes(item map[string]map[string]string) ([]string, error) {
+	value := dynamoDBStringValue(item, "chunk_hashes_json")
+	if value == "" {
+		return nil, nil
+	}
+	var hashes []string
+	if json.Unmarshal([]byte(value), &hashes) != nil || len(hashes) == 0 {
+		return nil, errors.New("invalid conversation chunk manifest")
+	}
+	for _, hash := range hashes {
+		decoded, err := hex.DecodeString(hash)
+		if err != nil || len(decoded) != 32 {
+			return nil, errors.New("invalid conversation chunk identity")
+		}
+	}
+	return hashes, nil
 }

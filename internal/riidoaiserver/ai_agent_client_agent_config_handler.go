@@ -1,8 +1,6 @@
 package riidoaiserver
 
-import (
-	"net/http"
-)
+import "net/http"
 
 func (s Server) handleAIAgentClientCreate(w http.ResponseWriter, r *http.Request) {
 	principal, ok := s.authorizeAIAgentClient(w, r, AuthorizationRequest{Resource: AuthorizationResourceAIAgentClient, Action: AuthorizationActionCreate})
@@ -16,6 +14,7 @@ func (s Server) handleAIAgentClientCreate(w http.ResponseWriter, r *http.Request
 	}
 	response, err := s.aiAgent.CreateAIAgent(r.Context(), principal, req)
 	if err != nil {
+		logRequestFailure(r, "agent_create", err)
 		writeAIAgentClientError(w, err)
 		return
 	}

@@ -20,15 +20,14 @@ func decodeSplitDynamoDBAIAgentClientSnapshot(items []map[string]map[string]stri
 		return AIAgentClientSnapshot{}, 0, err
 	}
 	parts := dynamoDBAIAgentClientSnapshotItemsByPart(items)
-	verifiedChunks := make(map[string][]byte, 2)
+	verifiedChunks := make(map[string][]byte, 3)
 	for name, hash := range hashes {
 		item := parts[name]
 		raw, err := snapshotPartRaw(item, items)
 		if err != nil || hash != sha256Hex(raw) {
 			return AIAgentClientSnapshot{}, 0, errAIAgentSnapshotConflict
 		}
-		if (name == dynamoDBAIAgentClientSnapshotPartTaskThreads || name == dynamoDBAIAgentClientSnapshotPartTaskThreadMessages) &&
-			dynamoDBStringValue(item, "chunk_hashes_json") != "" {
+		if dynamoDBStringValue(item, "chunk_hashes_json") != "" {
 			verifiedChunks[name] = raw
 		}
 	}
