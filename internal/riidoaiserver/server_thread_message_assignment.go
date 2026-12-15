@@ -25,9 +25,10 @@ func (s Server) readTaskThreadMessageContext(ctx context.Context, principal Auth
 func (s Server) assignRequestFromAIAgentTaskThreadMessage(ctx context.Context, principal AuthorizationResult, bearerToken, taskID, threadID string, req CreateAIAgentTaskThreadMessageRequest, selectedThread AIAgentTaskThreadRecord, history AIAgentTaskThreadHistoryCollectionResponse) (AssignRequest, *AIAgentTaskContext, error) {
 	target := threadMessageExecutionThread(selectedThread, history, req.targetAgentID)
 	composed, err := s.assignRequestFromAIAgentClientTaskResult(ctx, principal, bearerToken, taskID, AssignAIAgentTaskRequest{
-		AgentID:          target.AgentID,
-		RequestID:        threadMessageRequestID(threadID, req.RequestID),
-		DocumentSnapshot: req.DocumentSnapshot,
+		AgentID:             target.AgentID,
+		RequestID:           threadMessageRequestID(threadID, req.RequestID),
+		DocumentSnapshot:    req.DocumentSnapshot,
+		VerifiedTaskContext: req.verifiedTaskContext,
 	})
 	if err != nil {
 		return AssignRequest{}, nil, err

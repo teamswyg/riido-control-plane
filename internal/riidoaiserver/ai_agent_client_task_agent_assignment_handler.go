@@ -1,6 +1,7 @@
 package riidoaiserver
 
 import (
+	"context"
 	"net/http"
 )
 
@@ -47,37 +48,37 @@ func (s Server) handleAIAgentClientCreateTaskAgentAssignment(w http.ResponseWrit
 		writeAIAgentClientError(w, err)
 		return
 	}
-	if composedReq.IntentGateRequired {
-		req.intentGateRequired = true
-		response, err = s.aiAgent.CreateAIAgentTaskAgentAssignment(r.Context(), principal, taskID, req)
-		if err != nil {
-			writeAIAgentClientError(w, err)
-			return
-		}
-		writeJSON(w, http.StatusAccepted, response)
-		return
-	}
-	if err := s.prepareDirectAssignment(r.Context(), principal, taskID, &req, &composedReq); err != nil {
-		writeAIAgentClientError(w, err)
-		return
-	}
-	assignmentReq := composedReq.Request
-	creationContext, creationReceipt := withTaskAgentCreationReceipt(r.Context())
-	assignment, err := s.assignment.AssignTaskAdditive(creationContext, taskID, assignmentReq)
+	response, err = s.publishTaskAssignment(r.Context(), principal, taskID, req, composedReq)
 	if err != nil {
 		writeAIAgentClientError(w, err)
 		return
+	}
+	writeJSON(w, http.StatusAccepted, response)
+}
+
+func (s Server) publishTaskAssignment(ctx context.Context, principal AuthorizationResult, taskID string, req AssignAIAgentTaskRequest, composedReq composedAssignRequest) (AIAgentTaskActionResponse, error) {
+	if composedReq.IntentGateRequired {
+		req.intentGateRequired = true
+		return s.aiAgent.CreateAIAgentTaskAgentAssignment(ctx, principal, taskID, req)
+	}
+	if err := s.prepareDirectAssignment(ctx, principal, taskID, &req, &composedReq); err != nil {
+		return AIAgentTaskActionResponse{}, err
+	}
+	assignmentReq := composedReq.Request
+	creationContext, creationReceipt := withTaskAgentCreationReceipt(ctx)
+	assignment, err := s.assignment.AssignTaskAdditive(creationContext, taskID, assignmentReq)
+	if err != nil {
+		return AIAgentTaskActionResponse{}, err
 	}
 	req.AssignmentID, req.durableState = assignment.ID, assignmentClientResponseDurableState(assignment)
 	if owner, ok := s.assignment.(interface{ taskAgentGenerationSupported() bool }); ok && owner.taskAgentGenerationSupported() && assignmentSequence(assignment.ID) == 0 {
 		req.membershipPublicationGeneration = taskAgentAssignmentGeneration(assignment)
 	}
-	response, err = s.aiAgent.CreateAIAgentTaskAgentAssignment(r.Context(), principal, taskID, req)
+	response, err := s.aiAgent.CreateAIAgentTaskAgentAssignment(ctx, principal, taskID, req)
 	if err != nil {
-		s.recoverTaskAgentPublication(r.Context(), assignment, creationReceipt)
-		writeAIAgentClientError(w, err)
-		return
+		s.recoverTaskAgentPublication(ctx, assignment, creationReceipt)
+		return AIAgentTaskActionResponse{}, err
 	}
-	s.captureAssignmentContext(r.Context(), assignment, composedReq.TaskContext, (assignmentContextTrigger{Kind: AssignmentContextTriggerAssign, ID: req.RequestID, RequesterAdmin: aiAgentIsAdmin(principal)}).withThread(assignment, response, nil))
-	writeJSON(w, http.StatusAccepted, response)
+	s.captureAssignmentContext(ctx, assignment, composedReq.TaskContext, (assignmentContextTrigger{Kind: AssignmentContextTriggerAssign, ID: req.RequestID, RequesterAdmin: aiAgentIsAdmin(principal)}).withThread(assignment, response, nil))
+	return response, nil
 }

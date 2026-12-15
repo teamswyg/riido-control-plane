@@ -12,7 +12,7 @@ This reader is generated from the public/private runtime deployment boundary man
 
 ## Coverage
 
-Boundaries: `6`; evidence paths: `14`; phrase checks: `27`; rules: `11`.
+Boundaries: `6`; evidence paths: `14`; phrase checks: `31`; rules: `11`.
 
 ## Boundaries
 
