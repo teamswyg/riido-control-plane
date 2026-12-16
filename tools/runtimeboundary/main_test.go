@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const runtimeBoundaryGoldenSHA256 = "4f429586e9184fa485441ae78d09df9be48a9d1f598e602377c5b17817a87fa4"
+const runtimeBoundaryGoldenSHA256 = "3d46d52f40add053dfedd592e8eb9f057bc58e7f825cfafe3ae48ee923428cf4"
 
 func TestRuntimeBoundaryManifest(t *testing.T) {
 	repo := filepath.Join("..", "..")

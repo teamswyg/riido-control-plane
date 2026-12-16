@@ -11,6 +11,7 @@ func fixture() container {
 	for k, v := range map[string]string{"RIIDO_AI_SERVER_TASK_CONTEXT_LOCATOR_VERSION": "2", "RIIDO_AI_SERVER_ASSIGNMENT_READ_SCOPE": "true"} {
 		c.Environment = append(c.Environment, entry{Name: k, Value: v})
 	}
+	c.Environment = append(c.Environment, entry{Name: "RIIDO_AI_SERVER_CLI_INSTALLATION_RESOURCE", Value: "https://monolith.riido.io"})
 	for k, path := range urlPaths {
 		c.Environment = append(c.Environment, entry{Name: k, Value: "https://monolith.example.com" + path})
 	}

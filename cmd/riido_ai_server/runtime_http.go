@@ -1,6 +1,7 @@
 package main
 
 import (
+	"log/slog"
 	"net/http"
 	"time"
 
@@ -37,6 +38,7 @@ func newRuntimeServer(config runtimeConfig, store *riidoaiserver.Store, aiAgentC
 		CLIRunReadTokenHash:      config.CLIRunReadTokenHash,
 		CLIJobReadTokenHash:      config.CLIJobReadTokenHash,
 		SessionWriteAuthorizer:   config.SessionWriteAuthorizer,
+		CLIAgentDenied:           cliAgentDenialReporter(config.AIAgentDaemonProfile),
 		CLIThreadReadAuthorizer:  config.CLIThreadReadAuthorizer,
 		CLIAgentReadAuthorizer:   config.CLIAgentReadAuthorizer,
 		CLIInstallationService:   config.CLIInstallationService,
@@ -58,4 +60,12 @@ func newRuntimeServer(config runtimeConfig, store *riidoaiserver.Store, aiAgentC
 		AgentCommentCount:        config.AgentCommentCount,
 		AgentCommentBackfill:     config.AgentCommentBackfill,
 	})
+}
+
+// daemonProfileFromEnv normalizes testnet to staging. Never log request data.
+func cliAgentDenialReporter(profile string) func(string) {
+	if profile != "staging" {
+		return nil
+	}
+	return func(stage string) { slog.Warn("cli_agent_execution_denied", "stage", stage) }
 }

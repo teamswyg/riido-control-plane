@@ -22,9 +22,9 @@ func verifyEvidenceGraphWorkflow(repoRoot string, child boundedChild) bool {
 		"name: evidence-graph-evidence", "path: out/evidence-graph-evidence.json",
 		"if-no-files-found: error",
 	}
-	return err == nil && value.SourceRevision == "cbcbbe9e9e612011836c622c300a3b6cafa0f638" &&
+	return err == nil && value.SourceRevision == "694a7c7311f88ad36fc84309d90a4388594a6b2a" &&
 		value.Workflow == ".github/workflows/evidence-graph.yml" &&
-		value.WorkflowSHA256 == "627d9e35de54267a0f38f42a1d97f7fc5900167a6cdd3eb99aa605cf1abab158" &&
+		value.WorkflowSHA256 == "e4f5280f52da96e51a4d6acafa5222056ee4ac46254dc146e8b00dfd3bde0166" &&
 		digest(raw) == value.WorkflowSHA256 && value.WorkflowName == "Evidence Graph" &&
 		value.Job == "evidence-graph" && value.TrackedWorkflowCount == 56 &&
 		containsAll(string(raw), required)

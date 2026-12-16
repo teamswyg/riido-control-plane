@@ -8,9 +8,10 @@ import (
 
 func (s Server) handleExternalSession(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Cache-Control", "no-store")
+	agent := r.URL.Path == cliAgentExecutionPath
 	push := r.URL.Path == externalPushPath
 	run := r.URL.Path == externalRunPath
-	if r.Method != http.MethodPost || r.RequestURI != r.URL.Path || (!run && !push && r.URL.Path != externalSessionPath) || r.URL.RawPath != "" || r.Header.Get("Origin") != "" || r.Header.Get("Upgrade") != "" || len(r.Header.Values(deviceIDHeader))+len(r.Header.Values(deviceSecretHeader))+len(r.Header.Values(aiAgentTokenHeader)) != 0 {
+	if r.Method != http.MethodPost || r.RequestURI != r.URL.Path || (!agent && !run && !push && r.URL.Path != externalSessionPath) || r.URL.RawPath != "" || r.Header.Get("Origin") != "" || r.Header.Get("Upgrade") != "" || len(r.Header.Values(deviceIDHeader))+len(r.Header.Values(deviceSecretHeader))+len(r.Header.Values(aiAgentTokenHeader)) != 0 {
 		writeError(w, 403, "forbidden")
 		return
 	}
@@ -24,6 +25,10 @@ func (s Server) handleExternalSession(w http.ResponseWriter, r *http.Request) {
 	random, err := base64.RawURLEncoding.DecodeString(part)
 	if err != nil || len(random) != 32 || base64.RawURLEncoding.EncodeToString(random) != part {
 		writeUnauthorized(w)
+		return
+	}
+	if agent {
+		s.handleCLIAgentExecution(w, r, token)
 		return
 	}
 	target, input, runInput, valid := parseExternalSession(w, r, push, run)

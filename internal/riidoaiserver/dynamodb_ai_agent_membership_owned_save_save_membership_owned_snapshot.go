@@ -16,7 +16,7 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 	for attempt := 0; attempt < 3; attempt++ {
 		committed, err := s.readMembershipCommit(ctx, nil, credentials)
 		if err != nil {
-			return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, err
+			return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, withFailureStage("owned_save_read", err)
 		}
 		current := dynamoDBAIAgentClientSnapshotCurrentItem(committed)
 		oldMember := dynamoDBAIAgentClientSnapshotItemsByPart(committed)[dynamoDBAIAgentClientSnapshotPartTaskAgentMemberships]
@@ -59,13 +59,13 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 		}
 		if current != nil {
 			if err := mergeCommittedEnrollmentState(ctx, committed, &snapshot); err != nil {
-				return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, err
+				return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, withFailureStage("owned_save_enrollment", err)
 			}
 			if err := mergeCommittedDeviceConnectionGrants(committed, &snapshot); err != nil {
-				return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, err
+				return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, withFailureStage("owned_save_connection", err)
 			}
 			if err := s.mergeCommittedOnboardingSnapshot(committed, &snapshot); err != nil {
-				return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, err
+				return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, withFailureStage("owned_save_onboarding", err)
 			}
 		}
 		var committedHashes map[string]string
@@ -85,12 +85,12 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 		}
 		items, hashes, encoded, err := encodeSplitDynamoDBAIAgentClientSnapshot(snapshot, committedHashes)
 		if err != nil {
-			return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, err
+			return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, withFailureStage("owned_save_encode", err)
 		}
 		stats := dynamoDBAIAgentClientSnapshotWritePressure(items)
 		writes, err := s.stageConversationChunks(ctx, items, credentials)
 		if err != nil {
-			return stats, encoded, err
+			return stats, encoded, withFailureStage("owned_save_chunks", err)
 		}
 
 		actions, err := s.enrollmentSecurityActions(ctx, snapshot, credentials)

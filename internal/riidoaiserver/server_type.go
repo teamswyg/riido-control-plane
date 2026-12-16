@@ -10,6 +10,7 @@ type ServerConfig struct {
 	CLIRunReadTokenHash      [32]byte
 	CLIJobReadTokenHash      [32]byte
 	SessionWriteAuthorizer   SessionWriteAuthorizer
+	CLIAgentDenied           func(stage string)
 	CLIThreadReadAuthorizer  RequestAuthorizer
 	CLIAgentReadAuthorizer   RequestAuthorizer
 	CLIInstallationService   CLIInstallationServiceConfig
