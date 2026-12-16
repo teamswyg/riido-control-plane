@@ -20,6 +20,35 @@
   ],
   "chains": [
     {
+      "id": "shared_agent_reply_preview_restore_20261216",
+      "observation": "A generic shared-reply notice replaced the committed answer in Riido notifications and Slack; client enrichment showed the notice first and the answer only after additional reads. The user requested restoring immediate answer previews.",
+      "hypothesis": "Publish the committed final answer for both audiences and let the existing notification recipient, task-access and public/private policies keep their ownership. Preserve message identity across retries.",
+      "claims": [
+        "thread_history_must_keep_user_followups"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_comment_publication_transport.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_comment_publication_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Supersede shared_agent_reply_notice_9195 on user request: shared publications carry the committed result instead of the generic notice. Private replies remain requester-only. Preserve completion filtering, access decisions and stable replay identity. Public/private and retry tests verify the handoff; staged deployment and existing-notification recovery are separate operational checks. Shared history and server-package semantic bindings are regenerated without changing follow-up, runtime, persistence or source-read behavior.",
+      "next_loop": "closed_loop_candidate"
+    },
+    {
       "id": "busy_comment_handoff_and_person_mentions",
       "observation": "A second handoff into a running native conversation was permanently rejected; person-addressed replies could print a plain @name without a typed recipient.",
       "hypothesis": "Persist an explicit pending outcome before acknowledgment and retry through the existing authorization and request-receipt boundary. Give initial and resumed comment turns the member-ID and HTML contract, using existing requester-scoped comment reads.",
