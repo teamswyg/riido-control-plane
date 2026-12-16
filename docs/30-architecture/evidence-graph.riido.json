@@ -45,7 +45,7 @@
           "redacted": true
         }
       ],
-      "decision": "Supersede shared_agent_reply_notice_9195 on user request: shared publications carry the committed result instead of the generic notice. Private replies remain requester-only. Preserve completion filtering, access decisions and stable replay identity. Public/private and retry tests verify the handoff; staged deployment and existing-notification recovery are separate operational checks. Shared history and server-package semantic bindings are regenerated without changing follow-up, runtime, persistence or source-read behavior.",
+      "decision": "Supersede shared_agent_reply_notice_9195 on user request: shared publications carry the committed result instead of the generic notice. Private replies remain requester-only. Preserve completion filtering, access decisions and stable replay identity. Public/private and retry tests verify the handoff; staged deployment and existing-notification recovery are separate operational checks. Shared history and server-package semantic bindings are regenerated without changing follow-up, runtime, persistence or source-read behavior. On 2026-12-17 RIID-9195 supersedes preview restoration for unverified sources. A public agent does not establish recipient access to its sources. Keep the original in the authorized thread, publish only the notice and stable link identifiers for shared replies, including retries.",
       "next_loop": "closed_loop_candidate"
     },
     {
