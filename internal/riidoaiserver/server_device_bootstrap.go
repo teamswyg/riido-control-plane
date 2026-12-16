@@ -3,6 +3,14 @@ package riidoaiserver
 import (
 	"context"
 	"net/http"
+	"time"
+)
+
+// Bootstrap needs the device snapshot in addition to the credential record.
+// Leave room for the caller to check the response (4s API and 10s native).
+const (
+	bootstrapIssueLimit     = 3500 * time.Millisecond
+	bootstrapOperationLimit = 8 * time.Second
 )
 
 type deviceBootstrapStore interface {
