@@ -6,10 +6,14 @@ import (
 )
 
 func stateFromAssignmentOperations(records []AssignmentOperationRecord) (storeState, error) {
-	ordered := append([]AssignmentOperationRecord(nil), records...)
+	// Sort references so replay does not duplicate the entire journal or mutate its caller.
+	ordered := make([]*AssignmentOperationRecord, len(records))
+	for i := range records {
+		ordered[i] = &records[i]
+	}
 	sort.SliceStable(ordered, func(i, j int) bool {
-		leftSeq := assignmentOperationLastEventSeq(ordered[i])
-		rightSeq := assignmentOperationLastEventSeq(ordered[j])
+		leftSeq := assignmentOperationLastEventSeq(*ordered[i])
+		rightSeq := assignmentOperationLastEventSeq(*ordered[j])
 		if leftSeq != rightSeq {
 			return leftSeq < rightSeq
 		}
@@ -21,7 +25,8 @@ func stateFromAssignmentOperations(records []AssignmentOperationRecord) (storeSt
 
 	state := newStoreState()
 	seenEvents := map[string]bool{}
-	for _, record := range ordered {
+	for _, entry := range ordered {
+		record := *entry
 		if err := validateAssignmentOperationRecord(record); err != nil {
 			return storeState{}, err
 		}
@@ -62,43 +67,6 @@ func stateFromAssignmentOperations(records []AssignmentOperationRecord) (storeSt
 	rebuildAssignmentIndexes(&state)
 	rebuildStateMetricsFromHistory(&state)
 	return state, nil
-}
-
-func rebuildAssignmentIndexes(state *storeState) {
-	state.tasks = map[string]taskRecord{}
-	state.agentAssignments = map[string][]string{}
-	assignments := make([]Assignment, 0, len(state.assignments))
-	for _, assignment := range state.assignments {
-		assignments = append(assignments, assignment)
-	}
-	sort.Slice(assignments, func(i, j int) bool {
-		if !assignments[i].CreatedAt.Equal(assignments[j].CreatedAt) {
-			return assignments[i].CreatedAt.Before(assignments[j].CreatedAt)
-		}
-		return assignments[i].ID < assignments[j].ID
-	})
-	for _, assignment := range assignments {
-		state.agentAssignments[assignment.AgentID] = append(state.agentAssignments[assignment.AgentID], assignment.ID)
-		task := state.tasks[assignment.TaskID]
-		current := state.assignments[task.currentAssignmentID]
-		if task.id == "" || assignmentIsNewer(assignment, current) {
-			state.tasks[assignment.TaskID] = taskRecord{
-				id:                  assignment.TaskID,
-				componentID:         assignment.ComponentID,
-				currentAssignmentID: assignment.ID,
-			}
-		}
-	}
-}
-
-func assignmentIsNewer(candidate, current Assignment) bool {
-	if current.ID == "" {
-		return true
-	}
-	if !candidate.CreatedAt.Equal(current.CreatedAt) {
-		return candidate.CreatedAt.After(current.CreatedAt)
-	}
-	return candidate.ID > current.ID
 }
 
 func assignmentOperationEventReplayKey(event TaskEvent) string {
