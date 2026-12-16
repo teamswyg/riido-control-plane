@@ -2426,7 +2426,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "f688dc1aa0531f6247c308cee505c4397afef9ef48fba885df064619dd5448c1"
+      "semantic_hash": "cf3478371c9724e45882b80ac27dc002bb71320c77dca3b7a0e688ea8cbc15cb"
     },
     {
       "id": "loop_evidence_artifacts_must_have_refresh_owners",
