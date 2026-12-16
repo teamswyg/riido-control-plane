@@ -22892,6 +22892,10 @@
         },
         {
           "kind": "code",
+          "path": "internal/riidoaiserver/assignment_operation_replay.go"
+        },
+        {
+          "kind": "code",
           "path": "internal/riidoaiserver/dynamodb_assignment_operation_store_replay_pacing.go"
         },
         {
@@ -22942,7 +22946,7 @@
           "redacted": true
         }
       ],
-      "decision": "Keep strongly consistent replay and all API/runtime contracts unchanged. Pace each successful 50-item journal page by 100 milliseconds and retry a throttled page in place. Preserve the page size, pacing interval, cancellation, and deadline behavior as executable boundary tests. Move replay loading out of the oversized DynamoDB store source so the module decomposition ratchet improves while the behavior remains unchanged.",
+      "decision": "Keep strongly consistent replay and all API/runtime contracts unchanged. Pace each successful 50-item journal page by 100 milliseconds and retry a throttled page in place. Preserve the page size, pacing interval, cancellation, and deadline behavior as executable boundary tests. Move replay loading out of the oversized DynamoDB store source so the module decomposition ratchet improves while the behavior remains unchanged. RIID-9276 limits startup heap growth by sharing identical immutable text for each assignment during one replay and sorting references. Preserve every event, prompt change, retry and original input order.",
       "next_loop": "closed_loop_candidate"
     },
     {
