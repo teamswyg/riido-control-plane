@@ -5,7 +5,7 @@ import (
 )
 
 func (s Server) handleDeviceBootstrapOperation(w http.ResponseWriter, r *http.Request) {
-	installationHTTP(w, r, func(r *http.Request) (any, error) {
+	installationHTTPWithTimeout(w, r, bootstrapOperationLimit, func(r *http.Request) (any, error) {
 		if !cliInstallationResource(s.config.CLIInstallationService.Resource) {
 			return nil, errCLIInstallationUnavailable
 		}

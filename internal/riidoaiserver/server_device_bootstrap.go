@@ -13,7 +13,7 @@ type deviceBootstrapStore interface {
 }
 
 func (s Server) handleDeviceBootstrapCreate(w http.ResponseWriter, r *http.Request) {
-	installationHTTP(w, r, func(r *http.Request) (any, error) {
+	installationHTTPWithTimeout(w, r, bootstrapIssueLimit, func(r *http.Request) (any, error) {
 		if err := s.authorizeCLIInstallationService(r, "bootstrap"); err != nil {
 			return nil, err
 		}

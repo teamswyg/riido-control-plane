@@ -9,6 +9,17 @@ import (
 )
 
 func installationHTTP(w http.ResponseWriter, r *http.Request, run func(*http.Request) (any, error)) {
+	installationHTTPWithTimeout(w, r, 2*time.Second, run)
+}
+
+// Bootstrap needs the device snapshot in addition to the credential record.
+// Leave room for the caller to check the response (4s API and 10s native).
+const (
+	bootstrapIssueLimit     = 3500 * time.Millisecond
+	bootstrapOperationLimit = 8 * time.Second
+)
+
+func installationHTTPWithTimeout(w http.ResponseWriter, r *http.Request, limit time.Duration, run func(*http.Request) (any, error)) {
 	if len(r.Header.Values("Origin")) > 0 {
 		writeCLIInstallationError(w, ErrAuthorizationForbidden)
 		return
@@ -18,7 +29,7 @@ func installationHTTP(w http.ResponseWriter, r *http.Request, run func(*http.Req
 			writeCLIInstallationError(w, errCLIInstallationUnavailable)
 		}
 	}()
-	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), limit)
 	defer cancel()
 	result, err := run(r.WithContext(ctx))
 	if err != nil {
