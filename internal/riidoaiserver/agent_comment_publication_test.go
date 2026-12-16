@@ -58,7 +58,7 @@ func TestPublishAgentCommentUsesCommittedReplyAndStableReplayIdentity(t *testing
 	if !reflect.DeepEqual(post, replay) {
 		t.Fatalf("reply identity changed on retry: %+v vs %+v", post, replay)
 	}
-	if post.MessageID == "" || post.RootCommentID != "root" || post.ThreadID != "thread" || post.Body != original || !post.Public {
+	if post.MessageID == "" || post.RootCommentID != "root" || post.ThreadID != "thread" || post.Body != "Riido에서 에이전트 답변을 확인하세요." || !post.Public {
 		t.Fatalf("incorrect published reply: %+v", post)
 	}
 	agent := store.agents["agent"]
