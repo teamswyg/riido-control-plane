@@ -9,6 +9,10 @@ import (
 )
 
 func installationHTTP(w http.ResponseWriter, r *http.Request, run func(*http.Request) (any, error)) {
+	installationHTTPWithTimeout(w, r, 2*time.Second, run)
+}
+
+func installationHTTPWithTimeout(w http.ResponseWriter, r *http.Request, limit time.Duration, run func(*http.Request) (any, error)) {
 	if len(r.Header.Values("Origin")) > 0 {
 		writeCLIInstallationError(w, ErrAuthorizationForbidden)
 		return
@@ -18,14 +22,13 @@ func installationHTTP(w http.ResponseWriter, r *http.Request, run func(*http.Req
 			writeCLIInstallationError(w, errCLIInstallationUnavailable)
 		}
 	}()
-	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
+	ctx, cancel := context.WithTimeout(r.Context(), limit)
 	defer cancel()
 	result, err := run(r.WithContext(ctx))
-	if err != nil {
-		writeCLIInstallationError(w, err)
-		return
+	if err == nil {
+		err = ctx.Err()
 	}
-	if err = ctx.Err(); err != nil {
+	if err != nil {
 		writeCLIInstallationError(w, err)
 		return
 	}

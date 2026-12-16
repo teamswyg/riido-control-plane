@@ -3,6 +3,14 @@ package riidoaiserver
 import (
 	"context"
 	"net/http"
+	"time"
+)
+
+// Bootstrap needs the device snapshot in addition to the credential record.
+// Leave room for the caller to check the response (4s API and 10s native).
+const (
+	bootstrapIssueLimit     = 3500 * time.Millisecond
+	bootstrapOperationLimit = 8 * time.Second
 )
 
 type deviceBootstrapStore interface {
@@ -13,7 +21,7 @@ type deviceBootstrapStore interface {
 }
 
 func (s Server) handleDeviceBootstrapCreate(w http.ResponseWriter, r *http.Request) {
-	installationHTTP(w, r, func(r *http.Request) (any, error) {
+	installationHTTPWithTimeout(w, r, bootstrapIssueLimit, func(r *http.Request) (any, error) {
 		if err := s.authorizeCLIInstallationService(r, "bootstrap"); err != nil {
 			return nil, err
 		}
