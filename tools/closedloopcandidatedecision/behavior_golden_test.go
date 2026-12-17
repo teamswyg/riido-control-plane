@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const closedLoopCandidateDecisionGoldenSHA256 = "9048ec5f23f36038bcc95d59da41dce704c1109b5c17e5a6d08675e383399699"
+const closedLoopCandidateDecisionGoldenSHA256 = "8619aa4e09c4466cfdbca88b45d97b494529d9510ffb5834c039bbb8f6f1a104"
 
 func TestClosedLoopCandidateDecisionBehaviorGolden(t *testing.T) {
 	root := repoRootForTest(t)

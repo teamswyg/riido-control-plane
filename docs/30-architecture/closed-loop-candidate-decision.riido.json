@@ -17,8 +17,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "decision_record",
-      "review_by": "2026-12-16",
-      "reason": "Testnet smoke is an intake source even when live claim failures are dynamic, so it keeps a seed decision while harness_failure subjects route through a decision template. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/ai-agent-client-testnet-smoke:source_coverage_seed."
+      "review_by": "2026-12-24",
+      "reason": "Testnet smoke is an intake source even when live claim failures are dynamic, so it keeps a seed decision while harness_failure subjects route through a decision template. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/ai-agent-client-testnet-smoke:source_coverage_seed."
     },
     {
       "candidate_id": "ai-agent-client-testnet-load:load_harness_client_read_pressure",
@@ -27,8 +27,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "claim_binding",
-      "review_by": "2026-12-16",
-      "reason": "Load harness client-read pressure failures need a claim-bound verifier before they become recurring performance gates. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/ai-agent-client-testnet-load:load_harness_client_read_pressure."
+      "review_by": "2026-12-24",
+      "reason": "Load harness client-read pressure failures need a claim-bound verifier before they become recurring performance gates. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/ai-agent-client-testnet-load:load_harness_client_read_pressure."
     },
     {
       "candidate_id": "ai-agent-client-testnet-load:load_harness_closed_loop_promotion",
@@ -37,8 +37,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "claim_binding",
-      "review_by": "2026-12-16",
-      "reason": "Load harness promotion failures must not remain isolated workflow reports without a decision owner. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/ai-agent-client-testnet-load:load_harness_closed_loop_promotion."
+      "review_by": "2026-12-24",
+      "reason": "Load harness promotion failures must not remain isolated workflow reports without a decision owner. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/ai-agent-client-testnet-load:load_harness_closed_loop_promotion."
     },
     {
       "candidate_id": "control-plane-performance:control_plane_performance_hot_path_benchmarks",
@@ -47,8 +47,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "claim_binding",
-      "review_by": "2026-12-16",
-      "reason": "Control-plane hot-path benchmark failures need an owned adoption decision before becoming closed-loop gates. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-performance:control_plane_performance_hot_path_benchmarks."
+      "review_by": "2026-12-24",
+      "reason": "Control-plane hot-path benchmark failures need an owned adoption decision before becoming closed-loop gates. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-performance:control_plane_performance_hot_path_benchmarks."
     },
     {
       "candidate_id": "control-plane-performance:control_plane_performance_closed_loop_promotion",
@@ -57,8 +57,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "claim_binding",
-      "review_by": "2026-12-16",
-      "reason": "Control-plane performance promotion failures must stay connected to candidate intake and decision ownership. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-performance:control_plane_performance_closed_loop_promotion."
+      "review_by": "2026-12-24",
+      "reason": "Control-plane performance promotion failures must stay connected to candidate intake and decision ownership. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-performance:control_plane_performance_closed_loop_promotion."
     },
     {
       "candidate_id": "control-plane-pressure:http_endpoint_threads_v3",
@@ -67,8 +67,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "claim_binding",
-      "review_by": "2026-12-16",
-      "reason": "The v3 thread history endpoint is a measured local pressure hotspot and needs a claim-bound optimization decision before it becomes a recurring gate. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:http_endpoint_threads_v3."
+      "review_by": "2026-12-24",
+      "reason": "The v3 thread history endpoint is a measured local pressure hotspot and needs a claim-bound optimization decision before it becomes a recurring gate. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:http_endpoint_threads_v3."
     },
     {
       "candidate_id": "control-plane-pressure:http_metrics_observe",
@@ -77,8 +77,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "redacted_evidence",
-      "review_by": "2026-12-16",
-      "reason": "HTTP metrics observe is already low allocation, so keep evidence instead of adopting an optimization gate immediately. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:http_metrics_observe."
+      "review_by": "2026-12-24",
+      "reason": "HTTP metrics observe is already low allocation, so keep evidence instead of adopting an optimization gate immediately. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:http_metrics_observe."
     },
     {
       "candidate_id": "control-plane-pressure:store_metrics_observe",
@@ -87,8 +87,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "redacted_evidence",
-      "review_by": "2026-12-16",
-      "reason": "Store metrics observe is already low allocation, so keep evidence instead of adopting an optimization gate immediately. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:store_metrics_observe."
+      "review_by": "2026-12-24",
+      "reason": "Store metrics observe is already low allocation, so keep evidence instead of adopting an optimization gate immediately. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:store_metrics_observe."
     },
     {
       "candidate_id": "control-plane-pressure:progress_ingest_fragment",
@@ -97,8 +97,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "claim_binding",
-      "review_by": "2026-12-16",
-      "reason": "Fine-grained provider progress remains a measured allocation hotspot and needs a claim-bound batching or retention verifier decision. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:progress_ingest_fragment."
+      "review_by": "2026-12-24",
+      "reason": "Fine-grained provider progress remains a measured allocation hotspot and needs a claim-bound batching or retention verifier decision. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:progress_ingest_fragment."
     },
     {
       "candidate_id": "control-plane-pressure:thread_stream_subscription",
@@ -107,8 +107,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "redacted_evidence",
-      "review_by": "2026-12-16",
-      "reason": "Thread stream subscription targets are measured but currently low allocation, so keep trend evidence before adding a new gate. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:thread_stream_subscription."
+      "review_by": "2026-12-24",
+      "reason": "Thread stream subscription targets are measured but currently low allocation, so keep trend evidence before adding a new gate. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:thread_stream_subscription."
     },
     {
       "candidate_id": "control-plane-pressure:client_event_subscriber_fanout",
@@ -117,8 +117,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "claim_binding",
-      "review_by": "2026-12-16",
-      "reason": "Client event subscriber fanout is a measured allocation and CPU hotspot and needs an owned claim-bound optimization decision. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:client_event_subscriber_fanout."
+      "review_by": "2026-12-24",
+      "reason": "Client event subscriber fanout is a measured allocation and CPU hotspot and needs an owned claim-bound optimization decision. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:client_event_subscriber_fanout."
     },
     {
       "candidate_id": "control-plane-pressure:thread_history_v3",
@@ -127,8 +127,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "claim_binding",
-      "review_by": "2026-12-16",
-      "reason": "Thread history v3 projection is a measured refresh pressure surface and needs a claim-bound projection/copy-cost decision. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:thread_history_v3."
+      "review_by": "2026-12-24",
+      "reason": "Thread history v3 projection is a measured refresh pressure surface and needs a claim-bound projection/copy-cost decision. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:thread_history_v3."
     },
     {
       "candidate_id": "control-plane-pressure:assignment_long_poll_wait",
@@ -137,8 +137,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "redacted_evidence",
-      "review_by": "2026-12-16",
-      "reason": "Assignment long-poll waiters are now directly measured with bounded goroutine delta, so keep trend evidence before adopting a new optimization gate. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:assignment_long_poll_wait."
+      "review_by": "2026-12-24",
+      "reason": "Assignment long-poll waiters are now directly measured with bounded goroutine delta, so keep trend evidence before adopting a new optimization gate. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:assignment_long_poll_wait."
     },
     {
       "candidate_id": "control-plane-pressure:tool_approval_waiters",
@@ -147,8 +147,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "redacted_evidence",
-      "review_by": "2026-12-16",
-      "reason": "Tool approval waiters are now directly measured with bounded goroutine delta, so keep redacted pressure evidence before expanding approval UX gates. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:tool_approval_waiters."
+      "review_by": "2026-12-24",
+      "reason": "Tool approval waiters are now directly measured with bounded goroutine delta, so keep redacted pressure evidence before expanding approval UX gates. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/control-plane-pressure:tool_approval_waiters."
     },
     {
       "candidate_id": "loop-closure-audit:source_coverage_seed",
@@ -157,8 +157,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "decision_record",
-      "review_by": "2026-12-16",
-      "reason": "Loop closure audit is an intake source even when current residual and claim coverage gaps are closed, so it keeps a seed decision for source coverage. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/loop-closure-audit:source_coverage_seed."
+      "review_by": "2026-12-24",
+      "reason": "Loop closure audit is an intake source even when current residual and claim coverage gaps are closed, so it keeps a seed decision for source coverage. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/loop-closure-audit:source_coverage_seed."
     },
     {
       "candidate_id": "loop-closure-audit:syntax_hash_graph_spike",
@@ -177,8 +177,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "decision_record",
-      "review_by": "2026-12-16",
-      "reason": "Loop refresh dispatch is an intake source for ignored command candidates; source coverage stays seeded while dynamic ignored-command subjects are handled by decision templates. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/loop-refresh-dispatch:source_coverage_seed."
+      "review_by": "2026-12-24",
+      "reason": "Loop refresh dispatch is an intake source for ignored command candidates; source coverage stays seeded while dynamic ignored-command subjects are handled by decision templates. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/loop-refresh-dispatch:source_coverage_seed."
     },
     {
       "candidate_id": "operational-readiness:otel_xray_client_surface",
@@ -187,8 +187,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "client_surface_alarm_plan_apply_evidence",
-      "review_by": "2026-12-16",
-      "reason": "Client-surface monitoring now has merged riido-infra alarm topology evidence, but remains stale partial readiness until environment-specific threshold/action plan/apply evidence exists. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:otel_xray_client_surface."
+      "review_by": "2026-12-24",
+      "reason": "Client-surface monitoring now has merged riido-infra alarm topology evidence, but remains stale partial readiness until environment-specific threshold/action plan/apply evidence exists. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:otel_xray_client_surface."
     },
     {
       "candidate_id": "operational-readiness:staging_client_p0_visual_retest",
@@ -197,8 +197,8 @@
       "owner": "client-qa-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "staging_client_p0_visual_screenshot_evidence",
-      "review_by": "2026-12-16",
-      "reason": "Backend P0 contract fixes are unblocked, but the visual screenshot confirmation remains a client QA artifact tracked through issue 711 and must not fail server-only follow-up work. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:staging_client_p0_visual_retest."
+      "review_by": "2026-12-24",
+      "reason": "Backend P0 contract fixes are unblocked, but the visual screenshot confirmation remains a client QA artifact tracked through issue 711 and must not fail server-only follow-up work. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:staging_client_p0_visual_retest."
     },
     {
       "candidate_id": "operational-readiness:daemon_network_disconnect_waiting",
@@ -207,8 +207,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "daemon_network_disconnect_release_evidence",
-      "review_by": "2026-12-16",
-      "reason": "Daemon network-disconnect waiting is stale partial readiness evidence and needs a release-grade reconnect verifier decision. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:daemon_network_disconnect_waiting."
+      "review_by": "2026-12-24",
+      "reason": "Daemon network-disconnect waiting is stale partial readiness evidence and needs a release-grade reconnect verifier decision. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:daemon_network_disconnect_waiting."
     },
     {
       "candidate_id": "operational-readiness:single_pc_agent_limit",
@@ -217,8 +217,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "single_pc_agent_capacity_evidence",
-      "review_by": "2026-12-16",
-      "reason": "One-PC agent capacity is stale partial readiness evidence and needs product acceptance ownership before beta capacity claims. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:single_pc_agent_limit."
+      "review_by": "2026-12-24",
+      "reason": "One-PC agent capacity is stale partial readiness evidence and needs product acceptance ownership before beta capacity claims. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:single_pc_agent_limit."
     },
     {
       "candidate_id": "operational-readiness:boot_burst_capacity",
@@ -227,8 +227,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "cold_start_packet_burst_evidence",
-      "review_by": "2026-12-16",
-      "reason": "Boot burst capacity is stale partial readiness evidence and needs a cold-start storm verifier before launch readiness. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:boot_burst_capacity."
+      "review_by": "2026-12-24",
+      "reason": "Boot burst capacity is stale partial readiness evidence and needs a cold-start storm verifier before launch readiness. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:boot_burst_capacity."
     },
     {
       "candidate_id": "operational-readiness:server_crash_recovery",
@@ -237,8 +237,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "ecs_service_recovery_chaos_evidence",
-      "review_by": "2026-12-16",
-      "reason": "Server crash recovery is stale partial readiness evidence and needs measured recovery timing before launch readiness. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:server_crash_recovery."
+      "review_by": "2026-12-24",
+      "reason": "Server crash recovery is stale partial readiness evidence and needs measured recovery timing before launch readiness. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:server_crash_recovery."
     },
     {
       "candidate_id": "operational-readiness:scale_out_recovery",
@@ -247,8 +247,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "scale_out_timing_evidence",
-      "review_by": "2026-12-16",
-      "reason": "Scale-out recovery is stale partial readiness evidence and needs autoscaling timing evidence before capacity claims. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:scale_out_recovery."
+      "review_by": "2026-12-24",
+      "reason": "Scale-out recovery is stale partial readiness evidence and needs autoscaling timing evidence before capacity claims. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:scale_out_recovery."
     },
     {
       "candidate_id": "operational-readiness:all_servers_down_daemon_behavior",
@@ -257,8 +257,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "daemon_reconnect_storm_evidence",
-      "review_by": "2026-12-16",
-      "reason": "All-server-down daemon behavior is stale partial readiness evidence and needs reconnect storm evidence before launch readiness. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:all_servers_down_daemon_behavior."
+      "review_by": "2026-12-24",
+      "reason": "All-server-down daemon behavior is stale partial readiness evidence and needs reconnect storm evidence before launch readiness. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:all_servers_down_daemon_behavior."
     },
     {
       "candidate_id": "operational-readiness:desktop_body_only_change",
@@ -267,8 +267,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "desktop_body_only_golden_evidence",
-      "review_by": "2026-12-16",
-      "reason": "Desktop body-only change acceptance is stale partial readiness evidence and needs local product acceptance evidence before beta signoff. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:desktop_body_only_change."
+      "review_by": "2026-12-24",
+      "reason": "Desktop body-only change acceptance is stale partial readiness evidence and needs local product acceptance evidence before beta signoff. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/operational-readiness:desktop_body_only_change."
     }
   ],
   "decision_templates": [
@@ -279,8 +279,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "claim_binding",
-      "review_by": "2026-12-16",
-      "reason": "Live smoke, load, and performance harness failures can emit dynamic redacted claim ids; route them to claim binding without requiring a per-run manifest edit. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/template:harness_failure."
+      "review_by": "2026-12-24",
+      "reason": "Live smoke, load, and performance harness failures can emit dynamic redacted claim ids; route them to claim binding without requiring a per-run manifest edit. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/template:harness_failure."
     },
     {
       "subject_kind": "loop_refresh_ignored_command",
@@ -289,8 +289,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "verifier",
-      "review_by": "2026-12-16",
-      "reason": "Loop refresh dispatch can discover target_verifier commands that workflow dispatch cannot run; ignored-command subjects are already redacted and machine-routable, so decision can select the verifier command without a per-candidate manifest edit. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/template:loop_refresh_ignored_command."
+      "review_by": "2026-12-24",
+      "reason": "Loop refresh dispatch can discover target_verifier commands that workflow dispatch cannot run; ignored-command subjects are already redacted and machine-routable, so decision can select the verifier command without a per-candidate manifest edit. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/template:loop_refresh_ignored_command."
     },
     {
       "subject_kind": "loop_refresh_stale_source",
@@ -299,8 +299,8 @@
       "owner": "agent-platform-loop",
       "next_loop": "closed_loop_candidate_decision",
       "next_artifact": "redacted_evidence",
-      "review_by": "2026-12-16",
-      "reason": "Loop refresh dispatch can discover stale command evidence on scheduled runs; stale-source subjects should route to regenerated redacted refresh evidence without requiring a per-run decision record. Reviewed 2026-12-09: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/template:loop_refresh_stale_source."
+      "review_by": "2026-12-24",
+      "reason": "Loop refresh dispatch can discover stale command evidence on scheduled runs; stale-source subjects should route to regenerated redacted refresh evidence without requiring a per-run decision record. Reviewed 2026-12-17: docs/30-architecture/closed-loop-candidate-decision.riido.json#review_evidence/template:loop_refresh_stale_source."
     }
   ],
   "assertions": [
@@ -348,9 +348,9 @@
   },
   "review_evidence": {
     "schema_version": "riido-control-plane-candidate-decision-review.v1",
-    "id": "closed-loop-candidate-review-2026-12-09",
-    "reviewed_on": "2026-12-09",
-    "review_by": "2026-12-16",
+    "id": "closed-loop-candidate-review-2026-12-17",
+    "reviewed_on": "2026-12-17",
+    "review_by": "2026-12-24",
     "review_interval_days": 7,
     "review_type": "read_only_source_and_existing_redacted_evidence",
     "review_scope": "Candidate ownership and follow-up decisions, not completion of retained P0/P1/P2 acceptance gaps.",
@@ -358,7 +358,7 @@
     "no_new_provider_calls": true,
     "no_new_customer_work": true,
     "no_web_or_desktop_deployment": true,
-    "reviewed_source": "39a0755e85ee3d16792c6bf59ace17b4a4a618a7",
+    "reviewed_source": "e8128defc04b652eb53bde45c1c9236b1e973bfb",
     "historical_ci_failure": {
       "run_ids": [
         41161758549,
@@ -372,54 +372,54 @@
       {
         "id": "smoke",
         "kind": "github_artifact",
-        "run_id": 48139879472,
-        "source_sha": "868db7d29795c8ff4b0380a7e0a295b8397c2350",
-        "run_url": "https://github.com/teamswyg/riido-control-plane/actions/runs/48139879472",
-        "artifact_payload_sha256": "1dbd9e887d2e354e68e8244629aac6c800ae1c70b3b64beea0b7c30d4b9867e5",
-        "source_generated_at": "2026-12-08T19:15:51Z",
-        "source_expires_at": "2026-12-09T19:15:51Z",
+        "run_id": 49882031139,
+        "source_sha": "f84306fb2948e21abfddfdca44158e926cc63b8d",
+        "run_url": "https://github.com/teamswyg/riido-control-plane/actions/runs/49882031139",
+        "artifact_payload_sha256": "69aab1f3ca4f23b558c0b76cf521f2081251e332eeac94a5c89dc399185d35fd",
+        "source_generated_at": "2026-12-16T19:15:51Z",
+        "source_expires_at": "2026-12-17T19:15:51Z",
         "candidate_count": 0,
         "live_status": "success",
         "candidate_ids": [],
-        "reviewed_on": "2026-12-09"
+        "reviewed_on": "2026-12-17"
       },
       {
         "id": "load",
         "kind": "github_artifact",
-        "run_id": 48144653808,
-        "source_sha": "868db7d29795c8ff4b0380a7e0a295b8397c2350",
-        "run_url": "https://github.com/teamswyg/riido-control-plane/actions/runs/48144653808",
-        "artifact_payload_sha256": "32ce70028e69f09db965614ae2a9df8cae0ef9d92770fbad013e533df3b3bb74",
-        "source_generated_at": "2026-12-08T19:41:02Z",
-        "source_expires_at": "2026-12-09T19:41:02Z",
+        "run_id": 49887041574,
+        "source_sha": "f84306fb2948e21abfddfdca44158e926cc63b8d",
+        "run_url": "https://github.com/teamswyg/riido-control-plane/actions/runs/49887041574",
+        "artifact_payload_sha256": "2204625057616fb0d23f950ce047a71401118eb58f5f312cf74e3552d7f14d8c",
+        "source_generated_at": "2026-12-16T19:40:48Z",
+        "source_expires_at": "2026-12-17T19:40:48Z",
         "candidate_count": 0,
         "live_status": "success",
         "candidate_ids": [],
-        "reviewed_on": "2026-12-09"
+        "reviewed_on": "2026-12-17"
       },
       {
         "id": "performance",
         "kind": "github_artifact",
-        "run_id": 48170497696,
-        "source_sha": "868db7d29795c8ff4b0380a7e0a295b8397c2350",
-        "run_url": "https://github.com/teamswyg/riido-control-plane/actions/runs/48170497696",
-        "artifact_payload_sha256": "e6d6f24e764d61f1bd0fc93aa239200d5e168284314a71f93c52499918f98f42",
-        "source_generated_at": "2026-12-08T21:56:37Z",
-        "source_expires_at": "2026-12-09T21:56:37Z",
+        "run_id": 49914409668,
+        "source_sha": "f84306fb2948e21abfddfdca44158e926cc63b8d",
+        "run_url": "https://github.com/teamswyg/riido-control-plane/actions/runs/49914409668",
+        "artifact_payload_sha256": "c657211c9878f9768e382280ac2e86d9c0d0f500ca6d89757454db784201b068",
+        "source_generated_at": "2026-12-16T21:56:19Z",
+        "source_expires_at": "2026-12-17T21:56:19Z",
         "candidate_count": 0,
         "live_status": "success",
         "candidate_ids": [],
-        "reviewed_on": "2026-12-09"
+        "reviewed_on": "2026-12-17"
       },
       {
         "id": "pressure",
         "kind": "github_artifact",
-        "run_id": 48170497696,
-        "source_sha": "868db7d29795c8ff4b0380a7e0a295b8397c2350",
-        "run_url": "https://github.com/teamswyg/riido-control-plane/actions/runs/48170497696",
-        "artifact_payload_sha256": "a89e5f2ed54a6e9141f7651a33ad5c184b57269d1a777f7f763acc0913464b93",
-        "source_generated_at": "2026-12-08T21:56:23Z",
-        "source_expires_at": "2026-12-09T21:56:23Z",
+        "run_id": 49914409668,
+        "source_sha": "f84306fb2948e21abfddfdca44158e926cc63b8d",
+        "run_url": "https://github.com/teamswyg/riido-control-plane/actions/runs/49914409668",
+        "artifact_payload_sha256": "c1c7bd189162192acb52ce7294196cac3755993154370e4bf5f8d8fb935899bc",
+        "source_generated_at": "2026-12-16T21:56:05Z",
+        "source_expires_at": "2026-12-17T21:56:05Z",
         "candidate_count": 9,
         "live_status": "measured",
         "candidate_ids": [
@@ -433,48 +433,47 @@
           "control-plane-pressure:assignment_long_poll_wait",
           "control-plane-pressure:tool_approval_waiters"
         ],
-        "reviewed_on": "2026-12-09"
+        "reviewed_on": "2026-12-17"
       },
       {
         "id": "loop_closure",
         "kind": "github_artifact",
-        "run_id": 48162946795,
-        "source_sha": "868db7d29795c8ff4b0380a7e0a295b8397c2350",
-        "run_url": "https://github.com/teamswyg/riido-control-plane/actions/runs/48162946795",
-        "artifact_payload_sha256": "b41e02abde0d3325aab020df27d60c4fcca754c126f5665a4914efb2870bc6eb",
-        "source_generated_at": "2026-12-08T21:14:58Z",
-        "source_expires_at": "2026-12-09T21:14:58Z",
+        "run_id": 49906560159,
+        "source_sha": "f84306fb2948e21abfddfdca44158e926cc63b8d",
+        "run_url": "https://github.com/teamswyg/riido-control-plane/actions/runs/49906560159",
+        "artifact_payload_sha256": "a516ab677c3799f3c52b5192e1a7626013e7ad6accafe13caf7c810a6042a486",
+        "source_generated_at": "2026-12-16T21:15:05Z",
+        "source_expires_at": "2026-12-17T21:15:05Z",
         "candidate_count": 0,
         "live_status": "audit_gaps",
         "candidate_ids": [],
-        "reviewed_on": "2026-12-09"
+        "reviewed_on": "2026-12-17"
       },
       {
         "id": "loop_refresh",
         "kind": "github_artifact",
-        "run_id": 48157487773,
-        "source_sha": "868db7d29795c8ff4b0380a7e0a295b8397c2350",
-        "run_url": "https://github.com/teamswyg/riido-control-plane/actions/runs/48157487773",
-        "artifact_payload_sha256": "99c27a993d6468aebb2f4e8bd71ac159d3ce0375421b524030ba5d95d098a178",
-        "source_generated_at": "2026-12-08T20:46:26Z",
-        "source_expires_at": "2026-12-09T20:46:26Z",
-        "candidate_count": 2,
-        "live_status": "stale_sources",
+        "run_id": 49900782155,
+        "source_sha": "f84306fb2948e21abfddfdca44158e926cc63b8d",
+        "run_url": "https://github.com/teamswyg/riido-control-plane/actions/runs/49900782155",
+        "artifact_payload_sha256": "d7130d485ea6fbb105ba112b7964f542159b692f254ad574de085e00928d15c1",
+        "source_generated_at": "2026-12-16T20:46:09Z",
+        "source_expires_at": "2026-12-17T20:46:09Z",
+        "candidate_count": 1,
+        "live_status": "no_ignored_commands",
         "candidate_ids": [
-          "loop-refresh-dispatch:stale-source:01",
-          "loop-refresh-dispatch:stale-source:02"
+          "loop-refresh-dispatch:stale-source:01"
         ],
-        "reviewed_on": "2026-12-09"
+        "reviewed_on": "2026-12-17"
       },
       {
         "id": "readiness",
         "kind": "github_artifact",
-        "run_id": 48177638887,
-        "source_sha": "868db7d29795c8ff4b0380a7e0a295b8397c2350",
-        "run_url": "https://github.com/teamswyg/riido-control-plane/actions/runs/48177638887",
-        "artifact_payload_sha256": "a3d6694d54a4ee557508fc23d5cf9d385982b240d3e8ca7d59c6c052970a97ce",
-        "source_generated_at": "2026-12-08T22:34:16Z",
-        "source_expires_at": "2026-12-09T22:34:16Z",
+        "run_id": 49921942765,
+        "source_sha": "f84306fb2948e21abfddfdca44158e926cc63b8d",
+        "run_url": "https://github.com/teamswyg/riido-control-plane/actions/runs/49921942765",
+        "artifact_payload_sha256": "b5b44f51e7d85a7421d17d30f832d9e007dd6ce91a27e4191f94ee61aaf1b7f2",
+        "source_generated_at": "2026-12-16T22:33:55Z",
+        "source_expires_at": "2026-12-17T22:33:55Z",
         "candidate_count": 9,
         "live_status": "stale_partial",
         "candidate_ids": [
@@ -488,24 +487,24 @@
           "operational-readiness:all_servers_down_daemon_behavior",
           "operational-readiness:desktop_body_only_change"
         ],
-        "reviewed_on": "2026-12-09"
+        "reviewed_on": "2026-12-17"
       },
       {
         "id": "readiness_manifest",
         "kind": "repository_file",
         "path": "docs/30-architecture/operational-readiness.riido.json",
         "observation": "Reread the unchanged current-main check definitions and exact next-artifact requirements. The latest scheduled reader still reports nine external partial checks; fresh producer envelopes do not renew those underlying acceptance measurements.",
-        "reviewed_on": "2026-12-09",
-        "source_sha": "39a0755e85ee3d16792c6bf59ace17b4a4a618a7",
+        "reviewed_on": "2026-12-17",
+        "source_sha": "e8128defc04b652eb53bde45c1c9236b1e973bfb",
         "source_file_sha256": "0acc48059e6eef537f9e66843f39ed6b63af2b7b19cfa1c5147316272a52e9cb"
       },
       {
         "id": "pressure_manifest",
         "kind": "repository_file",
         "path": "docs/30-architecture/control-plane-performance.riido.json",
-        "observation": "Reread the unchanged nine synthetic scenarios, fixture and adoption-plan boundary. The latest existing artifact has 27 local samples and nine estimates; no product SLO or production answer latency is inferred.",
-        "reviewed_on": "2026-12-09",
-        "source_sha": "39a0755e85ee3d16792c6bf59ace17b4a4a618a7",
+        "observation": "The same nine synthetic scenarios are measured as optimization candidates. These measurements do not establish production latency.",
+        "reviewed_on": "2026-12-17",
+        "source_sha": "e8128defc04b652eb53bde45c1c9236b1e973bfb",
         "source_file_sha256": "10733a5a830f1f0d2c4119ceff0479c25ee43d79b24de17384761d33a7b2ac23"
       },
       {
@@ -513,8 +512,8 @@
         "kind": "repository_file",
         "path": "docs/30-architecture/syntax-hash.riido.json",
         "observation": "Reread the unchanged syntax adoption source; its historical adopted decision and July review date are preserved and excluded from the 28 pending renewals.",
-        "reviewed_on": "2026-12-09",
-        "source_sha": "39a0755e85ee3d16792c6bf59ace17b4a4a618a7",
+        "reviewed_on": "2026-12-17",
+        "source_sha": "e8128defc04b652eb53bde45c1c9236b1e973bfb",
         "source_file_sha256": "1872282f69a60ffeda814b982768247d2621380b8b864d828473e174aebd3b02"
       },
       {
@@ -523,8 +522,8 @@
         "url": "https://github.com/teamswyg/riido-control-plane/issues/711",
         "state": "OPEN",
         "updated_at": "2026-07-02T20:47:16Z",
-        "observation": "Rechecked issue 711 on 2026-12-09. It remains OPEN with the July 2 update and explicitly requires screenshots plus v2/v3 network evidence. The current readiness artifact retains this external P0 partial; server approval tests do not satisfy visual acceptance.",
-        "reviewed_on": "2026-12-09"
+        "observation": "Issue 711 remains open as of December 17. Screenshot and v2/v3 network evidence are still required. The scheduled readiness check still reports stale partial evidence.",
+        "reviewed_on": "2026-12-17"
       },
       {
         "id": "deployment_observation",
@@ -543,16 +542,18 @@
         "id": "ci_baseline",
         "kind": "github_run_comparison",
         "runs": [
-          48245024328,
-          48245024349,
-          48245024468,
-          48245024494,
-          48245024647
+          50017736661,
+          50017736750,
+          50017736733,
+          50017736716,
+          50017737089,
+          49962554327
         ],
         "source_shas": [
-          "39a0755e85ee3d16792c6bf59ace17b4a4a618a7"
+          "e8128defc04b652eb53bde45c1c9236b1e973bfb",
+          "f84306fb2948e21abfddfdca44158e926cc63b8d"
         ],
-        "observation": "Read all five failed PR #1235 checks on 2026-12-09. Each fails TestPendingDecisionReviewPassesCurrentWallClock because the December 2 review_by expired. The same test failed on unchanged main 868db7d2 in a separate clean worktree; approval regressions and lint passed."
+        "observation": "The five failing checks on PR #1267 and the December 17 scheduled main decision run failed TestPendingDecisionReviewPassesCurrentWallClock after December 16 UTC."
       },
       {
         "id": "previous_review_pr_1036",
@@ -588,10 +589,10 @@
         "id": "current_intake_sources",
         "kind": "repository_file",
         "path": "docs/30-architecture/closed-loop-candidate-intake.riido.json",
-        "source_sha": "39a0755e85ee3d16792c6bf59ace17b4a4a618a7",
+        "source_sha": "e8128defc04b652eb53bde45c1c9236b1e973bfb",
         "source_file_sha256": "6b8438118d6f83792aa4de927f4816386dbd3934c7652e52b2b38545ecce2935",
-        "reviewed_on": "2026-12-09",
-        "observation": "Rechecked the seven configured intake sources against scheduled main artifacts. Counts are 0/0/0/9/0/2/9, including two stale-source subjects. No producer or refresh command was dispatched."
+        "reviewed_on": "2026-12-17",
+        "observation": "Matched all seven scheduled sources in manifest order. Counts were 0/0/0/9/0/1/9. Only the stale decision command source remained. This review did not dispatch a producer."
       }
     ],
     "items": [
@@ -602,13 +603,13 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "decision_record",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "smoke",
           "provider_acceptance_scope",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. ai-agent-client-testnet-smoke reported success and zero candidates.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. ai-agent-client-testnet-smoke reported success and zero candidates.",
         "remaining_gap": "Retain source coverage and dynamic failure ownership; current daemon/account/model combinations are not established by this artifact.",
         "next_step": "Keep the source seed deferred and review redacted failure candidates when emitted; any real provider validation needs an isolated, explicitly scoped execution."
       },
@@ -619,12 +620,12 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "claim_binding",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "load",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. ai-agent-client-testnet-load reported success and zero candidates.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. ai-agent-client-testnet-load reported success and zero candidates.",
         "remaining_gap": "A successful sampled harness does not establish a claim-bound recurring capacity gate or current-source load limits.",
         "next_step": "Bind the named load claim to an explicit acceptance threshold/verifier before adoption; retain P1 triage ownership."
       },
@@ -635,12 +636,12 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "claim_binding",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "load",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. ai-agent-client-testnet-load reported success and zero candidates.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. ai-agent-client-testnet-load reported success and zero candidates.",
         "remaining_gap": "A successful sampled harness does not establish a claim-bound recurring capacity gate or current-source load limits.",
         "next_step": "Bind the named load claim to an explicit acceptance threshold/verifier before adoption; retain P1 triage ownership."
       },
@@ -651,12 +652,12 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "claim_binding",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "performance",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. control-plane-performance reported success and zero candidates.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. control-plane-performance reported success and zero candidates.",
         "remaining_gap": "No recurring claim-specific regression threshold or workload-to-product latency acceptance was adopted by this review.",
         "next_step": "Produce the named claim_binding and verifier with an explicit threshold; keep P1 triage until that artifact exists."
       },
@@ -667,12 +668,12 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "claim_binding",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "performance",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. control-plane-performance reported success and zero candidates.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. control-plane-performance reported success and zero candidates.",
         "remaining_gap": "No recurring claim-specific regression threshold or workload-to-product latency acceptance was adopted by this review.",
         "next_step": "Produce the named claim_binding and verifier with an explicit threshold; keep P1 triage until that artifact exists."
       },
@@ -683,13 +684,13 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "claim_binding",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "pressure",
           "pressure_manifest",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Local pressure harness measured http_endpoint_threads_v3 as an optimization candidate.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Local pressure harness measured http_endpoint_threads_v3 as an optimization candidate.",
         "remaining_gap": "Measured allocation/CPU or history projection pressure remains unbound to a product acceptance threshold; no optimization completion is inferred.",
         "next_step": "Produce the existing claim_binding, compare the same local scenario before/after, and preserve the candidate adoption plan."
       },
@@ -700,13 +701,13 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "redacted_evidence",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "pressure",
           "pressure_manifest",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Local pressure harness measured http_metrics_observe as an optimization candidate.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Local pressure harness measured http_metrics_observe as an optimization candidate.",
         "remaining_gap": "A finite local synthetic sample is not a production SLO, leak proof, model-answer latency, or a statistically supported optimization trend.",
         "next_step": "Keep the redacted local measurement and repeat a comparable bounded fixture before adding an optimization gate."
       },
@@ -717,13 +718,13 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "redacted_evidence",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "pressure",
           "pressure_manifest",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Local pressure harness measured store_metrics_observe as an optimization candidate.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Local pressure harness measured store_metrics_observe as an optimization candidate.",
         "remaining_gap": "A finite local synthetic sample is not a production SLO, leak proof, model-answer latency, or a statistically supported optimization trend.",
         "next_step": "Keep the redacted local measurement and repeat a comparable bounded fixture before adding an optimization gate."
       },
@@ -734,13 +735,13 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "claim_binding",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "pressure",
           "pressure_manifest",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Local pressure harness measured progress_ingest_fragment as an optimization candidate.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Local pressure harness measured progress_ingest_fragment as an optimization candidate.",
         "remaining_gap": "Measured allocation/CPU or history projection pressure remains unbound to a product acceptance threshold; no optimization completion is inferred.",
         "next_step": "Produce the existing claim_binding, compare the same local scenario before/after, and preserve the candidate adoption plan."
       },
@@ -751,13 +752,13 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "redacted_evidence",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "pressure",
           "pressure_manifest",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Local pressure harness measured thread_stream_subscription as an optimization candidate.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Local pressure harness measured thread_stream_subscription as an optimization candidate.",
         "remaining_gap": "A finite local synthetic sample is not a production SLO, leak proof, model-answer latency, or a statistically supported optimization trend.",
         "next_step": "Keep the redacted local measurement and repeat a comparable bounded fixture before adding an optimization gate."
       },
@@ -768,13 +769,13 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "claim_binding",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "pressure",
           "pressure_manifest",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Local pressure harness measured client_event_subscriber_fanout as an optimization candidate.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Local pressure harness measured client_event_subscriber_fanout as an optimization candidate.",
         "remaining_gap": "Measured allocation/CPU or history projection pressure remains unbound to a product acceptance threshold; no optimization completion is inferred.",
         "next_step": "Produce the existing claim_binding, compare the same local scenario before/after, and preserve the candidate adoption plan."
       },
@@ -785,13 +786,13 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "claim_binding",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "pressure",
           "pressure_manifest",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Local pressure harness measured thread_history_v3 as an optimization candidate.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Local pressure harness measured thread_history_v3 as an optimization candidate.",
         "remaining_gap": "Measured allocation/CPU or history projection pressure remains unbound to a product acceptance threshold; no optimization completion is inferred.",
         "next_step": "Produce the existing claim_binding, compare the same local scenario before/after, and preserve the candidate adoption plan."
       },
@@ -802,13 +803,13 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "redacted_evidence",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "pressure",
           "pressure_manifest",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Local pressure harness measured assignment_long_poll_wait as an optimization candidate.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Local pressure harness measured assignment_long_poll_wait as an optimization candidate.",
         "remaining_gap": "A finite local synthetic sample is not a production SLO, leak proof, model-answer latency, or a statistically supported optimization trend.",
         "next_step": "Keep the redacted local measurement and repeat a comparable bounded fixture before adding an optimization gate."
       },
@@ -819,13 +820,13 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "redacted_evidence",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "pressure",
           "pressure_manifest",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Local pressure harness measured tool_approval_waiters as an optimization candidate.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Local pressure harness measured tool_approval_waiters as an optimization candidate.",
         "remaining_gap": "A finite local synthetic sample is not a production SLO, leak proof, model-answer latency, or a statistically supported optimization trend.",
         "next_step": "Keep the redacted local measurement and repeat a comparable bounded fixture before adding an optimization gate."
       },
@@ -836,13 +837,13 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "decision_record",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "loop_closure",
           "syntax_adoption",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. loop-closure-audit reported audit_gaps and zero candidates.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. loop-closure-audit reported audit_gaps and zero candidates.",
         "remaining_gap": "Zero emitted candidates does not make future source coverage or unresolved runtime acceptance automatic.",
         "next_step": "Retain the deferred source coverage seed and route any newly emitted residual candidate to its owned decision."
       },
@@ -853,12 +854,12 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "decision_record",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "loop_refresh",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. 2 stale-source candidates and zero ignored-command candidates in the current dispatch artifact.",
+        "observation": "The December 17 UTC review found one stale decision command source in the December 16 scheduled dispatch artifact. No ignored commands were reported.",
         "remaining_gap": "The refresh command source is stale; this review does not dispatch its commands or refresh provider/model workloads.",
         "next_step": "Keep the source seed deferred; the stale-source template must select regenerated redacted evidence after a separately reviewed safe producer step."
       },
@@ -869,14 +870,14 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "client_surface_alarm_plan_apply_evidence",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "readiness",
           "readiness_manifest",
           "deployment_observation",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Operational readiness check otel_xray_client_surface is stale partial evidence.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Operational readiness check otel_xray_client_surface is stale partial evidence.",
         "remaining_gap": "Environment-specific client-surface alarm thresholds, action wiring and plan/apply acceptance remain unverified.",
         "next_step": "Produce client_surface_alarm_plan_apply_evidence; trace joins alone cannot close monitoring readiness."
       },
@@ -887,7 +888,7 @@
         "owner": "client-qa-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "staging_client_p0_visual_screenshot_evidence",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "readiness",
           "readiness_manifest",
@@ -895,7 +896,7 @@
           "visual_issue_711",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Operational readiness check staging_client_p0_visual_retest is stale partial evidence.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Operational readiness check staging_client_p0_visual_retest is stale partial evidence.",
         "remaining_gap": "No fresh staging screenshots or visual acceptance were produced; web/desktop deployment exclusions remain.",
         "next_step": "Retain P0 deferred/client-qa-loop ownership and collect the issue 711 screenshot artifact in a separately scoped UI review."
       },
@@ -906,7 +907,7 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "daemon_network_disconnect_release_evidence",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "readiness",
           "readiness_manifest",
@@ -914,7 +915,7 @@
           "provider_acceptance_scope",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Operational readiness check daemon_network_disconnect_waiting is stale partial evidence.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Operational readiness check daemon_network_disconnect_waiting is stale partial evidence.",
         "remaining_gap": "No actual network interruption/reconnect timing drill was performed against the released daemon.",
         "next_step": "Produce daemon_network_disconnect_release_evidence with isolated network-failure acceptance; do not infer it from idle readiness."
       },
@@ -925,7 +926,7 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "single_pc_agent_capacity_evidence",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "readiness",
           "readiness_manifest",
@@ -933,7 +934,7 @@
           "provider_acceptance_scope",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Operational readiness check single_pc_agent_limit is stale partial evidence.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Operational readiness check single_pc_agent_limit is stale partial evidence.",
         "remaining_gap": "No multi-agent one-PC capacity/product limit acceptance was measured for the current release.",
         "next_step": "Produce single_pc_agent_capacity_evidence with explicit slots, resource bounds and host workload assumptions."
       },
@@ -944,14 +945,14 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "cold_start_packet_burst_evidence",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "readiness",
           "readiness_manifest",
           "deployment_observation",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Operational readiness check boot_burst_capacity is stale partial evidence.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Operational readiness check boot_burst_capacity is stale partial evidence.",
         "remaining_gap": "No per-task cold-start packet burst timing or attributed readiness capacity proof exists.",
         "next_step": "Produce cold_start_packet_burst_evidence in an isolated load plan; do not run or infer it from warm health checks."
       },
@@ -962,14 +963,14 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "ecs_service_recovery_chaos_evidence",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "readiness",
           "readiness_manifest",
           "deployment_observation",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Operational readiness check server_crash_recovery is stale partial evidence.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Operational readiness check server_crash_recovery is stale partial evidence.",
         "remaining_gap": "No deliberate crash/recovery chaos timing or recovery SLO was measured.",
         "next_step": "Produce ecs_service_recovery_chaos_evidence under a scoped drill; describe-services alone is baseline, not chaos evidence."
       },
@@ -980,14 +981,14 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "scale_out_timing_evidence",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "readiness",
           "readiness_manifest",
           "deployment_observation",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Operational readiness check scale_out_recovery is stale partial evidence.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Operational readiness check scale_out_recovery is stale partial evidence.",
         "remaining_gap": "No autoscale decision-to-ready timing or post-scale workload error measurement was performed.",
         "next_step": "Produce scale_out_timing_evidence; configuration inspection or rolling convergence cannot substitute for scale-out acceptance."
       },
@@ -998,7 +999,7 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "daemon_reconnect_storm_evidence",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "readiness",
           "readiness_manifest",
@@ -1006,7 +1007,7 @@
           "provider_acceptance_scope",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Operational readiness check all_servers_down_daemon_behavior is stale partial evidence.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Operational readiness check all_servers_down_daemon_behavior is stale partial evidence.",
         "remaining_gap": "No all-server-down reconnect storm, backoff distribution, or recovery-load acceptance was measured.",
         "next_step": "Produce daemon_reconnect_storm_evidence in a controlled fixture; preserve unknown/postdispatch replay exclusion."
       },
@@ -1017,7 +1018,7 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "desktop_body_only_golden_evidence",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "readiness",
           "readiness_manifest",
@@ -1025,7 +1026,7 @@
           "provider_acceptance_scope",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. Operational readiness check desktop_body_only_change is stale partial evidence.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. Operational readiness check desktop_body_only_change is stale partial evidence.",
         "remaining_gap": "No signed desktop body-only task golden flow or screenshot acceptance was run; frontend/desktop remain excluded.",
         "next_step": "Produce desktop_body_only_golden_evidence in its existing owner scope; local Codex fixture is not the signed-app golden flow."
       },
@@ -1036,7 +1037,7 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "claim_binding",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "smoke",
           "load",
@@ -1044,7 +1045,7 @@
           "provider_acceptance_scope",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. ai-agent-client-testnet-smoke reported success and zero candidates. ai-agent-client-testnet-load reported success and zero candidates. control-plane-performance reported success and zero candidates.",
+        "observation": "Reviewed 2026-12-17 UTC against December 16 scheduled main artifacts. ai-agent-client-testnet-smoke reported success and zero candidates. ai-agent-client-testnet-load reported success and zero candidates. control-plane-performance reported success and zero candidates.",
         "remaining_gap": "No fresh failure injection or actual provider execution was performed; a future dynamic failure still needs a claim-specific verifier.",
         "next_step": "Keep P1 triage and claim_binding routing; validate any new failure against its own source freshness and adoption plan."
       },
@@ -1055,12 +1056,12 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "verifier",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "loop_refresh",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. 2 stale-source candidates and zero ignored-command candidates in the current dispatch artifact.",
+        "observation": "The December 17 UTC review found one stale decision command source in the December 16 scheduled dispatch artifact. No ignored commands were reported.",
         "remaining_gap": "Absence in one source run is not proof every target verifier can safely dispatch.",
         "next_step": "Keep P1 triage; select verifier only from a consumed redacted subject and review execution side effects before running it."
       },
@@ -1071,12 +1072,12 @@
         "owner": "agent-platform-loop",
         "next_loop": "closed_loop_candidate_decision",
         "next_artifact": "redacted_evidence",
-        "review_by": "2026-12-16",
+        "review_by": "2026-12-24",
         "evidence_refs": [
           "loop_refresh",
           "current_intake_sources"
         ],
-        "observation": "Reviewed 2026-12-09 UTC against December 8 scheduled main artifacts. 2 stale-source candidates and zero ignored-command candidates in the current dispatch artifact.",
+        "observation": "The December 17 UTC review found one stale decision command source in the December 16 scheduled dispatch artifact. No ignored commands were reported.",
         "remaining_gap": "The old command source has not been regenerated or dispatched during this review.",
         "next_step": "Preserve P1 triage and regenerate the stale redacted command evidence through a separately scoped safe producer procedure."
       }
@@ -1089,32 +1090,32 @@
     ],
     "review_deadline_semantics": {
       "timezone": "UTC",
-      "valid_through": "2026-12-16T23:59:59Z",
-      "first_expired_at": "2026-12-17T00:00:00Z",
-      "first_expired_at_kst": "2026-12-17T09:00:00+09:00"
+      "valid_through": "2026-12-24T23:59:59Z",
+      "first_expired_at": "2026-12-25T00:00:00Z",
+      "first_expired_at_kst": "2026-12-25T09:00:00+09:00"
     },
     "related_open_issue": {
       "url": "https://github.com/teamswyg/riido-control-plane/issues/1034",
       "scope": "Native CI parity migration is a separate owner gate; no source workflow retirement or parity claim is made by this change."
     },
     "current_ci_failure": {
-      "run_id": 48245024328,
-      "run_url": "https://github.com/teamswyg/riido-control-plane/actions/runs/48245024328",
-      "source_sha": "39a0755e85ee3d16792c6bf59ace17b4a4a618a7",
+      "run_id": 50017736661,
+      "run_url": "https://github.com/teamswyg/riido-control-plane/actions/runs/50017736661",
+      "source_sha": "e8128defc04b652eb53bde45c1c9236b1e973bfb",
       "conclusion": "failure",
-      "failure": "TestPendingDecisionReviewPassesCurrentWallClock: source_coverage_seed review_by is expired (2026-12-02)",
-      "classification": "existing_pending_review_expiry_reproduced_on_clean_main"
+      "failure": "TestPendingDecisionReviewPassesCurrentWallClock expired on the December 16 review deadline.",
+      "classification": "existing_pending_review_expiry_confirmed_in_scheduled_main_run"
     },
-    "review_authority": "The user requested repair of the failed checks on PR #1235. This read-only review rechecks seven latest scheduled main artifacts, current repository contracts and issue 711; it retains all 28 pending item owners, priorities, dispositions, remaining gaps and next steps.",
+    "review_authority": "User approved a review of seven scheduled artifacts to resolve expired CI records on PR #1267. Existing owners, priorities, dispositions, next steps and acceptance gaps remain in effect.",
     "current_candidate_validation": {
-      "checked_on": "2026-12-09",
+      "checked_on": "2026-12-17",
       "clock": "actual_utc_without_RIIDO_EVIDENCE_NOW_override",
       "candidate_sources_verified": {
         "pressure": 9,
-        "loop_refresh": 2,
+        "loop_refresh": 1,
         "readiness": 9
       },
-      "total_verified": 20,
+      "total_verified": 19,
       "zero_candidate_sources_explicitly_skipped": [
         "smoke",
         "load",
