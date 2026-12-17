@@ -16,7 +16,9 @@ type cliInstallationPolicy struct {
 }
 
 func (s Server) handleCLIInstallationPolicy(w http.ResponseWriter, r *http.Request) {
-	installationHTTP(w, r, func(r *http.Request) (any, error) {
+	// A fresh device owner lookup can wait on the snapshot lock. Leave
+	// response time within the API's four-second budget for policy reads.
+	installationHTTPWithTimeout(w, r, 3500*time.Millisecond, func(r *http.Request) (any, error) {
 		if err := s.authorizeCLIInstallationService(r, "policy-read"); err != nil {
 			return nil, err
 		}
