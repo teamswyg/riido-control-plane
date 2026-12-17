@@ -1227,6 +1227,35 @@
       "next_loop": "ai_thread_history"
     },
     {
+      "id": "testnet_image_tag_length_9209",
+      "observation": "The testnet workflow produced a 131-byte image tag for the RIID-9195 branch because replacing non-ASCII bytes expanded the sanitized prefix. Replaying the same input against the bounded generator produced a 49-byte tag.",
+      "hypothesis": "Budgeting the ref prefix after reserving the commit and attempt suffix keeps tags within 128 bytes. A digest of the original ref distinguishes names that collapse to the same prefix.",
+      "claims": [
+        "runtime_deployment_boundary_must_preserve_public_private_ownership"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": ".github/workflows/deploy-ai-agent-testnet.yml"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "tools/deploypolicy/image_tag_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "runtime-deployment-boundary-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Keep short valid refs unchanged. Exercise the actual shell block without AWS access for the length boundary, normalized and long refs, retry suffixes and rejection of latest tags. Keep the deployment target, readiness checks and rollback unchanged. This evidence does not assert a live rollout.",
+      "next_loop": "closed_loop_candidate"
+    },
+    {
       "id": "bounded_ecs_rollout_stability_wait_5818",
       "observation": "The native ECS stability waiter expired while a scheduler replacement was recovering from an initial readiness-check rejection, causing a healthy successor to be rolled back before the full service had settled.",
       "hypothesis": "One additional bounded stability wait for an active or just-completed primary rollout can confirm recovery without changing service configuration; failed or unknown rollout states must continue to fail closed.",
