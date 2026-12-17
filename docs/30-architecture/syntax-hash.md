@@ -21,7 +21,7 @@ Executable SSOT: [`syntax-hash.riido.json`](syntax-hash.riido.json).
 | `health_ready_command_guard` | `tools/healthreadycmd` | 100% | `aab4f106f850` | `health_ready_command_must_preserve_public_runtime_probe` |
 | `runtime_deployment_boundary_guard` | `tools/runtimeboundary` | 100% | `d0e61dbc8b0c` | `runtime_deployment_boundary_must_preserve_public_private_ownership` |
 | `runtime_cd_ownership_guard` | `tools/runtimecdownership` | 100% | `dbf313d91637` | `runtime_deployment_boundary_must_preserve_public_private_ownership` |
-| `deploy_policy_guard` | `tools/deploypolicy` | 100% | `bdf163763b31` | `runtime_deployment_boundary_must_preserve_public_private_ownership` |
+| `deploy_policy_guard` | `tools/deploypolicy` | 100% | `31d6dbc3e759` | `runtime_deployment_boundary_must_preserve_public_private_ownership` |
 | `container_image_contract_guard` | `tools/containercontract` | 100% | `094a8486c863` | `container_image_contract_must_bind_runtime_shape` |
 | `container_image_contract_dockerfile_parser` | `tools/containercontract/dockerfile` | 100% | `7e3496402754` | `container_image_contract_must_bind_runtime_shape` |
 | `config_reference_guard` | `tools/configreference` | 100% | `ee296adb3c6c` | `config_reference_must_preserve_env_manifest_parity` |
@@ -123,8 +123,8 @@ Executable SSOT: [`syntax-hash.riido.json`](syntax-hash.riido.json).
 
 ## Repository Coverage
 
-- Go files: `5055`
-- tracked files: `5055`
+- Go files: `5056`
+- tracked files: `5056`
 - untracked files: `0`
 - coverage: `100.00%`
 
@@ -170,12 +170,12 @@ Executable SSOT: [`syntax-hash.riido.json`](syntax-hash.riido.json).
 
 - formula: `analysis_reduction_basis_points*efficiency_weight + compression_gain*compression_weight`
 - constraint gate: `coverage>=floor && golden_commands==targets && collisions==0 && relocations==tracked && physical_violations==0`
-- tracked files: `5055`
-- unique syntax hashes: `4852`
+- tracked files: `5056`
+- unique syntax hashes: `4853`
 - compression gain: `203`
 - analysis reduction: `4.01%`
 - collision count: `0`
-- relocation mappings: `5055`
+- relocation mappings: `5056`
 - missing relocation mappings: `0`
 - relocation coverage: `100.00%`
 - golden commands: `112`
