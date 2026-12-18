@@ -2,6 +2,7 @@ package riidoaiserver
 
 import (
 	"context"
+	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
@@ -48,7 +49,7 @@ func TestCommittedSyncTerminalHintRefreshesBeforePeriodicTick(t *testing.T) {
 	recordAssignableRepairCompleted(t, t.Context(), f.store, assignment.AssignmentID)
 	hints := make(chan ClientStreamEvent, 1)
 	hints <- ClientStreamEvent{EventType: AgentClientEventWorkStatusChanged}
-	request := httptest.NewRequest("GET", f.base+"/events?sync=1", nil)
+	request := httptest.NewRequest(http.MethodGet, f.base+"/events?sync=1", nil)
 	request.Header.Set(aiAgentTokenHeader, f.token)
 	output := NewServer(f.config).committedSnapshotLive(ctx, request, state, hints, nil)
 	select {

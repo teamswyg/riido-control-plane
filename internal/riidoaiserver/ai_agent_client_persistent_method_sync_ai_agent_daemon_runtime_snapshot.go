@@ -19,7 +19,6 @@ func (s *PersistentAIAgentClientStore) SyncAIAgentDaemonRuntimeSnapshot(ctx cont
 }
 
 func (s *PersistentAIAgentClientStore) syncRuntimeSnapshotAndCapturePresence(ctx context.Context, principal AuthorizationResult, req DeviceRuntimeSnapshotSyncRequest) (DeviceRuntimeSnapshotSyncResponse, *agentRuntimePresence, error) {
-
 	if err := s.lockOperationContext(ctx); err != nil {
 		return DeviceRuntimeSnapshotSyncResponse{}, nil, err
 	}

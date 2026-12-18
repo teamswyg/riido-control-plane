@@ -1,6 +1,7 @@
 package riidoaiserver
 
 import (
+	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
@@ -24,7 +25,7 @@ func TestCommittedSyncQueueRefusesOverflow(t *testing.T) {
 func TestCommittedSyncRevokedAuthorizationClosesBeforeRefresh(t *testing.T) {
 	ticks := make(chan time.Time, 1)
 	ticks <- time.Now()
-	request := httptest.NewRequest("GET", "/events?sync=1", nil)
+	request := httptest.NewRequest(http.MethodGet, "/events?sync=1", nil)
 	request.Header.Set(aiAgentTokenHeader, "revoked-token")
 	state := &agentSnapshotSyncState{principal: AuthorizationResult{PrincipalID: "user-1", WorkspaceID: defaultAIAgentClientWorkspaceID}}
 	server := NewServer(ServerConfig{Authorizer: aiAgentClientHTTPAuthorizer(t, []string{"ai-agent:*"}, "user-1")})

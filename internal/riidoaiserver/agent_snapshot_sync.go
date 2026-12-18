@@ -5,8 +5,10 @@ import (
 	"time"
 )
 
-const agentSnapshotSyncEvent = "agent_snapshot_sync"
-const agentSnapshotSyncInterval = 5 * time.Second
+const (
+	agentSnapshotSyncEvent    = "agent_snapshot_sync"
+	agentSnapshotSyncInterval = 5 * time.Second
+)
 
 // No bodies, identities of other users, or raw storage keys cross this boundary.
 type agentSnapshotSyncCursors struct {
@@ -23,14 +25,16 @@ type agentSnapshotSyncEventData struct {
 	Cursors          agentSnapshotSyncCursors `json:"cursors"`
 	PresenceReliable bool                     `json:"presence_reliable"`
 }
-type agentSnapshotSyncContextKey struct{}
-type agentSnapshotSyncState struct {
-	client           *PersistentAIAgentClientStore
-	principal        AuthorizationResult
-	view             *DevelopmentAIAgentClientStore
-	version          int64
-	presenceReliable bool
-}
+type (
+	agentSnapshotSyncContextKey struct{}
+	agentSnapshotSyncState      struct {
+		client           *PersistentAIAgentClientStore
+		principal        AuthorizationResult
+		view             *DevelopmentAIAgentClientStore
+		version          int64
+		presenceReliable bool
+	}
+)
 
 func (s *agentSnapshotSyncState) refresh(ctx context.Context) (agentSnapshotSyncCursors, error) {
 	native := s.client.snapshotStore.(*DynamoDBAIAgentClientSnapshot)

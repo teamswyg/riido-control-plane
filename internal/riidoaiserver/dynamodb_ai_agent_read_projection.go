@@ -10,12 +10,12 @@ func (s *DynamoDBAIAgentClientSnapshot) loadReadProjection(ctx context.Context, 
 	var bytes int64
 	defer func() { s.observeAIAgentClientSnapshot(AIAgentClientSnapshotLoad, started, bytes, err) }()
 	if err = ctx.Err(); err != nil {
-		return
+		return snapshot, ok, err
 	}
 	select {
 	case <-s.done:
 		err = errDynamoDBAIAgentClientSnapshotClosed()
-		return
+		return snapshot, ok, err
 	default:
 	}
 	credentials, err := s.desktopPresenceCredentials(ctx)

@@ -46,7 +46,7 @@ func (s Server) createThreadMessageToolApprovalDecision(
 	if !ok {
 		if decisionKind == ApprovalDecisionDeny || threadMessageTargetsOnlyToolApproval(req.Body) {
 			// Reject the decision, without rewriting the execution it refers to.
-			return AIAgentTaskActionResponse{}, true, errors.New(clientMessageToolApprovalUnavailable)
+			return AIAgentTaskActionResponse{}, true, errors.New(clientMessageToolApprovalUnavailable) //nolint:staticcheck // Preserve the localized API sentence and its punctuation.
 		}
 		// Without a current tool request, consent is an ordinary followup.
 		return AIAgentTaskActionResponse{}, false, nil
