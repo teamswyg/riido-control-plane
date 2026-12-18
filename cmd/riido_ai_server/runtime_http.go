@@ -59,6 +59,8 @@ func newRuntimeServer(config runtimeConfig, store *riidoaiserver.Store, aiAgentC
 		AssignmentReadScope:      config.AssignmentReadScope,
 		AgentCommentCount:        config.AgentCommentCount,
 		AgentCommentBackfill:     config.AgentCommentBackfill,
+		// The monolith ignores unknown or unpermitted tasks; a missing route only logs.
+		AgentTaskStart: true,
 	})
 }
 

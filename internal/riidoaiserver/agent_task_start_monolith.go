@@ -34,7 +34,7 @@ func (s Server) reportAgentTaskStart(ctx context.Context, event TaskEvent) error
 // The status change is a side effect of the run. It never delays or fails the
 // daemon's event acknowledgement.
 func (s Server) scheduleAgentTaskStart(ctx context.Context, event TaskEvent) {
-	if !isAgentRunStartEvent(event) {
+	if !s.config.AgentTaskStart || !isAgentRunStartEvent(event) {
 		return
 	}
 	go func() {
