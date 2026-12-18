@@ -20,6 +20,40 @@
   ],
   "chains": [
     {
+      "id": "recreated_agent_dashboard_history_9351",
+      "observation": "RIID-9351: agent IDs are derived from the owner and runtime and only avoid IDs of agents that still exist, so an agent recreated after deleting another for the same runtime reused the ID and its dashboard history listed the deleted agent's runs.",
+      "hypothesis": "Excluding runs queued before the agent's creation time from dashboard history, queue and counts removes the inherited runs while records without a creation time keep their history.",
+      "claims": [
+        "server_route_handlers_must_stay_semantically_split",
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_dashboard_query.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_dashboard_recreated_agent_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_dashboard_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Filter at dashboard projection time without changing agent ID allocation, authorization or task visibility. Agent IDs are not made unique across deletions here; that would change identifiers other consumers store.",
+      "next_loop": "ai_thread_history"
+    },
+    {
       "id": "shared_agent_reply_preview_restore_20261216",
       "observation": "A generic shared-reply notice replaced the committed answer in Riido notifications and Slack; client enrichment showed the notice first and the answer only after additional reads. The user requested restoring immediate answer previews.",
       "hypothesis": "Publish the committed final answer for both audiences and let the existing notification recipient, task-access and public/private policies keep their ownership. Preserve message identity across retries.",
