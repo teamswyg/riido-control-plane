@@ -3,6 +3,7 @@ package riidoaiserver
 import (
 	"context"
 	"testing"
+	"time"
 )
 
 type historyProjectionReaderFunc func(context.Context, string) (AssignmentProjection, bool, error)
@@ -25,6 +26,12 @@ func TestHistoryReconcileRevalidatesChangedAssignment(t *testing.T) {
 	reader := historyProjectionReaderFunc(func(_ context.Context, id string) (AssignmentProjection, bool, error) {
 		calls = append(calls, id)
 		if id != "old-assignment" {
+			short, cancel := context.WithTimeout(t.Context(), time.Second)
+			defer cancel()
+			if err := store.operationMu.lockContext(short); err != nil {
+				return AssignmentProjection{}, false, err
+			}
+			store.operationMu.Unlock()
 			return AssignmentProjection{}, false, nil
 		}
 		store.operationMu.Lock()

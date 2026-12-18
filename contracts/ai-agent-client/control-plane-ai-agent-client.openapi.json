@@ -3555,6 +3555,14 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "sync",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -7004,6 +7012,67 @@
         ],
         "type": "object"
       },
+      "AgentSnapshotSyncCursors": {
+        "description": "Opaque semantic cursors for committed read projections; timestamps and progress do not force history reads.",
+        "properties": {
+          "bootstrap": {
+            "type": "string"
+          },
+          "membership": {
+            "type": "string"
+          },
+          "presence": {
+            "type": "string"
+          },
+          "threads": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "threads",
+          "membership",
+          "bootstrap",
+          "presence"
+        ],
+        "type": "object"
+      },
+      "AgentSnapshotSyncEvent": {
+        "description": "Negotiated sync=1 only. Every connection starts with reset=true and a fresh client snapshot confirmation; never disable polling merely because SSE opened. Five-second heartbeats carry committed semantic cursors. Changed cursors refresh only affected projections; missed heartbeat, failed reads, auth/overflow/connection errors restore fallback polling. Older servers omit this event. Runtime polling may stop only while presence_reliable=true, after identity-fenced shared heartbeat observations are confirmed; absence, expiry, read errors, credential rotation and old servers keep the runtime fallback.",
+        "properties": {
+          "cursors": {
+            "$ref": "#/components/schemas/AgentSnapshotSyncCursors"
+          },
+          "event_type": {
+            "enum": [
+              "agent_snapshot_sync"
+            ],
+            "type": "string"
+          },
+          "presence_reliable": {
+            "type": "boolean"
+          },
+          "protocol": {
+            "enum": [
+              "committed-v1"
+            ],
+            "type": "string"
+          },
+          "reset": {
+            "type": "boolean"
+          },
+          "workspace_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_type",
+          "protocol",
+          "workspace_id",
+          "reset",
+          "cursors"
+        ],
+        "type": "object"
+      },
       "AgentTaskCommentKind": {
         "description": "task thread에 기록되는 AI Agent 상태 update 종류입니다. 기존 comment 필드명은 호환명입니다.",
         "enum": [
@@ -7439,6 +7508,7 @@
           "mapping": {
             "agent_context_read": "#/components/schemas/AgentContextReadEvent",
             "agent_editability_changed": "#/components/schemas/AgentEditabilityChangedEvent",
+            "agent_snapshot_sync": "#/components/schemas/AgentSnapshotSyncEvent",
             "agent_task_notification": "#/components/schemas/AgentTaskNotificationEvent",
             "agent_thread_progress": "#/components/schemas/AgentThreadProgressEvent",
             "agent_work_status_changed": "#/components/schemas/AgentWorkStatusChangedEvent",
@@ -7468,6 +7538,9 @@
           },
           {
             "$ref": "#/components/schemas/AgentContextReadEvent"
+          },
+          {
+            "$ref": "#/components/schemas/AgentSnapshotSyncEvent"
           }
         ]
       },

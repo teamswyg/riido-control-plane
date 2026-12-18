@@ -26,6 +26,16 @@ func (s Server) handleAIAgentClientEvents(w http.ResponseWriter, r *http.Request
 	if !ok {
 		return
 	}
+	if r.URL.Query().Get("sync") == "1" {
+		if client, ok := s.aiAgent.(*PersistentAIAgentClientStore); ok {
+			if native, ok := client.snapshotStore.(*DynamoDBAIAgentClientSnapshot); ok && native != nil {
+				if _, covered := s.assignment.(AssignmentProjectionReader); covered {
+					s.serveCommittedSnapshotStream(w, r, principal)
+					return
+				}
+			}
+		}
+	}
 	var (
 		events []ClientStreamEvent
 		live   <-chan ClientStreamEvent

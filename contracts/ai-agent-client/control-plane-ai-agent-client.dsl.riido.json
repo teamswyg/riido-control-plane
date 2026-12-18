@@ -997,6 +997,10 @@
         {
           "kind": "agent_context_read",
           "schema": "AgentContextReadEvent"
+        },
+        {
+          "kind": "agent_snapshot_sync",
+          "schema": "AgentSnapshotSyncEvent"
         }
       ]
     }
@@ -4354,6 +4358,79 @@
           "description": "현재 조회자에게 보이는 기록을 owner(없으면 기록 자체) 단위로 묶어, listed 기록이 하나 이상인 묶음 수입니다. 모든 페이지를 합한 값이며 숨긴 자료는 세지 않습니다."
         }
       ]
+    },
+    {
+      "name": "AgentSnapshotSyncCursors",
+      "description": "Opaque semantic cursors for committed read projections; timestamps and progress do not force history reads.",
+      "type": "object",
+      "required": [
+        "threads",
+        "membership",
+        "bootstrap",
+        "presence"
+      ],
+      "properties": [
+        {
+          "name": "threads",
+          "type": "string"
+        },
+        {
+          "name": "membership",
+          "type": "string"
+        },
+        {
+          "name": "bootstrap",
+          "type": "string"
+        },
+        {
+          "name": "presence",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "AgentSnapshotSyncEvent",
+      "description": "Negotiated sync=1 only. Every connection starts with reset=true and a fresh client snapshot confirmation; never disable polling merely because SSE opened. Five-second heartbeats carry committed semantic cursors. Changed cursors refresh only affected projections; missed heartbeat, failed reads, auth/overflow/connection errors restore fallback polling. Older servers omit this event. Runtime polling may stop only while presence_reliable=true, after identity-fenced shared heartbeat observations are confirmed; absence, expiry, read errors, credential rotation and old servers keep the runtime fallback.",
+      "type": "object",
+      "required": [
+        "event_type",
+        "protocol",
+        "workspace_id",
+        "reset",
+        "cursors"
+      ],
+      "properties": [
+        {
+          "name": "event_type",
+          "type": "string",
+          "enum": [
+            "agent_snapshot_sync"
+          ]
+        },
+        {
+          "name": "protocol",
+          "type": "string",
+          "enum": [
+            "committed-v1"
+          ]
+        },
+        {
+          "name": "workspace_id",
+          "type": "string"
+        },
+        {
+          "name": "reset",
+          "type": "boolean"
+        },
+        {
+          "name": "cursors",
+          "ref": "AgentSnapshotSyncCursors"
+        },
+        {
+          "name": "presence_reliable",
+          "type": "boolean"
+        }
+      ]
     }
   ],
   "operations": [
@@ -6843,10 +6920,14 @@
         "ref": "ClientStreamEvent",
         "content_type": "text/event-stream"
       },
-      "description": "Set dashboard_agent_id to subscribe to one agent's authorized dashboard changes. The server opens the live-only SSE response after registering the subscriber. Fetch the snapshot when the connection opens and again after reconnect. Queued state changes are included for this subscriber.",
+      "description": "Set dashboard_agent_id to subscribe to one agent's authorized dashboard changes. The server opens the live-only SSE response after registering the subscriber. Fetch the snapshot when the connection opens and again after reconnect. Queued state changes are included for this subscriber. Set sync=1 to request committed-v1 semantic cursor heartbeats on a native persistent store. Each connection emits an explicit reset; confirm fresh snapshots before stopping polling. Unsupported servers retain the legacy event/polling contract. The sync loop recovers journal transitions missed by local fanout and advertises only committed state. Progress previews alone are not commit acknowledgements.",
       "query_parameters": [
         {
           "name": "dashboard_agent_id",
+          "type": "string"
+        },
+        {
+          "name": "sync",
           "type": "string"
         }
       ]

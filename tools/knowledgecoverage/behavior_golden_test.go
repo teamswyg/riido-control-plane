@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-const knowledgeCoverageBehaviorGoldenSHA256 = "0a297e7d43652092a151e245480d12bb067891f59a5a61649796d7d9e55cebcd"
+const knowledgeCoverageBehaviorGoldenSHA256 = "20a5feff49c5c3bd9b7462884145a4fd2bf1a0413ce08d12c635616eaafb4fca"
 
 func TestKnowledgeCoverageBehaviorGolden(t *testing.T) {
 	root, err := filepath.Abs("../..")

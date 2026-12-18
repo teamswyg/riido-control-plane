@@ -1,0 +1,45 @@
+package riidoaiserver
+
+import (
+	"context"
+	"time"
+)
+
+func (s *DynamoDBAIAgentClientSnapshot) loadReadProjection(ctx context.Context, kind aiAgentReadProjection) (snapshot AIAgentClientSnapshot, ok bool, err error) {
+	started := time.Now()
+	var bytes int64
+	defer func() { s.observeAIAgentClientSnapshot(AIAgentClientSnapshotLoad, started, bytes, err) }()
+	if err = ctx.Err(); err != nil {
+		return
+	}
+	select {
+	case <-s.done:
+		err = errDynamoDBAIAgentClientSnapshotClosed()
+		return
+	default:
+	}
+	credentials, err := s.desktopPresenceCredentials(ctx)
+	if err != nil {
+		return snapshot, false, err
+	}
+	parts := agentReadParts(kind)
+	ctx = context.WithValue(ctx, aiAgentReadPartsContextKey{}, parts)
+	itemsStarted := time.Now()
+	items, err := s.readMembershipCommit(ctx, nil, credentials)
+	recordWorkspaceProfileSnapshotStage(ctx, "snapshot_items", time.Since(itemsStarted))
+	if err != nil {
+		return snapshot, false, err
+	}
+	current := dynamoDBAIAgentClientSnapshotCurrentItem(items)
+	if len(current) == 0 {
+		return snapshot, false, nil
+	}
+	if dynamoDBAIAgentClientSnapshotItemIsLegacy(current) {
+		// The legacy decoder mutates baselines; use the already-isolated loader.
+		return s.loadReadOnlySnapshot(context.WithValue(ctx, aiAgentReadPartsContextKey{}, []string(nil)))
+	}
+	decodeStarted := time.Now()
+	snapshot, bytes, err = decodeAgentReadProjection(items, parts)
+	recordWorkspaceProfileSnapshotStage(ctx, "snapshot_decode", time.Since(decodeStarted))
+	return snapshot, err == nil, err
+}

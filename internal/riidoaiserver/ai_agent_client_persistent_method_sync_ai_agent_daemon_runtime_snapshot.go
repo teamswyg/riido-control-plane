@@ -1,26 +1,51 @@
 package riidoaiserver
 
-import "context"
+import (
+	"context"
+	"log/slog"
+)
 
 func (s *PersistentAIAgentClientStore) SyncAIAgentDaemonRuntimeSnapshot(ctx context.Context, principal AuthorizationResult, req DeviceRuntimeSnapshotSyncRequest) (DeviceRuntimeSnapshotSyncResponse, error) {
+	response, presence, err := s.syncRuntimeSnapshotAndCapturePresence(ctx, principal, req)
+	if err != nil {
+		return response, err
+	}
+	if native, ok := s.snapshotStore.(*DynamoDBAIAgentClientSnapshot); ok && native != nil && presence != nil {
+		if err := native.saveRuntimePresence(ctx, *presence); err != nil {
+			slog.WarnContext(ctx, "ai_agent_runtime_presence_write_failed")
+		}
+	}
+	return response, nil
+}
+
+func (s *PersistentAIAgentClientStore) syncRuntimeSnapshotAndCapturePresence(ctx context.Context, principal AuthorizationResult, req DeviceRuntimeSnapshotSyncRequest) (DeviceRuntimeSnapshotSyncResponse, *agentRuntimePresence, error) {
+
 	if err := s.lockOperationContext(ctx); err != nil {
-		return DeviceRuntimeSnapshotSyncResponse{}, err
+		return DeviceRuntimeSnapshotSyncResponse{}, nil, err
 	}
 	defer s.operationMu.Unlock()
 	if err := s.reloadSnapshot(ctx); err != nil {
-		return DeviceRuntimeSnapshotSyncResponse{}, err
+		return DeviceRuntimeSnapshotSyncResponse{}, nil, err
 	}
 	response, changed, err := s.syncAIAgentDaemonRuntimeSnapshot(ctx, principal, req)
 	if err != nil {
 		if changed {
 			if saveErr := s.saveSnapshot(ctx); saveErr != nil {
-				return response, saveErr
+				return response, nil, saveErr
 			}
 		}
-		return response, err
+		return response, nil, err
 	}
-	if !changed && !s.shouldSaveHeartbeatSnapshot() {
-		return response, nil
+	if changed || s.shouldSaveHeartbeatSnapshot() {
+		if err := s.saveSnapshot(ctx); err != nil {
+			return response, nil, err
+		}
 	}
-	return response, s.saveSnapshot(ctx)
+	s.mu.Lock()
+	presence, ok := s.runtimePresenceLocked(response.Daemon)
+	s.mu.Unlock()
+	if !ok {
+		return response, nil, nil
+	}
+	return response, &presence, nil
 }

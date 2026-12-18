@@ -30,8 +30,8 @@ Executable SSOT: [`executable-knowledge.riido.json`](executable-knowledge.riido.
 | Owned manifests with owner evidence | 9 |
 | Executable manifest inventory | 63 |
 | Tracked executable manifests | 63 |
-| Registered manual docs | 1 |
-| Scanned docs | 46 |
+| Registered manual docs | 2 |
+| Scanned docs | 47 |
 
 ## Manifest Inventory
 
@@ -71,18 +71,20 @@ Executable SSOT: [`executable-knowledge.riido.json`](executable-knowledge.riido.
 
 | Group | Owner | Next artifact | Matched docs |
 | --- | --- | --- | ---: |
+| `agent-profile-read-isolation` | control-plane runtime | docs/30-architecture/ai-agent-snapshot-cqrs-gate.riido.json | 1 |
 | `device-assignment-notification-rollout` | control-plane runtime | docs/20-domain/agent-runtime-binding.riido.json | 1 |
 
 ## Manual Hotspots
 
 | Directory | Matched docs |
 | --- | ---: |
-| `docs/30-architecture` | 1 |
+| `docs/30-architecture` | 2 |
 
 ## Manual Samples
 
 | Group | Path |
 | --- | --- |
+| `agent-profile-read-isolation` | `docs/30-architecture/agent-profile-read-isolation.md` |
 | `device-assignment-notification-rollout` | `docs/30-architecture/device-assignment-notifications.md` |
 
 ## Assertions

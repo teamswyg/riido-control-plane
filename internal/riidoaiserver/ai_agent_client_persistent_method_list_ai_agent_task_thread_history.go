@@ -3,11 +3,19 @@ package riidoaiserver
 import "context"
 
 func (s *PersistentAIAgentClientStore) ListAIAgentTaskThreadHistory(ctx context.Context, principal AuthorizationResult, taskID string) (AIAgentTaskThreadHistoryCollectionResponse, error) {
+	view, _, native, err := s.nativeAgentReadView(ctx, agentReadHistory, principal)
+	if err != nil {
+		return AIAgentTaskThreadHistoryCollectionResponse{}, err
+	}
+	if view != nil {
+		history, err := view.ListAIAgentTaskThreadHistory(ctx, principal, taskID)
+		return s.withExternalThreadMessages(ctx, principal.WorkspaceID, taskID, history, err)
+	}
 	if err := s.lockThreadHistoryOperation(ctx); err != nil {
 		return AIAgentTaskThreadHistoryCollectionResponse{}, err
 	}
 
-	if err := s.reloadThreadHistorySnapshot(ctx); err != nil {
+	if err := s.reloadAgentReadRecovery(ctx, native); err != nil {
 		s.operationMu.Unlock()
 		return AIAgentTaskThreadHistoryCollectionResponse{}, err
 	}
