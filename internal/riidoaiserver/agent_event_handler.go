@@ -47,6 +47,7 @@ func (s Server) handleAgentEvent(w http.ResponseWriter, r *http.Request, agentID
 		return
 	}
 	s.scheduleCommentStatusReactions(r.Context(), AuthorizationResult{PrincipalID: response.Event.CreatedBy, WorkspaceID: response.Event.WorkspaceID}, response.Event.TaskID)
+	s.scheduleAgentTaskStart(r.Context(), response.Event)
 	logAgentResponseDelivery(req, response, receivedAt, committedAt, time.Now())
 	s.scheduleAgentCommentCount(r.Context(), response.Event.WorkspaceID, response.Event.TaskID)
 	writeJSON(w, http.StatusOK, response)

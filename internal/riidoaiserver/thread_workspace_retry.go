@@ -33,7 +33,7 @@ func (s Server) preparePreStartRetry(ctx context.Context, principal Authorizatio
 	if workspaceFailure && taskContext == nil {
 		return false, nil
 	}
-	if !workspaceFailure && !confirmedCodexPreStartFailure(projection, req) {
+	if !workspaceFailure && !confirmedCodexPreStartFailure(projection, req) && !providerRejectedSignIn(thread, history) {
 		return false, nil
 	}
 	previous := projection.Assignment

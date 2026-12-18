@@ -101,7 +101,9 @@ func TestHTTPAgentHeartbeatStaleLeaseClosesAIAgentTaskThreadReadModel(t *testing
 		threads.Threads[0].WorkStatus != AgentWorkStatusFailed ||
 		threads.Threads[0].AssignmentState != AgentAssignmentStateFailed ||
 		threads.Threads[0].CommentKind != AgentTaskCommentTaskFailed ||
-		!strings.Contains(threads.Threads[0].Message, "active assignment lease expired") {
+		// RIID-9356: a sleeping or closed device stops heartbeats; say so instead of the internal text.
+		threads.Threads[0].Message != clientMessageDeviceDisconnected ||
+		threads.Threads[0].FailureDiagnostics == nil || threads.Threads[0].FailureDiagnostics.Message != clientMessageDeviceDisconnected {
 		t.Fatalf("threads after stale heartbeat = %+v", threads)
 	}
 }
