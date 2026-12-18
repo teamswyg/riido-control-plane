@@ -2,6 +2,11 @@ name: ai-agent-client-testnet-smoke
 
 on:
   workflow_dispatch:
+    inputs:
+      verify_production_sync:
+        description: Only verify production bootstrap and committed SSE reset
+        type: boolean
+        default: false
   schedule:
     - cron: "11 19 * * *"
 
@@ -11,6 +16,7 @@ concurrency:
 
 jobs:
   smoke:
+    if: ${{ !inputs.verify_production_sync }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -268,3 +274,34 @@ jobs:
           name: ai-agent-client-testnet-smoke-closed-loop-candidates
           path: out/ai-agent-client-testnet-smoke-closed-loop-candidates.json
           if-no-files-found: error
+
+  verify:
+    permissions: {}
+    if: inputs.verify_production_sync && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: ai-agent-production
+    timeout-minutes: 3
+    steps:
+      - name: Verify authenticated bootstrap and committed SSE reset
+        env:
+          BASE_URL: ${{ vars.RIIDO_AI_SERVER_TESTNET_BASE_URL }}
+          WORKSPACE: ${{ vars.RIIDO_AI_SERVER_TESTNET_WORKSPACE_ID }}
+          TOKEN: ${{ secrets.RIIDO_AI_SERVER_TESTNET_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$BASE_URL" == https://?* ]]
+          test -n "$TOKEN"
+          workspace="${WORKSPACE:-workspace-smoke}"
+          root="${BASE_URL%/}/v2/client/workspaces/$workspace/ai-agent"
+          read_api() {
+            curl -fsS --max-time 30 -H "X-Riido-AI-Agent-Token: $TOKEN" "$root/$1"
+          }
+          read_api bootstrap | jq -e --arg id "$workspace" '
+            .workspace_id == $id and (.devices | type == "array")' >/dev/null
+          read_api 'events?sync=1&replay=1' | jq -Rse --arg id "$workspace" '
+            split("\n") | map(select(startswith("data: ")) | .[6:] | fromjson)
+            | any(.event_type == "agent_snapshot_sync" and .workspace_id == $id
+                  and .protocol == "committed-v1" and .reset == true
+                  and (.cursors | [.threads, .membership, .bootstrap, .presence]
+                       | all(type == "string" and length == 64)))' >/dev/null

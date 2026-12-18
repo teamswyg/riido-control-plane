@@ -2,6 +2,11 @@ package riidoaiserver
 
 import "strings"
 
+func threadMessageTargetsOnlyToolApproval(body string) bool {
+	text := strings.ToLower(strings.Join(strings.Fields(toolApprovalMessageText(body)), " "))
+	return strings.TrimRight(text, ".!。") == "approve this tool request only"
+}
+
 func threadMessageApprovesToolApproval(body string) bool {
 	text := strings.ToLower(strings.Join(strings.Fields(toolApprovalMessageText(body)), " "))
 	text = strings.TrimRight(text, ".!。")

@@ -15,7 +15,8 @@ func (s *DevelopmentAIAgentClientStore) SubscribeAIAgentClientEvents(
 	defer s.mu.Unlock()
 	agentID, _ := ctx.Value(dashboardStreamScope{}).(string)
 	var history []ClientStreamEvent
-	if agentID == "" {
+	committed, _ := ctx.Value(agentSnapshotSyncContextKey{}).(bool)
+	if agentID == "" && !committed {
 		s.compensateRecentTerminalProgressLocked()
 		history = s.clientEventsForPrincipalLocked(principal)
 	}

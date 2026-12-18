@@ -1,6 +1,9 @@
 package riidoaiserver
 
-import "testing"
+import (
+	"net/http"
+	"testing"
+)
 
 func TestHTTPThreadMessageDeniesPendingToolApproval(t *testing.T) {
 	for _, body := range []string{"<p>거절합니다</p>", "DENY.", "<p>" + mentionHTML("agent-public-openclaw") + " reject</p>"} {
@@ -32,12 +35,6 @@ func TestHTTPThreadMessageDenialWithoutPendingDoesNotCreateWork(t *testing.T) {
 	server := newApprovalChatTestServer(t)
 	assigned := assignApprovalRoundTripTask(t, server)
 	body := "<p>거절합니다</p>"
-	reply := postApprovalChatThreadMessage(t, server, assigned, body)
-	if reply.AssignmentID != assigned.AssignmentID || reply.ThreadID != assigned.ThreadID || reply.ActiveStream != nil {
-		t.Fatalf("stale denial created work: assigned=%+v reply=%+v", assigned, reply)
-	}
-	if reply.WorkStatus != AgentWorkStatusFailed || reply.ResultMessage != clientMessageToolApprovalUnavailable {
-		t.Fatalf("stale denial did not fail closed: %+v", reply)
-	}
-	assertApprovalChatHistoryMessage(t, server, assigned.ThreadID, body)
+	sendApprovalChatThreadMessage(t, server, assigned, body, http.StatusBadRequest)
+	assertApprovalChatThreadUnchanged(t, server, assigned)
 }

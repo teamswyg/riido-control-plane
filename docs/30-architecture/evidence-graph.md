@@ -10,24 +10,24 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 - manual refresh: `gh workflow run evidence-graph.yml --ref main`
 - evidence artifact: `evidence-graph-evidence`
 - loop registry: `docs/30-architecture/loop-registry.riido.json`
-- chains: `315`
-- claim refs: `524`
-- change refs: `3319`
-- verifier refs: `2027`
-- evidence refs: `893`
+- chains: `321`
+- claim refs: `538`
+- change refs: `3331`
+- verifier refs: `2035`
+- evidence refs: `899`
 
 ## Compiled Chain Summary
 
-- complete chains: `315` / `315`
-- claim-bound chains: `315`
+- complete chains: `321` / `321`
+- claim-bound chains: `321`
 - unclaimed chains: `0`
 - next-loop targets: `10`
 
 | Next Loop | Chains | Claims | Changes | Verifiers | Evidence |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `closed_loop_candidate` | `206` | `327` | `2146` | `1236` | `561` |
+| `closed_loop_candidate` | `207` | `331` | `2148` | `1238` | `562` |
+| `ai_thread_history` | `36` | `74` | `478` | `270` | `90` |
 | `control_plane_performance_harness` | `32` | `37` | `248` | `263` | `81` |
-| `ai_thread_history` | `31` | `64` | `468` | `264` | `85` |
 | `operational_readiness_release_harness` | `22` | `40` | `179` | `107` | `69` |
 | `closed_loop_candidate_decision` | `10` | `35` | `191` | `95` | `52` |
 | `provider_acceptance_harness` | `5` | `7` | `23` | `16` | `13` |
@@ -40,6 +40,12 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 
 | Chain | Claims | Changes | Verifiers | Evidence | Next Loop |
 | --- | ---: | ---: | ---: | ---: | --- |
+| `reply_after_provider_sign_in_9350` | `2` | `2` | `1` | `1` | `ai_thread_history` |
+| `device_disconnect_failure_message_9356` | `2` | `2` | `1` | `1` | `ai_thread_history` |
+| `native_sub_agents_within_run_9333` | `2` | `1` | `1` | `1` | `ai_thread_history` |
+| `agent_run_start_task_status_9332` | `2` | `4` | `1` | `1` | `ai_thread_history` |
+| `cli_policy_committed_device_snapshot_9276` | `4` | `2` | `2` | `1` | `closed_loop_candidate` |
+| `recreated_agent_dashboard_history_9351` | `2` | `1` | `2` | `1` | `ai_thread_history` |
 | `shared_agent_reply_preview_restore_20261216` | `1` | `1` | `1` | `1` | `closed_loop_candidate` |
 | `busy_comment_handoff_and_person_mentions` | `1` | `5` | `7` | `1` | `closed_loop_candidate` |
 | `external_cli_session_summary_delivery_8945` | `3` | `10` | `9` | `1` | `closed_loop_candidate` |

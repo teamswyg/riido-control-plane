@@ -23,11 +23,11 @@ func TestWorkspaceProfileReadSharesFreshDynamoDBSnapshot(t *testing.T) {
 	}
 	store := &PersistentAIAgentClientStore{DevelopmentAIAgentClientStore: NewDevelopmentAIAgentClientStore(), snapshotStore: fixture.store}
 	handler := NewServer(ServerConfig{AIAgentClient: store, Authorizer: auth}).Handler()
-	store.operationMu.Lock()
+	store.workspaceProfileReads.loadMu.Lock()
 	locked := true
 	defer func() {
 		if locked {
-			store.operationMu.Unlock()
+			store.workspaceProfileReads.loadMu.Unlock()
 		}
 	}()
 	const n = 6
@@ -45,7 +45,7 @@ func TestWorkspaceProfileReadSharesFreshDynamoDBSnapshot(t *testing.T) {
 	}
 	close(start)
 	waitForWorkspaceProfileReaders(t, &store.workspaceProfileReads, n)
-	store.operationMu.Unlock()
+	store.workspaceProfileReads.loadMu.Unlock()
 	locked = false
 	wg.Wait()
 	for _, response := range responses {

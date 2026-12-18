@@ -706,6 +706,28 @@ export interface AgentReferenceFolders {
 }
 
 /**
+ * Opaque semantic cursors for committed read projections; timestamps and progress do not force history reads.
+ */
+export interface AgentSnapshotSyncCursors {
+  bootstrap: string;
+  membership: string;
+  presence: string;
+  threads: string;
+}
+
+/**
+ * Negotiated sync=1 only. Every connection starts with reset=true and a fresh client snapshot confirmation; never disable polling merely because SSE opened. Five-second heartbeats carry committed semantic cursors. Changed cursors refresh only affected projections; missed heartbeat, failed reads, auth/overflow/connection errors restore fallback polling. Older servers omit this event. Runtime polling may stop only while presence_reliable=true, after identity-fenced shared heartbeat observations are confirmed; absence, expiry, read errors, credential rotation and old servers keep the runtime fallback.
+ */
+export interface AgentSnapshotSyncEvent {
+  cursors: AgentSnapshotSyncCursors;
+  event_type: "agent_snapshot_sync";
+  presence_reliable?: boolean;
+  protocol: "committed-v1";
+  reset: boolean;
+  workspace_id: string;
+}
+
+/**
  * task thread에 기록되는 AI Agent 상태 update 종류입니다. 기존 comment 필드명은 호환명입니다.
  */
 export type AgentTaskCommentKind = "queued_by_busy_agent" | "assignment_started" | "stopped_by_agent_deleted" | "stopped_by_user_request" | "runtime_progress" | "task_completed" | "task_failed";
@@ -879,7 +901,7 @@ export type ClientKind = "web" | "desktop_webview";
 /**
  * web과 desktop webview client가 소비하는 SSE event union입니다.
  */
-export type ClientStreamEvent = DeviceRuntimeSnapshotEvent | DeviceDaemonStatusEvent | AgentEditabilityChangedEvent | AgentWorkStatusChangedEvent | AgentThreadProgressEvent | AgentTaskNotificationEvent | AgentContextReadEvent;
+export type ClientStreamEvent = DeviceRuntimeSnapshotEvent | DeviceDaemonStatusEvent | AgentEditabilityChangedEvent | AgentWorkStatusChangedEvent | AgentThreadProgressEvent | AgentTaskNotificationEvent | AgentContextReadEvent | AgentSnapshotSyncEvent;
 
 /**
  * 앱 온보딩의 첫 작업 결과를 workspace task에 기록하는 요청입니다. 서버는 실행 큐에 배정을 만들지 않고, agent를 task 참여자로 추가한 뒤 agent가 남긴 완료 댓글 한 건을 기록합니다.
@@ -3490,6 +3512,7 @@ export function listAIAgentDeviceDaemonsV2QueryOptions(config: RiidoClientConfig
 export interface StreamAIAgentClientEventsV2PathParams {
   workspace_id: string;
   dashboard_agent_id?: string;
+  sync?: string;
 }
 
 /**
@@ -3499,6 +3522,7 @@ export async function streamAIAgentClientEventsV2(config: RiidoClientConfig, par
   const path = `/v2/client/workspaces/${params.workspace_id}/ai-agent/events`;
   const query = new URLSearchParams();
   if (params.dashboard_agent_id !== undefined) query.set("dashboard_agent_id", String(params.dashboard_agent_id));
+  if (params.sync !== undefined) query.set("sync", String(params.sync));
   const requestPath = query.size ? `${path}?${query.toString()}` : path;
   return riidoRawRequest(config, requestPath, { method: 'GET', signal: options.signal, headers: riidoViewerHeaders(options) });
 }

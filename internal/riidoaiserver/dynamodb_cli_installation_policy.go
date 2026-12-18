@@ -24,18 +24,22 @@ func (s *DynamoDBAssignmentOperationStore) readCLIInstallationPolicy(ctx context
 			if err != nil || set.revision == 0 {
 				return cliInstallationPolicy{}, errCLIInstallationUnavailable
 			}
+			view, err := cliPolicyDeviceView(ctx, owners)
+			if err != nil {
+				return cliInstallationPolicy{}, err
+			}
 			if dynamoDBStringValue(revision, "policy_schema") == executionCoverageSchema {
 				coverage, err := executionCoverageFromItem(revision, link.DeviceID)
 				if err != nil {
 					return cliInstallationPolicy{}, err
 				}
 				set.coverage = &coverage
-				set.coverageAuthority, err = currentCLIInstallationCoverage(ctx, owners, coverage)
+				set.coverageAuthority, err = currentCLIInstallationCoverage(ctx, view, coverage)
 				if err != nil {
 					return cliInstallationPolicy{}, err
 				}
 			}
-			owner, err = owners.cliInstallationDeviceOwner(ctx, link.DeviceID)
+			owner, err = view.cliInstallationDeviceOwner(ctx, link.DeviceID)
 			if err != nil {
 				return cliInstallationPolicy{}, err
 			}

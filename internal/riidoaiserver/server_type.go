@@ -53,6 +53,8 @@ type ServerConfig struct {
 	// additionally pushes every task once in the background after startup.
 	AgentCommentCount    bool
 	AgentCommentBackfill bool
+	// AgentTaskStart (RIID-9332) reports run starts to the monolith; the binary enables it.
+	AgentTaskStart bool
 }
 
 type Server struct {
