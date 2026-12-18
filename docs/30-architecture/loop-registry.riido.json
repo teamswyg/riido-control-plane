@@ -3820,7 +3820,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "c278e05e5c27f9ea75a4870957943fc597fa2399f7d4d2bd932010f765a1844e"
+      "semantic_hash": "2bd5d334ba137feb5df23352d005105538c1e529351d086b814c4dd35fcde785"
     },
     {
       "id": "evidence_graph_chain_changes_require_executable_surface",
@@ -5269,7 +5269,7 @@
         "docs/30-architecture/evidence-graph.md",
         "docs/30-architecture/module-decomposition.md"
       ],
-      "semantic_hash": "a73677b9ea4a966ddf6e6e4e7dcc2ececfa6343cb251a0cd4113b694963d4630"
+      "semantic_hash": "e69aeef7aa64a2908956b0ab82729d09446142ce2fd0b085545d17811c9a62ce"
     },
     {
       "id": "public_aws_adapter_facade_must_preserve_contract",
@@ -6678,7 +6678,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "5ae10b3c64b2a05010cd90bc775e3d6fd975226a5a8f1c046a94687d4007b889"
+      "semantic_hash": "ee1293733951b242754b3afe23aa337ad6c3fecbcf7283aeaf7d14a6bafd8947"
     },
     {
       "id": "web_frontend_api_must_preserve_cors_contract",
