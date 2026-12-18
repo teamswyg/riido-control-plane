@@ -20,6 +20,40 @@
   ],
   "chains": [
     {
+      "id": "device_disconnect_failure_message_9356",
+      "observation": "RIID-9356: closing the computer while waiting for an answer ended the run; heartbeats stopped, the lease expired and the thread showed the internal text 'active assignment lease expired'.",
+      "hypothesis": "Localizing the lease-expiry failure to a message that the device disconnected (sleep or shutdown) lets the existing failure guidance tell the user to reconnect the device and reply to continue.",
+      "claims": [
+        "server_route_handlers_must_stay_semantically_split",
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_func_client_visible_task_thread_text.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_visible_messages.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/ai_agent_client_http_heartbeat_stale_lease_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Message-only change in the existing localization table; lease expiry handling, failure state and retries are unchanged. Suspend/resume of the provider process is not claimed.",
+      "next_loop": "ai_thread_history"
+    },
+    {
       "id": "agent_run_start_task_status_9332",
       "observation": "RIID-9332: when an Agent started working on a task, the task status stayed not-started until a member changed it, so the team could not see the task as in progress.",
       "hypothesis": "Reporting the actual run-start event (assignment running) to the monolith lets it move a not-started task to the team's first in-progress status as the requester, the same rule the CLI START action uses.",

@@ -60,6 +60,8 @@ func clientVisibleLocalizedTaskThreadText(message string) string {
 	case "agent assignment timed out after runtime went silent",
 		"agent stop timed out after runtime went silent":
 		return clientMessageTaskTimeout
+	case "active assignment lease expired":
+		return clientMessageDeviceDisconnected
 	case "recovery requires provider session id; refusing fresh start":
 		return clientMessageRecoveryBlocked
 	default:
