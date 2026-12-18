@@ -19,7 +19,7 @@ func (s Server) assignThreadMessage(ctx context.Context, taskID string, req Assi
 }
 
 func taskThreadMessageReceiptKey(principal AuthorizationResult, taskID, threadID, agentID string, req CreateAIAgentTaskThreadMessageRequest) string {
-	if req.toolApproval || req.toolApprovalWithoutPending {
+	if req.toolApproval {
 		return ""
 	}
 	return taskRequestReceiptKey(principal, taskID, AssignAIAgentTaskRequest{AgentID: agentID, RequestID: threadMessageRequestID(threadID, req.RequestID)})

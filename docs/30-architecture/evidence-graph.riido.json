@@ -6712,7 +6712,7 @@
         },
         {
           "kind": "code",
-          "path": "internal/riidoaiserver/ai_agent_client_development_tool_approval_action_response.go"
+          "path": "internal/riidoaiserver/server_thread_message_tool_approval.go"
         },
         {
           "kind": "code",
