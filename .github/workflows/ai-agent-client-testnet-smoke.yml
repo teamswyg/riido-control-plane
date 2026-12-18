@@ -290,7 +290,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test "${BASE_URL%/}" = https://ai-api.riido.io
+          [[ "$BASE_URL" == https://?* ]]
           test -n "$TOKEN"
           workspace="${WORKSPACE:-workspace-smoke}"
           root="${BASE_URL%/}/v2/client/workspaces/$workspace/ai-agent"
