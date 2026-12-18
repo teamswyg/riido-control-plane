@@ -20,6 +20,46 @@
   ],
   "chains": [
     {
+      "id": "cli_policy_committed_device_snapshot_9276",
+      "observation": "Five policy failures overlapped long holds on the shared snapshot operation lock. A policy read timed out while an unrelated writer held the lock in a deterministic regression test.",
+      "hypothesis": "Reading the committed device credentials once per attempt lets owner and coverage checks share a consistent view without waiting for an unrelated full snapshot write.",
+      "claims": [
+        "control_plane_performance_hot_paths_must_emit_evidence",
+        "server_route_handlers_must_stay_semantically_split",
+        "cli_installation_link_must_preserve_key_and_policy_fences",
+        "execution_coverage_must_fence_installation_permission"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/cli_policy_snapshot.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_cli_installation_policy.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/cli_policy_snapshot_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/cli_installation_policy_race_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Use the transactional heartbeat snapshot reader where available. Validate the snapshot and keep the link and execution revision fences. Discard the view after the attempt. Reject missing, corrupt or changed authority. Keep the prior reader for stores without a dedicated device snapshot.",
+      "next_loop": "closed_loop_candidate"
+    },
+    {
       "id": "recreated_agent_dashboard_history_9351",
       "observation": "RIID-9351: agent IDs are derived from the owner and runtime and only avoid IDs of agents that still exist, so an agent recreated after deleting another for the same runtime reused the ID and its dashboard history listed the deleted agent's runs.",
       "hypothesis": "Excluding runs queued before the agent's creation time from dashboard history, queue and counts removes the inherited runs while records without a creation time keep their history.",
