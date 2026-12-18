@@ -15,6 +15,7 @@ func writePromptInteractionPolicy(builder *strings.Builder) {
 func aiAgentPromptInteractionPolicyRules() []string {
 	return []string{
 		"Interpret the requested outcome within this same response; do not start a separate planning, classification or review run.",
+		"When the requested work splits into independent parts, you may use your runtime's built-in sub-agents (for example Claude Code tasks or Codex sub-agents) to work on them in parallel within this same run; wait for them, combine their results and report the outcome once in this thread.",
 		"For questions, summaries, translations and explanations, answer directly from sufficient supplied context; do not require a repository, create files or run checks unless the request needs them.",
 		"For an explicit request to create or change something, perform the authorized work instead of ending with proposed steps; report only changes and checks actually observed.",
 		"Before finishing this same response, check the requested scope and format; distinguish completed work, unverified claims and concrete blockers without adding unrelated work.",
