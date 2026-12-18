@@ -1331,7 +1331,7 @@
         "docs/30-architecture/live-workflow-redaction.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "27bc587a30eb1fe6146018ce3efebd6918e8813ae6a101cf52ad657fd4eb41d2"
+      "semantic_hash": "ca46341f539994378f0645138691bf260882172c0e5ea2cca5a15945689bae5a"
     },
     {
       "id": "load_harness_failures_must_promote_candidates",
@@ -1878,7 +1878,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "3765802738d23f0997283087b105fe6272603c3f3d97d068270c6e30d1db14e1"
+      "semantic_hash": "be5e7798a711218ccd3700c2fcae449df57ba2b2996af847b192c7724a8a22d1"
     },
     {
       "id": "generated_endpoint_smoke_matrix_must_remain_contract_gate",
@@ -4165,7 +4165,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "a449f9dd174cd9ce821a28c76e48d06518e1536ab5be5ae938fe58bb7d5c0101"
+      "semantic_hash": "c4568879e43aa811c431a54ee0129cab0f4dbf4f5aad199705de0b67ee404f17"
     },
     {
       "id": "loop_registry_evidence_must_expose_refresh_plans",
