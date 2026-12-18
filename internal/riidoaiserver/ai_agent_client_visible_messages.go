@@ -10,6 +10,7 @@ const (
 	clientMessageTaskRunning             = "작업을 진행 중이에요."
 	clientMessageTaskStopped             = "작업이 중지됐어요."
 	clientMessageTaskTimeout             = "에이전트 응답이 지연되어 작업을 중지했어요."
+	clientMessageDeviceDisconnected      = "에이전트가 실행되는 기기와 연결이 끊겨 작업이 중지됐어요. 컴퓨터가 잠자기 상태가 되었거나 꺼졌을 수 있어요."
 	clientMessageCloudCreditInsufficient = "보유하신 크레딧이 부족합니다. 더 깊은 리서치를 진행하려면 추가 Cloud AI 자원이 필요합니다."
 	clientMessageProviderAuthFailed      = "연결된 AI 계정 인증이 만료되었거나 유효하지 않아요. 데스크탑에서 해당 AI를 다시 로그인한 뒤 다시 시도해 주세요."
 	clientMessageThreadConfirmation      = "파일 생성이나 명령 실행이 필요한 작업이에요. 진행해도 괜찮다면 댓글로 알려주세요."
