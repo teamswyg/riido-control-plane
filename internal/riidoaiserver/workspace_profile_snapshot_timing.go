@@ -41,7 +41,7 @@ func (t *workspaceProfileSnapshotTiming) observe(ctx context.Context, snapshotEr
 		"cancelled", ctx.Err() != nil, "trace_id", traceID,
 	}
 	t.mu.Lock()
-	for _, stage := range []string{"operation_wait", "snapshot_load", "snapshot_items", "snapshot_decode", "snapshot_restore", "projection"} {
+	for _, stage := range []string{"operation_wait", "read_queue_wait", "snapshot_load", "snapshot_items", "snapshot_decode", "snapshot_restore", "projection"} {
 		attributes = append(attributes, stage+"_ms", t.stages[stage].Milliseconds())
 	}
 	t.mu.Unlock()

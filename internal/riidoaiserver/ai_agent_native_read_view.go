@@ -1,0 +1,42 @@
+package riidoaiserver
+
+import "context"
+
+// A request-owned projection; nil view on a native store means recovery is needed.
+func (s *PersistentAIAgentClientStore) nativeAgentReadView(ctx context.Context, kind aiAgentReadProjection, principal AuthorizationResult) (*DevelopmentAIAgentClientStore, int64, bool, error) {
+	native, ok := s.snapshotStore.(*DynamoDBAIAgentClientSnapshot)
+	if !ok || native == nil {
+		return nil, 0, false, nil
+	}
+	snapshot, found, err := native.loadReadProjection(ctx, kind)
+	if err != nil {
+		return nil, 0, true, err
+	}
+	if !found {
+		return nil, 0, true, errAIAgentSnapshotConflict
+	}
+	view := NewDevelopmentAIAgentClientStore()
+	if err := view.restoreSnapshot(snapshot); err != nil {
+		return nil, 0, true, err
+	}
+	if view.repairStaleActiveTaskThreads(s.snapshotNow().UTC()) {
+		return nil, snapshot.Version, true, nil
+	}
+	if kind == agentReadBootstrap || kind == agentReadSync {
+		if kind == agentReadBootstrap {
+			native.mergeRuntimePresence(ctx, view, principal, s.snapshotNow().UTC())
+		}
+		// Preserve only identity-fenced heartbeat timestamps, never durable authority.
+		s.mu.Lock()
+		s.preserveRuntimeSnapshotLivenessLocked(view.devices, view.daemons, view.deviceCredentials)
+		s.mu.Unlock()
+	}
+	return view, snapshot.Version, true, ctx.Err()
+}
+
+func (s *PersistentAIAgentClientStore) reloadAgentReadRecovery(ctx context.Context, native bool) error {
+	if native {
+		return s.forceReloadMembershipSnapshot(ctx)
+	}
+	return s.reloadSnapshot(ctx)
+}

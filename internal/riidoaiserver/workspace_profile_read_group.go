@@ -14,7 +14,7 @@ func (s *PersistentAIAgentClientStore) listWorkspaceProfilesTogether(ctx context
 	select {
 	case result := <-read.result:
 		if result.retry && ctx.Err() == nil {
-			return s.listWorkspaceProfilesIndividually(ctx, principal)
+			return s.ListWorkspaceAssignedAgentProfiles(ctx, principal)
 		}
 		return result.response, result.err
 	case <-ctx.Done():
@@ -25,23 +25,24 @@ func (s *PersistentAIAgentClientStore) listWorkspaceProfilesTogether(ctx context
 func (s *PersistentAIAgentClientStore) runWorkspaceProfileReadGroup(ctx context.Context, group *workspaceProfileReadGroup) {
 	ctx, timing := withWorkspaceProfileSnapshotTiming(ctx)
 	started := time.Now()
-	err := s.lockOperationContext(ctx)
-	recordWorkspaceProfileSnapshotStage(ctx, "operation_wait", time.Since(started))
+	err := s.workspaceProfileReads.loadMu.lockContext(ctx)
+	recordWorkspaceProfileSnapshotStage(ctx, "read_queue_wait", time.Since(started))
 	defer func() { timing.observe(ctx, err) }()
 	if err == nil {
-		defer s.operationMu.Unlock()
+		defer s.workspaceProfileReads.loadMu.Unlock()
 	}
+	// Close before the storage read: callers arriving after a commit must never
+	// join a transaction that could already have observed its predecessor.
 	readers := s.workspaceProfileReads.close(group)
+	var view *DevelopmentAIAgentClientStore
 	if err == nil {
-		err = s.forceReloadMembershipSnapshot(ctx)
+		view, err = s.workspaceProfileReadModel(ctx)
+	}
+	if err == nil && view == nil {
+		err = s.runWorkspaceProfileRepairGroup(ctx, readers)
+		return
 	}
 	started = time.Now()
-	for _, read := range readers {
-		result := workspaceProfileReadResult{err: err, retry: err != nil && ctx.Err() != nil}
-		if err == nil {
-			result.response, result.err = s.DevelopmentAIAgentClientStore.ListWorkspaceAssignedAgentProfiles(read.ctx, read.principal)
-		}
-		read.result <- result
-	}
+	projectWorkspaceProfileReaders(view, readers, err, err != nil && ctx.Err() != nil)
 	recordWorkspaceProfileSnapshotStage(ctx, "projection", time.Since(started))
 }

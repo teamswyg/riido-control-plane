@@ -69,9 +69,6 @@ func (s *DevelopmentAIAgentClientStore) CreateAIAgentTaskThreadMessage(ctx conte
 		response.Message = ""
 		applyAssignmentStateActionResponse(&response, req.durableState)
 	}
-	if req.toolApprovalWithoutPending {
-		applyToolApprovalWithoutPendingActionResponse(&response)
-	}
 	hideQueuedThreadReplyMessage(&response)
 	response = actionResponseWithActiveStream(response, principal.WorkspaceID)
 	s.appendThreadUserMessageLocked(response, principal, req.Body, req.SourceMessageID)
@@ -84,7 +81,7 @@ func (s *DevelopmentAIAgentClientStore) CreateAIAgentTaskThreadMessage(ctx conte
 		}
 	}
 	s.recordTaskThreadRequesterLocked(response.TaskID, response.ThreadID, principal.PrincipalID)
-	if !req.toolApproval && !req.toolApprovalWithoutPending {
+	if !req.toolApproval {
 		s.assignTaskAgentMemberLocked(taskID, agent)
 	}
 	s.appendAgentTaskActionEvent(response)

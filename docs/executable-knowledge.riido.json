@@ -143,6 +143,15 @@
   ],
   "manual_groups": [
     {
+      "id": "agent-profile-read-isolation",
+      "owner": "control-plane runtime",
+      "reason": "Keep the scoped profile read-isolation delivery and verification contract explicit; this manual note does not claim a generated CQRS rollout or production latency result.",
+      "next_artifact": "docs/30-architecture/ai-agent-snapshot-cqrs-gate.riido.json",
+      "paths": [
+        "docs/30-architecture/agent-profile-read-isolation.md"
+      ]
+    },
+    {
       "id": "device-assignment-notification-rollout",
       "owner": "control-plane runtime",
       "reason": "Preserve the staging device notification rollout and safe updater contract; this historical delivery note is not a generated verification claim.",

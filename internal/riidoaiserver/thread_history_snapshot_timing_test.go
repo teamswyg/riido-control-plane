@@ -10,7 +10,9 @@ import (
 	"time"
 )
 
-func TestHistoryTimingReportsOperationLockWait(t *testing.T) {
+type recoveryTimingSnapshot struct{ AIAgentClientSnapshotStore }
+
+func TestHistoryTimingReportsRecoveryOperationLockWait(t *testing.T) {
 	now := fixedSnapshotTestNow()
 	snapshot := snapshotTestRecord(now)
 	fixture := newSnapshotDynamoDBFixture(t, now, nil, nil)
@@ -22,7 +24,7 @@ func TestHistoryTimingReportsOperationLockWait(t *testing.T) {
 	if err := base.restoreSnapshot(snapshot); err != nil {
 		t.Fatal(err)
 	}
-	store := &PersistentAIAgentClientStore{DevelopmentAIAgentClientStore: base, snapshotStore: fixture.store, snapshotClock: func() time.Time { return now }}
+	store := &PersistentAIAgentClientStore{DevelopmentAIAgentClientStore: base, snapshotStore: recoveryTimingSnapshot{fixture.store}, snapshotClock: func() time.Time { return now }}
 	auth, err := NewStaticTokenAuthorizer([]StaticTokenCredential{{PrincipalID: "user-1", Token: "owner-token", Scopes: []string{"ai-agent:*"}}})
 	if err != nil {
 		t.Fatal(err)

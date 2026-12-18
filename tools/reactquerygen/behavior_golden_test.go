@@ -7,7 +7,7 @@ import (
 )
 
 const (
-	reactQueryGenCoreHash  = "2d1d69482ca6d70bdc8edee35f919f6d04988c1c8dcb1d98c2c1b92b5ee76ec0"
+	reactQueryGenCoreHash  = "a8a98c1f9b90c6614643e0601feadbd780bd338bf8ae4bdd0574a1bca9d70aa9"
 	reactQueryGenReactHash = "21837244d566fb7f213a6c6c56d3d5790759a0c4de78ba80380e4c6e936df510"
 )
 
@@ -31,8 +31,8 @@ func TestReactQueryGenBehaviorGolden(t *testing.T) {
 	}
 	want := reactQueryGenGolden{
 		Operations: 66,
-		Schemas:    96,
-		CoreBytes:  461571,
+		Schemas:    98,
+		CoreBytes:  462769,
 		ReactBytes: 118842,
 		CoreHash:   reactQueryGenCoreHash,
 		ReactHash:  reactQueryGenReactHash,

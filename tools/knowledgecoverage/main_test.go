@@ -21,7 +21,7 @@ func TestRunWritesEvidence(t *testing.T) {
 	if err := json.Unmarshal(data, &got); err != nil {
 		t.Fatal(err)
 	}
-	if got.Status != "verified" || got.ScannedCount == 0 || got.ManualCount != 1 || got.ManualByGroup["device-assignment-notification-rollout"] != 1 {
+	if got.Status != "verified" || got.ScannedCount == 0 || got.ManualCount != 2 || got.ManualByGroup["agent-profile-read-isolation"] != 1 || got.ManualByGroup["device-assignment-notification-rollout"] != 1 {
 		t.Fatalf("unexpected evidence: %+v", got)
 	}
 	assertEvidenceCoverage(t, got)

@@ -44,11 +44,15 @@ func (s Server) createThreadMessageToolApprovalDecision(
 		return AIAgentTaskActionResponse{}, true, err
 	}
 	if !ok {
-		req.AssignmentID = thread.AssignmentID
-		req.toolApproval = true
-		req.toolApprovalWithoutPending = true
-		response, err := s.aiAgent.CreateAIAgentTaskThreadMessage(ctx, principal, taskID, thread.ThreadID, req)
-		return response, true, err
+		if decisionKind == ApprovalDecisionDeny || threadMessageTargetsOnlyToolApproval(req.Body) {
+			// Reject the decision, without rewriting the execution it refers to.
+			return AIAgentTaskActionResponse{}, true, errors.New(clientMessageToolApprovalUnavailable) //nolint:staticcheck // Preserve the localized API sentence and its punctuation.
+		}
+		// Without a current tool request, consent is an ordinary followup.
+		return AIAgentTaskActionResponse{}, false, nil
+	}
+	if replay, found, err := s.findTaskRequestReceipt(ctx, principal, taskID, AssignAIAgentTaskRequest{AgentID: thread.AgentID, RequestID: threadMessageRequestID(threadID, req.RequestID)}); err != nil || found {
+		return replay, true, err
 	}
 	decision := ToolApprovalDecision{
 		ApprovalID:   approval.ApprovalID,

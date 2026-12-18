@@ -24,8 +24,9 @@ type workspaceProfileReadGroup struct {
 }
 
 type workspaceProfileReadQueue struct {
-	mu   sync.Mutex
-	open *workspaceProfileReadGroup
+	loadMu aiAgentOperationMutex // serialize profile I/O, independently of writers
+	mu     sync.Mutex
+	open   *workspaceProfileReadGroup
 }
 
 func (q *workspaceProfileReadQueue) join(read workspaceProfileRead) (group *workspaceProfileReadGroup, leader bool) {

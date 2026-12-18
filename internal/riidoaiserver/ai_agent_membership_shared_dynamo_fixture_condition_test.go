@@ -24,6 +24,8 @@ func (f *membershipSharedDynamoFixture) condition(t *testing.T, p *membershipDyn
 		return previous == nil || (previous["policy_schema"]["S"] == "device_policy_revision/v1" && previous["coverage_state"]["S"] == "unknown")
 	case executionCoverageCAS:
 		return membershipCoverageCASMatches(p, previous)
+	case runtimePresenceWriteFence:
+		return runtimePresenceFixtureCondition(p, previous)
 	case "":
 		return true
 	case "attribute_not_exists(pk) AND attribute_not_exists(sk)", "attribute_not_exists(pk)":
