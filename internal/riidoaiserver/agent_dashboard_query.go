@@ -17,7 +17,7 @@ func buildAgentDashboard(agent AgentClientRecord, history AgentDashboardHistory,
 	completedByDay := map[string]int{}
 	for _, run := range history.Runs {
 		task, allowed := tasks[run.Assignment.TaskID]
-		if !allowed {
+		if !allowed || predatesAgent(agent, run.Assignment) {
 			continue
 		}
 		assignment := run.Assignment
@@ -105,4 +105,11 @@ func buildAgentDashboard(agent AgentClientRecord, history AgentDashboardHistory,
 		}
 	}
 	return out
+}
+
+// Agent IDs are derived from owner and runtime (RIID-9351), so a recreated agent
+// can reuse a deleted agent's ID. Runs queued before this agent existed belong
+// to the deleted one. Records without a creation time keep their history.
+func predatesAgent(agent AgentClientRecord, assignment Assignment) bool {
+	return !agent.CreatedAt.IsZero() && !assignment.CreatedAt.IsZero() && assignment.CreatedAt.Before(agent.CreatedAt)
 }
