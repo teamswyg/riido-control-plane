@@ -20,6 +20,40 @@
   ],
   "chains": [
     {
+      "id": "reply_after_provider_sign_in_9350",
+      "observation": "RIID-9350: after a provider sign-in failure and re-login, a reply in the same thread returned 'native session unavailable; start a new conversation explicitly' because the failed run never pinned a provider session, so the user had to post a new comment.",
+      "hypothesis": "A provider that rejected the sign-in never ran the request; treating that failure like the existing confirmed pre-start failures lets the requester's reply start one linked execution in the same conversation.",
+      "claims": [
+        "server_route_handlers_must_stay_semantically_split",
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/thread_provider_retry.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/thread_workspace_retry.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/thread_auth_retry_http_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Reuse preparePreStartRetry guards: failed state, no pinned session, original requester only, repository match and one linked retry per execution. Runs with a pinned session keep native resume.",
+      "next_loop": "ai_thread_history"
+    },
+    {
       "id": "device_disconnect_failure_message_9356",
       "observation": "RIID-9356: closing the computer while waiting for an answer ended the run; heartbeats stopped, the lease expired and the thread showed the internal text 'active assignment lease expired'.",
       "hypothesis": "Localizing the lease-expiry failure to a message that the device disconnected (sleep or shutdown) lets the existing failure guidance tell the user to reconnect the device and reply to continue.",
