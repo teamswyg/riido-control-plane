@@ -2,8 +2,10 @@ package riidoaiserver
 
 import "fmt"
 
-var errCLIThreadInactive = fmt.Errorf("%w: execution is no longer active", ErrAIAgentTaskThreadConflict)
-var errCLIThreadContinued = fmt.Errorf("%w: execution has a follow-up", ErrAIAgentTaskThreadConflict)
+var (
+	errCLIThreadInactive  = fmt.Errorf("%w: execution is no longer active", ErrAIAgentTaskThreadConflict)
+	errCLIThreadContinued = fmt.Errorf("%w: execution has a follow-up", ErrAIAgentTaskThreadConflict)
+)
 
 // A completed question stays waiting in retained history after its answer starts
 // another run. Link by parent, not list order or a conversation-wide timestamp.
