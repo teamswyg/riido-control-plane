@@ -12,8 +12,8 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 - loop registry: `docs/30-architecture/loop-registry.riido.json`
 - chains: `320`
 - claim refs: `537`
-- change refs: `3330`
-- verifier refs: `2034`
+- change refs: `3335`
+- verifier refs: `2035`
 - evidence refs: `898`
 
 ## Compiled Chain Summary
@@ -26,7 +26,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | Next Loop | Chains | Claims | Changes | Verifiers | Evidence |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `closed_loop_candidate` | `206` | `330` | `2147` | `1237` | `561` |
-| `ai_thread_history` | `36` | `74` | `478` | `270` | `90` |
+| `ai_thread_history` | `36` | `74` | `483` | `271` | `90` |
 | `control_plane_performance_harness` | `32` | `37` | `248` | `263` | `81` |
 | `operational_readiness_release_harness` | `22` | `40` | `179` | `107` | `69` |
 | `closed_loop_candidate_decision` | `10` | `35` | `191` | `95` | `52` |
@@ -357,7 +357,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | `korean_approval_reply_20261209` | `9` | `2` | `5` | `1` | `ai_thread_history` |
 | `runtime_login_method_recovery_9128` | `2` | `4` | `4` | `2` | `closed_loop_candidate` |
 | `mcp_open_api_task_agent_thread_reads_9014` | `4` | `6` | `6` | `1` | `closed_loop_candidate` |
-| `personal_cli_agent_execution_9119` | `3` | `6` | `4` | `1` | `ai_thread_history` |
+| `personal_cli_agent_execution_9119` | `3` | `11` | `5` | `1` | `ai_thread_history` |
 | `shared_agent_reply_notice_9195` | `2` | `1` | `1` | `1` | `ai_thread_history` |
 | `cli_installation_origin_9197` | `2` | `2` | `2` | `1` | `closed_loop_candidate` |
 

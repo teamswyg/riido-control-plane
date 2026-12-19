@@ -25,7 +25,7 @@ type AIAgentClientSnapshotStore interface {
 
 type AIAgentClientSnapshot struct {
 	OnboardingAgentCreates      map[string]onboardingAgentCreateReceipt      `json:"onboarding_agent_creates,omitempty"`
-	TaskRequestReceipts         map[string]AIAgentTaskActionResponse         `json:"task_request_receipts,omitempty"`
+	TaskRequestReceipts         map[string]taskRequestReceipt                `json:"task_request_receipts,omitempty"`
 	Version                     int64                                        `json:"version,omitempty"`
 	ExpectedVersion             int64                                        `json:"-"`
 	SchemaVersion               string                                       `json:"schema_version"`
