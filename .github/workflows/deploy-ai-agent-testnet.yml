@@ -164,15 +164,28 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
+          # BEGIN bounded image tag
           ref_name="${GITHUB_REF_NAME:-manual}"
-          safe_ref="$(printf '%s' "$ref_name" | tr -c 'A-Za-z0-9_.-' '-')"
           run_attempt="${GITHUB_RUN_ATTEMPT:-1}"
-          safe_attempt="$(printf '%s' "$run_attempt" | tr -c '0-9' '-')"
-          image_tag="${safe_ref}-${GITHUB_SHA:0:12}-attempt${safe_attempt}"
+          [[ "$run_attempt" =~ ^[1-9][0-9]*$ && "$GITHUB_SHA" =~ ^[0-9a-f]{12,}$ ]] || exit 1
+          suffix="-${GITHUB_SHA:0:12}-attempt${run_attempt}"
+          budget=$((128 - ${#suffix}))
+          safe_ref="$(printf '%s' "$ref_name" | LC_ALL=C tr -c 'A-Za-z0-9_.-' '-')"
+          if [[ "$safe_ref" != "$ref_name" || ! "$safe_ref" =~ ^[a-zA-Z0-9_] || ${#safe_ref} -gt budget ]]; then
+            # Reserve room for the digest before truncating the readable prefix.
+            digest="$(printf '%s' "$ref_name" | shasum -a 256)"
+            budget=$((budget - 17))
+            (( budget > 0 )) || exit 1
+            safe_ref="$(printf '%s' "$safe_ref" | tr -s '-')"
+            [[ "$safe_ref" =~ ^[a-zA-Z0-9_] ]] || safe_ref="ref${safe_ref}"
+            safe_ref="${safe_ref:0:budget}-${digest:0:16}"
+          fi
+          image_tag="${safe_ref}${suffix}"
           if [ "$image_tag" = "latest" ] || [[ "$image_tag" == latest-* ]]; then
             echo "image tag must not be latest"
             exit 1
           fi
+          # END bounded image tag
 
           aws_account_id="$(aws sts get-caller-identity --query Account --output text)"
           registry="${aws_account_id}.dkr.ecr.${AWS_REGION}.amazonaws.com"
