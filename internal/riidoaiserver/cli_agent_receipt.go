@@ -1,9 +1,35 @@
 package riidoaiserver
 
-import "strings"
+import (
+	"context"
+	"errors"
+	"strings"
+)
 
-func (in cliAgentExecution) requestID() string {
-	return "personal-cli:" + in.Action + ":" + in.Key
+// A continued or inactive run can only return an existing result. Keep the
+// original target error if this actor has no matching request to replay.
+func (s Server) priorCLIExecution(ctx context.Context, actor AuthorizationResult, in cliAgentExecution, history AIAgentTaskThreadHistoryCollectionResponse, req AssignAIAgentTaskRequest) (AIAgentTaskActionResponse, bool, error) {
+	targetErr := in.checkThread(actor.PrincipalID, history)
+	if errors.Is(targetErr, ErrAuthorizationForbidden) {
+		return AIAgentTaskActionResponse{}, false, targetErr
+	}
+	switch in.Action {
+	case "agent-send":
+		// Active threads check for a replay when preparing the reply.
+		if !errors.Is(targetErr, errCLIThreadContinued) && !errors.Is(targetErr, errCLIThreadInactive) {
+			return AIAgentTaskActionResponse{}, false, targetErr
+		}
+		req.RequestID = threadMessageRequestID(in.ThreadID, req.RequestID)
+	case "agent-stop":
+		if targetErr != nil && !errors.Is(targetErr, errCLIThreadInactive) {
+			return AIAgentTaskActionResponse{}, false, targetErr
+		}
+	}
+	response, found, err := s.findTaskRequestReceipt(ctx, actor, in.TaskID, req)
+	if err != nil || found {
+		return response, found, err
+	}
+	return AIAgentTaskActionResponse{}, false, targetErr
 }
 
 // Check at both lookup and publication, since another replica can have

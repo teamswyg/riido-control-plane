@@ -64,3 +64,7 @@ func (in cliAgentExecution) target() SessionWriteTarget {
 		ContentDigest: externalSessionDigest(in.TeamID, in.AgentID, in.ThreadID, in.AssignmentID, in.RunID, in.Message),
 	}
 }
+
+func (in cliAgentExecution) requestID() string {
+	return "personal-cli:" + in.Action + ":" + in.Key
+}

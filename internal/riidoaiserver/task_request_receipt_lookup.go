@@ -2,6 +2,13 @@ package riidoaiserver
 
 import "context"
 
+// Embed the response to preserve existing snapshot JSON. The binding is never
+// part of a client response and is only set by the personal CLI handler.
+type taskRequestReceipt struct {
+	AIAgentTaskActionResponse
+	CLIContentDigest string `json:"cli_content_digest,omitempty"`
+}
+
 func (s Server) findTaskRequestReceipt(ctx context.Context, principal AuthorizationResult, taskID string, req AssignAIAgentTaskRequest) (AIAgentTaskActionResponse, bool, error) {
 	if req.RequestID == "" {
 		return AIAgentTaskActionResponse{}, false, nil

@@ -11,8 +11,7 @@ func TestCLIAgentExecution(t *testing.T) {
 	changed := in
 	changed.Message += "!"
 	call(changed, 403)
-	auth.calls = 0
-	auth.revoke = true
+	auth.calls, auth.revoke = 0, true
 	call(in, 403)
 	if len(f.threads(t)) != 1 {
 		t.Fatal("revoked request published")
@@ -35,12 +34,10 @@ func TestCLIAgentExecution(t *testing.T) {
 	auth.target = in.target()
 	call(in, 409)
 	in.ThreadID, in.AssignmentID, in.RunID = first.ThreadID, first.AssignmentID, first.RunID
-	in.Action = "agent-send"
-	in.Message = mentionHTML("agent-public-openclaw")
+	in.Action, in.Message = "agent-send", mentionHTML("agent-public-openclaw")
 	auth.target = in.target()
 	call(in, 403)
-	in.Message = "Follow up on this task"
-	in.Key = "reply"
+	in.Key, in.Message = "reply", "Follow up on this task"
 	auth.target = in.target()
 	reply := call(in, 202)
 	if reply != call(in, 202) {
@@ -51,9 +48,7 @@ func TestCLIAgentExecution(t *testing.T) {
 	auth.target = changed.target()
 	call(changed, 409)
 	sent := in
-	in.Action = "agent-stop"
-	in.Key = "stop"
-	in.Message = ""
+	in.Action, in.Key, in.Message = "agent-stop", "stop", ""
 	in.ThreadID, in.AssignmentID, in.RunID = reply.ThreadID, reply.AssignmentID, "replaced"
 	auth.target = in.target()
 	call(in, 409)
