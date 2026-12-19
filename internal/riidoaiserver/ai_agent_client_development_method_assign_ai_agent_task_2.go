@@ -27,10 +27,8 @@ func (s *DevelopmentAIAgentClientStore) assignAIAgentTask(ctx context.Context, p
 		return AIAgentTaskActionResponse{}, ErrAIAgentNotFound
 	}
 	receiptKey := taskRequestReceiptKey(principal, taskID, req)
-	if receiptKey != "" {
-		if response, ok := s.taskRequestReceipts[receiptKey]; ok {
-			return response, nil
-		}
+	if response, found, err := s.readTaskRequestReceiptLocked(receiptKey, principal, req.cliExecution); found || err != nil {
+		return response, err
 	}
 	if receiptKey != "" && req.intentGateRequired && req.AssignmentID == "" {
 		req.AssignmentID = intentGateAssignmentIDPrefix + receiptKey
@@ -40,13 +38,13 @@ func (s *DevelopmentAIAgentClientStore) assignAIAgentTask(ctx context.Context, p
 		for _, thread := range s.taskThreads[taskID] {
 			if thread.AssignmentID == req.AssignmentID && thread.AgentID == req.AgentID {
 				thread = s.restoreRuntimeThreadCommentPublicationLocked(principal, agent, thread, req)
-				return s.rememberTaskRequestReceiptLocked(receiptKey, actionResponseFromThread(thread, principal.WorkspaceID)), nil
+				return s.rememberTaskRequestReceiptLocked(receiptKey, req.cliExecution, actionResponseFromThread(thread, principal.WorkspaceID)), nil
 			}
 		}
 	}
 	s.assignTaskAgentMemberLocked(taskID, agent)
 	if thread, ok := s.activeTaskThreadForAgentLocked(taskID, agent.AgentID); ok && canReuseActiveTaskThreadForAssignment(thread, req.AssignmentID) {
-		return s.rememberTaskRequestReceiptLocked(receiptKey, actionResponseFromThread(thread, principal.WorkspaceID)), nil
+		return s.rememberTaskRequestReceiptLocked(receiptKey, req.cliExecution, actionResponseFromThread(thread, principal.WorkspaceID)), nil
 	}
 	if stopExistingTaskThreads {
 		s.markTaskActiveThreadsStoppedLocked(taskID, AgentTaskCommentStoppedByUserRequest, clientMessageTaskStopped)
@@ -106,6 +104,6 @@ func (s *DevelopmentAIAgentClientStore) assignAIAgentTask(ctx context.Context, p
 
 	s.appendAgentTaskActionEvent(response)
 	s.appendTaskNotificationLocked(TaskEvent{EventID: "started:" + response.AssignmentID, AssignmentID: response.AssignmentID, TaskID: taskID, AgentID: response.AgentID, WorkspaceID: principal.WorkspaceID, CreatedBy: principal.PrincipalID, At: time.Now().UTC()}, response)
-	s.rememberTaskRequestReceiptLocked(receiptKey, response)
+	s.rememberTaskRequestReceiptLocked(receiptKey, req.cliExecution, response)
 	return clientVisibleQueuedActionResponse(response), nil
 }

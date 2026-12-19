@@ -49,6 +49,11 @@ func TestCLIAgentWaitingReplyKeepsOnlyLatestRunWritable(t *testing.T) {
 	if got := call(in, 202); got.AssignmentID != next.AssignmentID || got.RunID != next.RunID || got.ThreadID != next.ThreadID {
 		t.Fatal("retry lost the original reply")
 	}
+	changed := in
+	changed.Message = "Check the deployment too"
+	auth.target = changed.target()
+	call(changed, 409)
+	auth.target = in.target()
 	auth.calls, auth.revoke = 0, true
 	call(in, 403)
 	auth.revoke = false
@@ -66,5 +71,5 @@ func TestCLIAgentWaitingReplyKeepsOnlyLatestRunWritable(t *testing.T) {
 	if got := call(in, 202); got.RunID != next.RunID || got.AssignmentID != next.AssignmentID {
 		t.Fatal("wrong run stopped")
 	}
-	call(in, 409)
+	call(in, 202)
 }

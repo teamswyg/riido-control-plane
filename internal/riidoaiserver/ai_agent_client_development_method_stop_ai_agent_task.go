@@ -22,6 +22,13 @@ func (s *DevelopmentAIAgentClientStore) StopAIAgentTask(ctx context.Context, pri
 	if !ok {
 		return AIAgentTaskActionResponse{}, ErrAIAgentNotFound
 	}
+	var receiptKey string
+	if in := req.cliExecution; in != nil {
+		receiptKey = taskRequestReceiptKey(principal, taskID, AssignAIAgentTaskRequest{AgentID: agent.AgentID, RequestID: in.requestID()})
+		if response, found, err := s.readTaskRequestReceiptLocked(receiptKey, principal, in); found || err != nil {
+			return response, err
+		}
+	}
 	if s.stopTargetsOnboardingCompletionLocked(taskID, agent.AgentID, req.AssignmentID) {
 		return AIAgentTaskActionResponse{}, errOnboardingCompletionStopConflict
 	}
@@ -57,7 +64,7 @@ func (s *DevelopmentAIAgentClientStore) StopAIAgentTask(ctx context.Context, pri
 		s.agents[agent.AgentID] = agent
 	}
 	s.appendAgentTaskActionEvent(response)
-	return response, nil
+	return s.rememberTaskRequestReceiptLocked(receiptKey, req.cliExecution, response), nil
 }
 
 // stopTargetsOnboardingCompletionLocked reports whether a stop would land on the

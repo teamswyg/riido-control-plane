@@ -31001,6 +31001,26 @@
         {
           "kind": "code",
           "path": "internal/riidoaiserver/thread_message_preparation.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/cli_agent_receipt.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/task_request_receipts.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_method_assign_ai_agent_task_2.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_method_create_ai_agent_task_thread_message.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_method_stop_ai_agent_task.go"
         }
       ],
       "verifiers": [
@@ -31019,6 +31039,10 @@
         {
           "kind": "test",
           "path": "internal/riidoaiserver/cli_agent_start_target_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/cli_agent_receipt_test.go"
         }
       ],
       "evidence": [
@@ -31028,7 +31052,7 @@
           "redacted": true
         }
       ],
-      "decision": "A retried start or follow-up returns the original receipt. The HTTP tests reject a changed message, revoked authority, concurrent starts, cross-agent mentions and stale stop requests. Ownership tests reject another requester and terminal assignments. A retained waiting thread can have a newer same-agent reply. A new message or stop against that parent must fail, while the requester may recover the original receipt after an authorization recheck. Once the child finishes, the waiting parent must not block a fresh start. Keep tool approval decisions in the existing interactive flow.",
+      "decision": "A retried CLI start, follow-up or stop returns its original result only when the authorized payload matches. A changed instruction with a fresh ticket and the same key returns a conflict. Earlier records must match their original user message. The HTTP tests reject a changed message, revoked authority, concurrent starts, cross-agent mentions and stale stop requests. Ownership tests reject another requester and terminal assignments. A retained waiting thread can have a newer same-agent reply. A new message or stop against that parent must fail, while the requester may recover the original receipt after an authorization recheck. Once the child finishes, the waiting parent must not block a fresh start. Keep tool approval decisions in the existing interactive flow.",
       "next_loop": "ai_thread_history"
     },
     {

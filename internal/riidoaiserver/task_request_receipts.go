@@ -6,6 +6,13 @@ import (
 	"time"
 )
 
+// Embed the response to preserve existing snapshot JSON. The binding is never
+// part of a client response and is only set by the personal CLI handler.
+type taskRequestReceipt struct {
+	AIAgentTaskActionResponse
+	CLIContentDigest string `json:"cli_content_digest,omitempty"`
+}
+
 func taskRequestReceiptKey(principal AuthorizationResult, taskID string, req AssignAIAgentTaskRequest) string {
 	if strings.TrimSpace(req.RequestID) == "" {
 		return ""
@@ -13,8 +20,8 @@ func taskRequestReceiptKey(principal AuthorizationResult, taskID string, req Ass
 	return identifiedAssignmentID(strings.TrimSpace(taskID), AssignRequest{WorkspaceID: principal.WorkspaceID, AgentID: strings.TrimSpace(req.AgentID), CreatedBy: principal.PrincipalID, RequestID: strings.TrimSpace(req.RequestID)})
 }
 
-func cloneTaskRequestReceipts(input map[string]AIAgentTaskActionResponse) map[string]AIAgentTaskActionResponse {
-	result := make(map[string]AIAgentTaskActionResponse, len(input))
+func cloneTaskRequestReceipts(input map[string]taskRequestReceipt) map[string]taskRequestReceipt {
+	result := make(map[string]taskRequestReceipt, len(input))
 	for key, value := range input {
 		result[key] = value
 	}
@@ -30,7 +37,10 @@ func (s *DevelopmentAIAgentClientStore) FindTaskRequestReceipt(ctx context.Conte
 	if _, ok := s.visibleAgent(principal, req.AgentID); !ok {
 		return AIAgentTaskActionResponse{}, false, ErrAIAgentNotFound
 	}
-	response, found := s.taskRequestReceipts[taskRequestReceiptKey(principal, taskID, req)]
+	response, found, err := s.readTaskRequestReceiptLocked(taskRequestReceiptKey(principal, taskID, req), principal, req.cliExecution)
+	if err != nil || req.cliExecution != nil {
+		return response, found, err
+	}
 	if found {
 		for _, thread := range s.taskThreads[taskID] {
 			if thread.AssignmentID == response.AssignmentID {
@@ -55,12 +65,16 @@ func (s *PersistentAIAgentClientStore) FindTaskRequestReceipt(ctx context.Contex
 	return s.DevelopmentAIAgentClientStore.FindTaskRequestReceipt(ctx, principal, taskID, req)
 }
 
-func (s *DevelopmentAIAgentClientStore) rememberTaskRequestReceiptLocked(key string, response AIAgentTaskActionResponse) AIAgentTaskActionResponse {
+func (s *DevelopmentAIAgentClientStore) rememberTaskRequestReceiptLocked(key string, in *cliAgentExecution, response AIAgentTaskActionResponse) AIAgentTaskActionResponse {
 	if key != "" {
 		if s.taskRequestReceipts == nil {
-			s.taskRequestReceipts = map[string]AIAgentTaskActionResponse{}
+			s.taskRequestReceipts = map[string]taskRequestReceipt{}
 		}
-		s.taskRequestReceipts[key] = response
+		receipt := taskRequestReceipt{AIAgentTaskActionResponse: response}
+		if in != nil {
+			receipt.CLIContentDigest = in.target().ContentDigest
+		}
+		s.taskRequestReceipts[key] = receipt
 	}
 	return response
 }

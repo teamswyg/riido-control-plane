@@ -2,6 +2,7 @@ package riidoaiserver
 
 import "fmt"
 
+var errCLIThreadInactive = fmt.Errorf("%w: execution is no longer active", ErrAIAgentTaskThreadConflict)
 var errCLIThreadContinued = fmt.Errorf("%w: execution has a follow-up", ErrAIAgentTaskThreadConflict)
 
 // A completed question stays waiting in retained history after its answer starts
@@ -42,8 +43,11 @@ func (in cliAgentExecution) checkThread(actor string, history AIAgentTaskThreadH
 		if t.RequestedBy != actor {
 			return ErrAuthorizationForbidden
 		}
-		if t.AssignmentID != in.AssignmentID || t.RunID != in.RunID || !active {
+		if t.AssignmentID != in.AssignmentID || t.RunID != in.RunID {
 			return ErrAIAgentTaskThreadConflict
+		}
+		if !active {
+			return errCLIThreadInactive
 		}
 		if continued[t.ThreadID] {
 			return errCLIThreadContinued

@@ -54,14 +54,24 @@ func (s Server) handleCLIAgentExecution(w http.ResponseWriter, r *http.Request, 
 	}
 }
 
-// Retry a lost reply against its original parent only to read the actor's
-// receipt. A new request on that parent must never create another assignment.
+// A continued or inactive run can only return an existing result. Keep the
+// original target error if this actor has no matching request to replay.
 func (s Server) priorCLIExecution(ctx context.Context, actor AuthorizationResult, in cliAgentExecution, history AIAgentTaskThreadHistoryCollectionResponse, req AssignAIAgentTaskRequest) (AIAgentTaskActionResponse, bool, error) {
 	targetErr := in.checkThread(actor.PrincipalID, history)
-	if in.Action == "agent-send" && errors.Is(targetErr, errCLIThreadContinued) {
-		req.RequestID = threadMessageRequestID(in.ThreadID, req.RequestID)
-	} else if in.Action != "agent-start" {
+	if errors.Is(targetErr, ErrAuthorizationForbidden) {
 		return AIAgentTaskActionResponse{}, false, targetErr
+	}
+	switch in.Action {
+	case "agent-send":
+		// Active threads check for a replay when preparing the reply.
+		if !errors.Is(targetErr, errCLIThreadContinued) && !errors.Is(targetErr, errCLIThreadInactive) {
+			return AIAgentTaskActionResponse{}, false, targetErr
+		}
+		req.RequestID = threadMessageRequestID(in.ThreadID, req.RequestID)
+	case "agent-stop":
+		if targetErr != nil && !errors.Is(targetErr, errCLIThreadInactive) {
+			return AIAgentTaskActionResponse{}, false, targetErr
+		}
 	}
 	response, found, err := s.findTaskRequestReceipt(ctx, actor, in.TaskID, req)
 	if err != nil || found {

@@ -25,6 +25,12 @@ func TestCLIAgentExecution(t *testing.T) {
 	if first.ThreadID == "" || first.RunID == "" || first.AssignmentID == "" || first != call(in, 202) || len(f.threads(t)) != 2 {
 		t.Fatalf("invalid receipt or non-idempotent start: %+v", first)
 	}
+	auth.target = changed.target()
+	call(changed, 409)
+	auth.target = in.target()
+	if first != call(in, 202) {
+		t.Fatal("conflict changed the original request")
+	}
 	in.Key = "duplicate"
 	auth.target = in.target()
 	call(in, 409)
@@ -40,6 +46,11 @@ func TestCLIAgentExecution(t *testing.T) {
 	if reply != call(in, 202) {
 		t.Fatal("retry created a different reply")
 	}
+	changed = in
+	changed.Message += "!"
+	auth.target = changed.target()
+	call(changed, 409)
+	sent := in
 	in.Action = "agent-stop"
 	in.Key = "stop"
 	in.Message = ""
@@ -48,6 +59,22 @@ func TestCLIAgentExecution(t *testing.T) {
 	call(in, 409)
 	in.RunID = reply.RunID
 	auth.target = in.target()
-	call(in, 202)
+	stopped := call(in, 202)
+	if got := call(in, 202); got != stopped {
+		t.Fatal("retry lost the stop result")
+	}
+	auth.calls, auth.revoke = 0, true
+	call(in, 403)
+	auth.revoke = false
+	changed = in
+	changed.RunID = "other-run"
+	auth.target = changed.target()
+	call(changed, 409)
+	auth.target = sent.target()
+	if got := call(sent, 202); got != reply {
+		t.Fatal("replay after stop lost the original reply")
+	}
+	in.Key = "different-stop"
+	auth.target = in.target()
 	call(in, 409)
 }
