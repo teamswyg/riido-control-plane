@@ -11,14 +11,14 @@ func TestSnapshotConflictPreservesWinnerParts(t *testing.T) {
 	defer f.close()
 	winner := snapshotTestRecord(fixedSnapshotTestNow())
 	winner.Version = 1
-	winner.TaskRequestReceipts = map[string]AIAgentTaskActionResponse{"task": {AssignmentID: "winner"}}
+	winner.TaskRequestReceipts = map[string]taskRequestReceipt{"task": {AIAgentTaskActionResponse: AIAgentTaskActionResponse{AssignmentID: "winner"}}}
 	if err := f.store.SaveAIAgentClientSnapshot(context.Background(), winner); err != nil {
 		t.Fatal(err)
 	}
 	loser := winner
 	loser.ExpectedVersion = 0
 	loser.Version = 2
-	loser.TaskRequestReceipts = map[string]AIAgentTaskActionResponse{"task": {AssignmentID: "loser"}}
+	loser.TaskRequestReceipts = map[string]taskRequestReceipt{"task": {AIAgentTaskActionResponse: AIAgentTaskActionResponse{AssignmentID: "loser"}}}
 	if err := f.store.SaveAIAgentClientSnapshot(context.Background(), loser); !errors.Is(err, errAIAgentSnapshotConflict) {
 		t.Fatalf("stale writer accepted: %v", err)
 	}

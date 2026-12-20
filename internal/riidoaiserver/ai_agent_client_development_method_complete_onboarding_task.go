@@ -38,12 +38,12 @@ func (s *DevelopmentAIAgentClientStore) completeAIAgentOnboardingTask(ctx contex
 			if response.TaskID != taskID || response.AgentID != agent.AgentID {
 				return AIAgentTaskActionResponse{}, errOnboardingCompletionConflictForRequestID()
 			}
-			return response, nil
+			return response.AIAgentTaskActionResponse, nil
 		}
 	}
 	assignmentID := onboardingSeedAssignmentID(taskID, agent.AgentID)
 	if thread, ok := s.onboardingCompletionThreadLocked(taskID, agent.AgentID); ok {
-		return s.rememberTaskRequestReceiptLocked(receiptKey, actionResponseFromThread(thread, principal.WorkspaceID)), nil
+		return s.rememberTaskRequestReceiptLocked(receiptKey, nil, actionResponseFromThread(thread, principal.WorkspaceID)), nil
 	}
 	if err := s.checkOnboardingCompletionEligibleLocked(taskID, agent.AgentID); err != nil {
 		return AIAgentTaskActionResponse{}, err
@@ -72,5 +72,5 @@ func (s *DevelopmentAIAgentClientStore) completeAIAgentOnboardingTask(ctx contex
 		return AIAgentTaskActionResponse{}, errors.New("onboarding completion thread was not recorded")
 	}
 	s.markOnboardingCompletedLocked(agent.AgentID, taskID, stored)
-	return s.rememberTaskRequestReceiptLocked(receiptKey, actionResponseFromThread(stored, principal.WorkspaceID)), nil
+	return s.rememberTaskRequestReceiptLocked(receiptKey, nil, actionResponseFromThread(stored, principal.WorkspaceID)), nil
 }

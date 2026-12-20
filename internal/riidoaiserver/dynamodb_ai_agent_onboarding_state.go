@@ -15,7 +15,7 @@ func onboardingOwnedSnapshot(snapshot AIAgentClientSnapshot) AIAgentClientSnapsh
 	}
 }
 
-func onboardingReceipts(receipts map[string]AIAgentTaskActionResponse) map[string]AIAgentTaskActionResponse {
+func onboardingReceipts(receipts map[string]taskRequestReceipt) map[string]taskRequestReceipt {
 	result := cloneTaskRequestReceipts(receipts)
 	for key := range result {
 		if !strings.HasPrefix(key, onboardingCompletionReceiptKeyPrefix) {
@@ -63,7 +63,7 @@ func (s *DynamoDBAIAgentClientSnapshot) mergeCommittedOnboardingSnapshot(items [
 	requested.OnboardingCompletionThreads = threads
 	requested.TaskRequestReceipts = cloneTaskRequestReceipts(requested.TaskRequestReceipts)
 	if requested.TaskRequestReceipts == nil {
-		requested.TaskRequestReceipts = map[string]AIAgentTaskActionResponse{}
+		requested.TaskRequestReceipts = map[string]taskRequestReceipt{}
 	}
 	for key := range requested.TaskRequestReceipts {
 		if strings.HasPrefix(key, onboardingCompletionReceiptKeyPrefix) {

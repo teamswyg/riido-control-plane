@@ -3,6 +3,7 @@ package riidoaiserver
 import "context"
 
 type CreateAIAgentTaskThreadMessageRequest struct {
+	cliExecution                    *cliAgentExecution
 	verifiedTaskContext             *AIAgentTaskContext
 	commentInvocation               *CommentInvocation
 	membershipPublicationGeneration string
@@ -33,7 +34,7 @@ func (s Server) prepareThreadMessage(ctx context.Context, principal Authorizatio
 	target := threadMessageExecutionThread(selected, history, req.targetAgentID)
 	// Authorization and thread identity are checked before replay, but mutable task
 	// documents are deliberately not read again after an execution was committed.
-	replay, found, err := s.findTaskRequestReceipt(ctx, principal, taskID, AssignAIAgentTaskRequest{AgentID: target.AgentID, RequestID: threadMessageRequestID(threadID, req.RequestID)})
+	replay, found, err := s.findTaskRequestReceipt(ctx, principal, taskID, AssignAIAgentTaskRequest{AgentID: target.AgentID, RequestID: threadMessageRequestID(threadID, req.RequestID), cliExecution: req.cliExecution})
 	if err != nil {
 		return preparedThreadMessage{}, err
 	}

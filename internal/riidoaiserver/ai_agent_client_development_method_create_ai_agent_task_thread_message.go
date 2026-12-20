@@ -38,8 +38,8 @@ func (s *DevelopmentAIAgentClientStore) CreateAIAgentTaskThreadMessage(ctx conte
 		return AIAgentTaskActionResponse{}, ErrAIAgentNotFound
 	}
 	receiptKey := taskThreadMessageReceiptKey(principal, taskID, threadID, targetAgentID, req)
-	if response, found := s.taskRequestReceipts[receiptKey]; receiptKey != "" && found {
-		return response, nil
+	if response, found, err := s.readTaskRequestReceiptLocked(receiptKey, principal, req.cliExecution); found || err != nil {
+		return response, err
 	}
 	if req.SourceMessageID == "" && receiptKey != "" {
 		req.SourceMessageID = "thread-message:" + receiptKey
@@ -86,5 +86,5 @@ func (s *DevelopmentAIAgentClientStore) CreateAIAgentTaskThreadMessage(ctx conte
 	}
 	s.appendAgentTaskActionEvent(response)
 	s.appendTaskNotificationLocked(TaskEvent{EventID: "started:" + response.AssignmentID, AssignmentID: response.AssignmentID, TaskID: taskID, AgentID: response.AgentID, WorkspaceID: principal.WorkspaceID, CreatedBy: principal.PrincipalID, At: time.Now().UTC()}, response)
-	return s.rememberTaskRequestReceiptLocked(receiptKey, clientVisibleQueuedActionResponse(response)), nil
+	return s.rememberTaskRequestReceiptLocked(receiptKey, req.cliExecution, clientVisibleQueuedActionResponse(response)), nil
 }

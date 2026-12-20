@@ -394,6 +394,7 @@ type DeleteAgentResponse struct {
 }
 
 type AssignAIAgentTaskRequest struct {
+	cliExecution      *cliAgentExecution
 	directRootTeamID  string // Set only by authenticated direct-assignment handlers.
 	commentInvocation *CommentInvocation
 	skipSourceMessage bool
@@ -425,6 +426,7 @@ type UnassignAIAgentTaskRequest struct {
 }
 
 type AgentAssignmentActionRequest struct {
+	cliExecution           *cliAgentExecution
 	AssignmentID           string `json:"assignment_id,omitempty"`
 	Reason                 string `json:"reason,omitempty"`
 	durableState           AssignmentState
@@ -438,6 +440,7 @@ type SubmitAIAgentTaskCommentRequest struct {
 }
 
 type StopAIAgentTaskRequest struct {
+	cliExecution *cliAgentExecution
 	AgentID      string `json:"agent_id,omitempty"`
 	AssignmentID string `json:"assignment_id,omitempty"`
 	Reason       string `json:"reason,omitempty"`

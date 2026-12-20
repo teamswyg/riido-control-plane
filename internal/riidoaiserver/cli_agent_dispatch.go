@@ -16,8 +16,8 @@ func (s Server) applyCLIExecution(ctx context.Context, actor AuthorizationResult
 		return empty, s.cliExecutionError("history", err)
 	}
 	// Namespace receipts so a CLI retry cannot collide with a web request.
-	requestID := "personal-cli:" + in.Action + ":" + in.Key
-	req := AssignAIAgentTaskRequest{AgentID: in.AgentID, RequestID: requestID, Instruction: in.Message, VerifiedTaskContext: &evidence.Context}
+	requestID := in.requestID()
+	req := AssignAIAgentTaskRequest{AgentID: in.AgentID, RequestID: requestID, Instruction: in.Message, cliExecution: &in, VerifiedTaskContext: &evidence.Context}
 	previous, found, err := s.priorCLIExecution(ctx, actor, in, history, req)
 	if err != nil {
 		return empty, s.cliExecutionError("prior_request", err)
@@ -40,7 +40,7 @@ func (s Server) applyCLIExecution(ctx context.Context, actor AuthorizationResult
 		if err = recheck(); err != nil {
 			return empty, err
 		}
-		out, err := s.stopAIAgentTaskAgentAssignment(ctx, actor, in.TaskID, in.AgentID, AgentAssignmentActionRequest{AssignmentID: in.AssignmentID})
+		out, err := s.stopAIAgentTaskAgentAssignment(ctx, actor, in.TaskID, in.AgentID, AgentAssignmentActionRequest{AssignmentID: in.AssignmentID, cliExecution: &in})
 		return out, s.cliExecutionError("stop", err)
 	case "agent-send":
 		// This route can only address one agent. Tool decisions require their own UI.
@@ -48,7 +48,7 @@ func (s Server) applyCLIExecution(ctx context.Context, actor AuthorizationResult
 		if err != nil || len(ids) > 0 || threadMessageApprovesToolApproval(in.Message) || threadMessageDeniesToolApproval(in.Message) {
 			return empty, s.cliExecutionError("message_policy", ErrAuthorizationForbidden)
 		}
-		msg := CreateAIAgentTaskThreadMessageRequest{RequestID: requestID, Body: in.Message, verifiedTaskContext: &evidence.Context}
+		msg := CreateAIAgentTaskThreadMessageRequest{RequestID: requestID, Body: in.Message, cliExecution: &in, verifiedTaskContext: &evidence.Context}
 		ready, err := s.prepareThreadMessage(ctx, actor, "", in.TaskID, in.ThreadID, msg)
 		if err != nil {
 			return empty, s.cliExecutionError("prepare_reply", err)
