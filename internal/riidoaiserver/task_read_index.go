@@ -16,12 +16,14 @@ type taskPartIndex struct {
 	hash, chunks, inline string
 	rows                 map[string]json.RawMessage
 }
-type taskReadKey struct{}
-type taskReadRequest struct {
-	task  string
-	index *taskReadIndex
-	hits  map[string]*taskPartIndex
-}
+type (
+	taskReadKey     struct{}
+	taskReadRequest struct {
+		task  string
+		index *taskReadIndex
+		hits  map[string]*taskPartIndex
+	}
+)
 
 func withTaskRead(ctx context.Context, task string) context.Context {
 	if task == "" {
@@ -29,6 +31,7 @@ func withTaskRead(ctx context.Context, task string) context.Context {
 	}
 	return context.WithValue(ctx, taskReadKey{}, task)
 }
+
 func (r *taskReadRequest) slot(name string) *atomic.Pointer[taskPartIndex] {
 	switch name {
 	case dynamoDBAIAgentClientSnapshotPartTaskThreads:
@@ -38,6 +41,7 @@ func (r *taskReadRequest) slot(name string) *atomic.Pointer[taskPartIndex] {
 	}
 	return nil
 }
+
 func (r *taskReadRequest) hit(item map[string]map[string]string) bool {
 	name := dynamoDBAIAgentClientSnapshotPartName(item)
 	slot := r.slot(name)
