@@ -22,6 +22,7 @@ type DynamoDBAIAgentClientSnapshotConfig struct {
 }
 
 type DynamoDBAIAgentClientSnapshot struct {
+	rosterThreads       rosterThreadCache
 	commands            chan dynamoDBAIAgentClientSnapshotCommand
 	done                chan struct{}
 	region              string

@@ -48,7 +48,7 @@ func (s *DynamoDBAIAgentClientSnapshot) readDeviceConnection(ctx context.Context
 	if hashes[dynamoDBAIAgentClientSnapshotPartDevices] == "" || hashes[dynamoDBAIAgentClientSnapshotPartDeviceCredentials] == "" {
 		return nil, errAIAgentSnapshotConflict
 	}
-	snapshot, _, err := decodeAgentReadProjection(items, parts)
+	snapshot, _, err := decodeAgentReadProjection(ctx, items, parts, nil)
 	if err != nil {
 		return nil, err
 	}

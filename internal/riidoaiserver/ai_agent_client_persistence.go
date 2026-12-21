@@ -333,14 +333,14 @@ func (s *DevelopmentAIAgentClientStore) snapshot(savedAt time.Time) (AIAgentClie
 }
 
 func (s *DevelopmentAIAgentClientStore) restoreSnapshot(snapshot AIAgentClientSnapshot) error {
-	return s.restoreSnapshotWithSubscriberMode(snapshot, false)
+	return s.restoreSnapshotWithSubscriberMode(snapshot, false, copyTaskThread)
 }
 
 func (s *DevelopmentAIAgentClientStore) restoreSnapshotPreservingSubscribers(snapshot AIAgentClientSnapshot) error {
-	return s.restoreSnapshotWithSubscriberMode(snapshot, true)
+	return s.restoreSnapshotWithSubscriberMode(snapshot, true, copyTaskThread)
 }
 
-func (s *DevelopmentAIAgentClientStore) restoreSnapshotWithSubscriberMode(snapshot AIAgentClientSnapshot, preserveSubscribers bool) error {
+func (s *DevelopmentAIAgentClientStore) restoreSnapshotWithSubscriberMode(snapshot AIAgentClientSnapshot, preserveSubscribers bool, cloneThread func(AIAgentTaskThreadRecord) AIAgentTaskThreadRecord) error {
 	if snapshot.SchemaVersion != AIAgentClientPersistenceSchemaVersion {
 		return fmt.Errorf("unsupported ai agent client snapshot schema_version %q", snapshot.SchemaVersion)
 	}
@@ -443,7 +443,7 @@ func (s *DevelopmentAIAgentClientStore) restoreSnapshotWithSubscriberMode(snapsh
 		}
 		copied := make([]AIAgentTaskThreadRecord, len(threads))
 		for i, thread := range threads {
-			copied[i] = copyTaskThread(thread)
+			copied[i] = cloneThread(thread)
 		}
 		taskThreads[taskID] = copied
 	}
