@@ -11,6 +11,9 @@ func (s Server) deliverCommentInvocationStages(ctx context.Context, principal Au
 	if found {
 		return response, withFailureStage("receipt_context", s.ensureCommentInvocationContext(ctx, request.commentInvocation, response.AssignmentID))
 	}
+	if response, found, err := s.restoreDurableCommentPublication(ctx, principal, evidence, request); found || err != nil {
+		return response, withFailureStage("publication_retry", err)
+	}
 	composed, err := s.assignRequestFromAIAgentClientTaskResult(ctx, principal, "", evidence.TaskID, request)
 	if err != nil {
 		return AIAgentTaskActionResponse{}, withFailureStage("compose", err)

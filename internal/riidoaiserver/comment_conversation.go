@@ -12,24 +12,7 @@ var errCommentConversationBusy = fmt.Errorf("%w: conversation execution is still
 // The root is supplied only by the authenticated comment evidence service.
 // A triggering reply is a message identity, never a new conversation identity.
 func (s Server) prepareCommentConversation(ctx context.Context, principal AuthorizationResult, evidence verifiedCommentDelivery, publication *AssignAIAgentTaskRequest, req *AssignRequest, owner string) error {
-	root := strings.TrimSpace(evidence.RootCommentID)
-	if root == "" {
-		root = evidence.CommentID
-	} // Rolling compatibility with old evidence services.
-	publication.conversationID = "comment:" + root
-	if evidence.directConversationID != "" {
-		publication.conversationID = evidence.directConversationID
-		if call := publication.commentInvocation; call != nil {
-			publication.parentThreadID = call.OriginThreadID
-		}
-	}
-	publication.sourceMessageObservedAt = evidence.CommentCreatedAt
-	for _, message := range evidence.ConversationMessages {
-		if message.ID == evidence.CommentID && publication.sourceMessageObservedAt.IsZero() {
-			publication.sourceMessageObservedAt = message.CreatedAt
-			break
-		}
-	}
+	bindCommentConversationSource(evidence, publication)
 	history, err := s.commentConversationHistory(ctx, principal, evidence, publication)
 	if err != nil {
 		return err
