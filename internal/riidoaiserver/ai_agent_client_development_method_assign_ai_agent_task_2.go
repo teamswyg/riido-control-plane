@@ -44,6 +44,7 @@ func (s *DevelopmentAIAgentClientStore) assignAIAgentTask(ctx context.Context, p
 	}
 	s.assignTaskAgentMemberLocked(taskID, agent)
 	if thread, ok := s.activeTaskThreadForAgentLocked(taskID, agent.AgentID); ok && canReuseActiveTaskThreadForAssignment(thread, req.AssignmentID) {
+		s.releasePendingCommentThreadLinkLocked(req.AssignmentID)
 		return s.rememberTaskRequestReceiptLocked(receiptKey, req.cliExecution, actionResponseFromThread(thread, principal.WorkspaceID)), nil
 	}
 	if stopExistingTaskThreads {
@@ -104,6 +105,7 @@ func (s *DevelopmentAIAgentClientStore) assignAIAgentTask(ctx context.Context, p
 
 	s.appendAgentTaskActionEvent(response)
 	s.appendTaskNotificationLocked(TaskEvent{EventID: "started:" + response.AssignmentID, AssignmentID: response.AssignmentID, TaskID: taskID, AgentID: response.AgentID, WorkspaceID: principal.WorkspaceID, CreatedBy: principal.PrincipalID, At: time.Now().UTC()}, response)
+	s.releasePendingCommentThreadLinkLocked(req.AssignmentID)
 	s.rememberTaskRequestReceiptLocked(receiptKey, req.cliExecution, response)
 	return clientVisibleQueuedActionResponse(response), nil
 }

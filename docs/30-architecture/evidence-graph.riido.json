@@ -31151,6 +31151,90 @@
       ],
       "decision": "Require the production Monolith origin and reject a missing setting or the AI server origin. The valid task fixtures and the mismatch test cover the deployment check. Existing-device sign-in still requires an independent staging check. Runtime policy and Agent read routes are unchanged.",
       "next_loop": "closed_loop_candidate"
+    },
+    {
+      "id": "comment_thread_link_before_start_9389",
+      "observation": "RIID-9389: an Agent invoked from a comment appeared as a separate top-level comment for over a minute. Delivery starts the durable execution before it stores the comment link; a runtime start event that wins that gap creates a thread without the conversation, and a timed-out link publication leaves it outside until the outbox retry repairs it. The runtime-before-publication regression reproduces a thread whose conversation is its own thread ID.",
+      "hypothesis": "The comment execution's assignment ID is derived from its request before it starts. Registering a pending link under that ID first lets an early runtime event create its thread inside the comment conversation. Publication then completes the requester message, requester and membership exactly once and clears the link; the existing outbox repair remains the fallback for unregistered or older executions.",
+      "claims": [
+        "ambiguous_task_context_must_ask_before_work",
+        "onboarding_completion_must_be_durable_and_idempotent",
+        "desktop_presence_must_observe_committed_account_connections",
+        "execution_coverage_must_fence_installation_permission"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_thread_link.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_thread_link_server.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_delivery_assignment.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_conversation.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_publication_runtime_thread.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_assignment_event_thread.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_method_assign_ai_agent_task_2.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_type_development_ai_agent_client_store.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistence.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot_split.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot_split_encode.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot_split_unmarshal.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_thread_link_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_publication_runtime_fixture_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_publication_timeout_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Pending links persist in a new optional AI Agent client snapshot part, so a restarted or different API instance still links the early event; older instances skip the unknown part and fall back to the existing retry repair. Links are scoped to task and agent, released when the execution does not start under the registered ID, and pruned after 24 hours. A retry ignores its own already-linked execution when choosing the previous turn. No contract, permission, provider or cancellation rule changes; staging verification remains a separate check.",
+      "next_loop": "ai_thread_history"
     }
   ],
   "loop": {

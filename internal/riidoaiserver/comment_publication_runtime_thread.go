@@ -9,11 +9,16 @@ func (s *DevelopmentAIAgentClientStore) restoreRuntimeThreadCommentPublicationLo
 	thread AIAgentTaskThreadRecord,
 	req AssignAIAgentTaskRequest,
 ) AIAgentTaskThreadRecord {
+	unlinked := thread.SourceCommentID == "" && thread.SourceMessageID == "" &&
+		(thread.ConversationID == "" || thread.ConversationID == thread.ThreadID)
 	if req.commentInvocation == nil || req.conversationID == "" || req.SourceCommentID == "" ||
-		thread.RunID != "run-"+req.AssignmentID || thread.SourceCommentID != "" ||
-		thread.SourceMessageID != "" || (thread.ConversationID != "" && thread.ConversationID != thread.ThreadID) {
+		thread.RunID != "run-"+req.AssignmentID ||
+		(!unlinked && !s.pendingCommentThreadLinkPublishesLocked(thread, req)) {
 		return thread
 	}
+	// An early runtime event may have linked the thread already; the publication
+	// still owes its requester, source message and membership exactly once.
+	s.releasePendingCommentThreadLinkLocked(req.AssignmentID)
 	s.adoptLegacyCommentConversationsLocked(thread.TaskID, req)
 	thread.ConversationID = req.conversationID
 	thread.SourceCommentID = req.SourceCommentID

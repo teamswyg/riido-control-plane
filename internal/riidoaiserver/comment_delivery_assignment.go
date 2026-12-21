@@ -39,10 +39,18 @@ func (s Server) deliverCommentInvocationStages(ctx context.Context, principal Au
 			return AIAgentTaskActionResponse{}, withFailureStage("inherit_context", err)
 		}
 	}
+	linkID, err := s.registerCommentThreadLink(ctx, evidence.TaskID, composed.Request, request)
+	if err != nil {
+		return AIAgentTaskActionResponse{}, withFailureStage("thread_link", err)
+	}
 	creationContext, creationReceipt := withTaskAgentCreationReceipt(ctx)
 	assignment, err := s.assignment.AssignTaskAdditive(creationContext, evidence.TaskID, composed.Request)
 	if err != nil {
+		s.releaseCommentThreadLink(ctx, linkID)
 		return AIAgentTaskActionResponse{}, withFailureStage("assign", err)
+	}
+	if linkID != assignment.ID {
+		s.releaseCommentThreadLink(ctx, linkID)
 	}
 	request.AssignmentID, request.durableState = assignment.ID, assignmentClientResponseDurableState(assignment)
 	if owner, ok := s.assignment.(interface{ taskAgentGenerationSupported() bool }); ok && owner.taskAgentGenerationSupported() && assignmentSequence(assignment.ID) == 0 {

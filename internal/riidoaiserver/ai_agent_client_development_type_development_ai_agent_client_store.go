@@ -8,6 +8,7 @@ type DevelopmentAIAgentClientStore struct {
 	onboardingCreateMu          sync.Mutex
 	onboardingAgentCreates      map[string]onboardingAgentCreateReceipt
 	taskRequestReceipts         map[string]taskRequestReceipt
+	pendingCommentThreadLinks   map[string]pendingCommentThreadLink
 	mu                          sync.Mutex
 	executionCoverageEnrollment bool
 	executionCoverageAtomic     bool

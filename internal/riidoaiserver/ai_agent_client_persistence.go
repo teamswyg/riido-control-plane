@@ -26,6 +26,7 @@ type AIAgentClientSnapshotStore interface {
 type AIAgentClientSnapshot struct {
 	OnboardingAgentCreates      map[string]onboardingAgentCreateReceipt      `json:"onboarding_agent_creates,omitempty"`
 	TaskRequestReceipts         map[string]taskRequestReceipt                `json:"task_request_receipts,omitempty"`
+	PendingCommentThreadLinks   map[string]pendingCommentThreadLink          `json:"pending_comment_thread_links,omitempty"`
 	Version                     int64                                        `json:"version,omitempty"`
 	ExpectedVersion             int64                                        `json:"-"`
 	SchemaVersion               string                                       `json:"schema_version"`
@@ -320,6 +321,7 @@ func (s *DevelopmentAIAgentClientStore) snapshot(savedAt time.Time) (AIAgentClie
 		Fixtures:                    copyAgentOnboardingFixtures(s.fixtures),
 		TaskThreads:                 taskThreads,
 		TaskRequestReceipts:         cloneTaskRequestReceipts(s.taskRequestReceipts),
+		PendingCommentThreadLinks:   clonePendingCommentThreadLinks(s.pendingCommentThreadLinks),
 		OnboardingAgentCreates:      cloneOnboardingAgentCreates(s.onboardingAgentCreates),
 		OnboardingCreatedIDs:        onboardingCreatedAgentIDsSnapshot(s.onboardingCreated),
 		OnboardingCompletions:       cloneOnboardingCompletedTasks(s.onboardingCompletions),
@@ -481,6 +483,7 @@ func (s *DevelopmentAIAgentClientStore) restoreSnapshotWithSubscriberMode(snapsh
 	s.ensureOnboardingFixtureColorsLocked()
 	s.taskThreads = taskThreads
 	s.taskRequestReceipts = cloneTaskRequestReceipts(snapshot.TaskRequestReceipts)
+	s.pendingCommentThreadLinks = clonePendingCommentThreadLinks(snapshot.PendingCommentThreadLinks)
 	s.onboardingAgentCreates = cloneOnboardingAgentCreates(snapshot.OnboardingAgentCreates)
 	s.onboardingCreated = onboardingCreatedAgentsFromSnapshot(snapshot.OnboardingCreatedIDs)
 	backfillOnboardingCreatedFromFixtureTmpColor(s.onboardingCreated, agents)

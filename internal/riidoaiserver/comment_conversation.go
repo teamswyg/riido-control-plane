@@ -34,10 +34,14 @@ func (s Server) prepareCommentConversation(ctx context.Context, principal Author
 	if err != nil {
 		return err
 	}
+	// A retry may find this request's own execution already linked to the
+	// conversation; it is neither a previous turn nor a parent.
+	ownAssignmentID := commentRequestAssignmentID(evidence.TaskID, *req)
 	var previous *AIAgentTaskThreadHistoryRecord
 	for i := range history.Threads {
 		row := &history.Threads[i]
-		if row.TaskID != evidence.TaskID || row.ConversationID != publication.conversationID {
+		if row.TaskID != evidence.TaskID || row.ConversationID != publication.conversationID ||
+			(ownAssignmentID != "" && row.AssignmentID == ownAssignmentID) {
 			continue
 		}
 		if publication.parentThreadID == "" {

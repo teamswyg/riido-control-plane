@@ -1,0 +1,45 @@
+package riidoaiserver
+
+import (
+	"context"
+	"log"
+	"strings"
+)
+
+// registerCommentThreadLink records the comment conversation under the
+// execution's precomputed assignment ID before the execution can emit events.
+// It returns the registered ID, or "" when the request has no stable ID.
+func (s Server) registerCommentThreadLink(ctx context.Context, taskID string, assign AssignRequest, publication AssignAIAgentTaskRequest) (string, error) {
+	registry, ok := s.aiAgent.(commentThreadLinkRegistry)
+	assignmentID := commentRequestAssignmentID(taskID, assign)
+	if !ok || assignmentID == "" {
+		return "", nil
+	}
+	if err := registry.RegisterCommentThreadLink(ctx, taskID, assignmentID, publication); err != nil {
+		return "", err
+	}
+	return assignmentID, nil
+}
+
+// releaseCommentThreadLink drops a link whose execution did not start under it.
+// A failed release is logged and left to the link's TTL.
+func (s Server) releaseCommentThreadLink(ctx context.Context, assignmentID string) {
+	registry, ok := s.aiAgent.(commentThreadLinkRegistry)
+	if !ok || assignmentID == "" {
+		return
+	}
+	if err := registry.ReleaseCommentThreadLink(context.WithoutCancel(ctx), assignmentID); err != nil {
+		log.Printf("event=comment_thread_link_release_failed failure_kind=%q error_type=%T", failureKind(ctx, err), err)
+	}
+}
+
+// commentRequestAssignmentID is the durable ID the assignment store derives for
+// an identified request, or "" when the request has no request ID.
+func commentRequestAssignmentID(taskID string, assign AssignRequest) string {
+	assign.RequestID = strings.TrimSpace(assign.RequestID)
+	assign.AgentID = strings.TrimSpace(assign.AgentID)
+	if assign.RequestID == "" {
+		return ""
+	}
+	return identifiedAssignmentID(strings.TrimSpace(taskID), assign)
+}
