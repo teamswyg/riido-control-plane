@@ -16,7 +16,7 @@ func (s *PersistentAIAgentClientStore) nativeAgentReadView(ctx context.Context, 
 		return nil, 0, true, errAIAgentSnapshotConflict
 	}
 	view := NewDevelopmentAIAgentClientStore()
-	if err := view.restoreSnapshot(snapshot); err != nil {
+	if err := view.restoreAgentReadSnapshot(snapshot, kind); err != nil {
 		return nil, 0, true, err
 	}
 	if view.repairStaleActiveTaskThreads(s.snapshotNow().UTC()) {
