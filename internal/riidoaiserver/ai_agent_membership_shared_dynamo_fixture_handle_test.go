@@ -37,6 +37,7 @@ func (f *membershipSharedDynamoFixture) handle(t *testing.T, w http.ResponseWrit
 	}
 	f.mu.Lock()
 	receiptHook, ownedReadHook, recoveryHook := f.beforeReceiptQuery, f.beforeOwnedSnapshotRead, f.beforePublicationRecovery
+	connectionHook := f.beforeConnectionCommit
 	generationHook := f.beforeGenerationRead
 	fullSnapshotHook := f.beforeSnapshotRead
 	f.mu.Unlock()
@@ -52,6 +53,14 @@ func (f *membershipSharedDynamoFixture) handle(t *testing.T, w http.ResponseWrit
 	if r.Header.Get("X-Amz-Target") == dynamoDBSnapshotTransactGetTarget &&
 		len(p.TransactItems) > 0 && p.TransactItems[0].Get != nil && p.TransactItems[0].Get.Key["pk"]["S"] == dynamoDBAIAgentClientSnapshotPK && fullSnapshotHook != nil {
 		fullSnapshotHook()
+	}
+	if r.Header.Get("X-Amz-Target") == dynamoDBTransactWriteTarget && connectionHook != nil {
+		for _, action := range p.TransactItems {
+			if action.Put != nil && action.Put.ConditionExpression == deviceConnectionCondition {
+				connectionHook()
+				break
+			}
+		}
 	}
 	if r.Header.Get("X-Amz-Target") == dynamoDBTransactWriteTarget && recoveryHook != nil {
 		for _, action := range p.TransactItems {

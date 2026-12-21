@@ -45,7 +45,9 @@ func (s *DevelopmentAIAgentClientStore) upsertDeviceConnectionGrantLocked(device
 			ConnectedAt: now.UTC(),
 		}
 	}
-	grant.LastSeenAt = now.UTC()
+	if now.After(grant.LastSeenAt) {
+		grant.LastSeenAt = now.UTC()
+	}
 	deviceGrants[key] = grant
 	return grant
 }

@@ -7,6 +7,11 @@ func (s *PersistentAIAgentClientStore) ConnectAIAgentDevice(ctx context.Context,
 		return DeviceRecord{}, err
 	}
 	defer s.operationMu.Unlock()
+	if device, handled, err := s.connectDeviceDelta(ctx, principal, func(view *DevelopmentAIAgentClientStore) (DeviceRecord, error) {
+		return view.ConnectAIAgentDevice(ctx, principal, machineID)
+	}); handled {
+		return device, err
+	}
 	if err := s.reloadSnapshot(ctx); err != nil {
 		return DeviceRecord{}, err
 	}

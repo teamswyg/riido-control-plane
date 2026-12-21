@@ -13,6 +13,7 @@ type membershipSharedDynamoFixture struct {
 	mu                        sync.Mutex
 	items                     map[string]map[string]map[string]string
 	server                    *httptest.Server
+	beforeConnectionCommit    func()
 	beforeScopedCommit        func(AIAgentClientSnapshot)
 	beforeReceiptQuery        func()
 	beforeGenerationRead      func()
