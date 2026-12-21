@@ -1,7 +1,6 @@
 package riidoaiserver
 
 import (
-	"context"
 	"testing"
 	"time"
 
@@ -17,6 +16,9 @@ func TestToolApprovalQuestionReplacesPreviousRunMessage(t *testing.T) {
 		{name: "approval", reason: assignmentcontract.ConfirmationApprovalRequired, question: "Allow Riido to update this task body?", want: "Allow Riido to update this task body?"},
 		{name: "answer", reason: assignmentcontract.ConfirmationAnswerRequired, question: "Which task should I update?", want: "Which task should I update?"},
 		{name: "empty", reason: assignmentcontract.ConfirmationApprovalRequired, want: "previous result"},
+		{name: "blank approval", reason: assignmentcontract.ConfirmationApprovalRequired, question: " \n\t ", want: "previous result"},
+		{name: "blank answer", reason: assignmentcontract.ConfirmationAnswerRequired, question: " \n\t ", want: "previous result"},
+		{name: "padded answer", reason: assignmentcontract.ConfirmationAnswerRequired, question: " \nWhich date should appear on the brochure?\t ", want: "Which date should appear on the brochure?"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			store := NewDevelopmentAIAgentClientStore()
@@ -25,6 +27,10 @@ func TestToolApprovalQuestionReplacesPreviousRunMessage(t *testing.T) {
 				ThreadID: "thread", TaskID: "task", AgentID: "agent", AssignmentID: "assignment", RunID: "run",
 				WorkStatus: AgentWorkStatusRunning, AssignmentState: AgentAssignmentStateRunning, Message: "previous result",
 			}}
+			principal := AuthorizationResult{PrincipalID: "viewer", WorkspaceID: "workspace"}
+			if _, err := store.ListAIAgentTaskThreadHistory(t.Context(), principal, "task"); err != nil {
+				t.Fatal(err)
+			}
 			event := TaskEvent{
 				EventID: "approval-event", Seq: 1, TaskID: "task",
 				AssignmentID: "assignment", AgentID: "agent",
@@ -33,7 +39,7 @@ func TestToolApprovalQuestionReplacesPreviousRunMessage(t *testing.T) {
 				ConfirmationReason: tc.reason,
 				Message:            tc.question, At: time.Now().UTC(),
 			}
-			if err := store.RecordAIAgentAssignmentEvent(context.Background(), "agent", AgentEventRequest{}, event); err != nil {
+			if err := store.RecordAIAgentAssignmentEvent(t.Context(), "agent", AgentEventRequest{}, event); err != nil {
 				t.Fatal(err)
 			}
 			thread := store.taskThreads["task"][0]
@@ -46,7 +52,7 @@ func TestToolApprovalQuestionReplacesPreviousRunMessage(t *testing.T) {
 			if thread.ResultMessage != "" {
 				t.Fatal("approval question became a terminal result")
 			}
-			history, err := store.ListAIAgentTaskThreads(context.Background(), AuthorizationResult{PrincipalID: "viewer", WorkspaceID: "workspace"}, "task")
+			history, err := store.ListAIAgentTaskThreads(t.Context(), principal, "task")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -54,20 +60,7 @@ func TestToolApprovalQuestionReplacesPreviousRunMessage(t *testing.T) {
 				history.Threads[0].WorkStatus != AgentWorkStatusWaitingForUser {
 				t.Fatalf("refreshed approval history = %+v", history.Threads)
 			}
-			for _, entry := range store.events {
-				if entry.EventType != AgentClientEventWorkStatusChanged {
-					continue
-				}
-				status := entry.Payload.(AgentWorkStatusChangedEvent)
-				if status.TaskID != event.TaskID || status.ThreadID != thread.ThreadID {
-					continue
-				}
-				if status.WorkStatus != AgentWorkStatusWaitingForUser || status.AssignmentID != event.AssignmentID || status.RunID != thread.RunID {
-					t.Fatalf("approval stream status = %+v", status)
-				}
-				return
-			}
-			t.Fatal("approval status was not published")
+			assertToolApprovalHistoryAndStream(t, store, principal, event, thread, tc.want)
 		})
 	}
 }

@@ -6,7 +6,28 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	assignmentcontract "github.com/teamswyg/riido-contracts/assignment"
 )
+
+func TestHTTPAIAgentAssignmentPreservesRuntimeQuestionInV3History(t *testing.T) {
+	for _, endpoint := range []string{"agent-assignments", "assignment"} {
+		t.Run(endpoint, func(t *testing.T) {
+			for _, tc := range []struct {
+				name   string
+				reason assignmentcontract.ConfirmationReason
+			}{
+				{name: "needs_input"},
+				{name: "answer_required", reason: assignmentcontract.ConfirmationAnswerRequired},
+				{name: "approval_required", reason: assignmentcontract.ConfirmationApprovalRequired},
+			} {
+				t.Run(tc.name, func(t *testing.T) {
+					assertHTTPAssignmentQuestion(t, endpoint, tc.reason)
+				})
+			}
+		})
+	}
+}
 
 func TestHTTPAIAgentAssignmentExecutesWithoutIntentGate(t *testing.T) {
 	handler, assignmentStore := newIntentGateHTTPTestServer(t)
