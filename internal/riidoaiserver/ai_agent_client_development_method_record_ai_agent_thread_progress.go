@@ -28,7 +28,7 @@ func (s *DevelopmentAIAgentClientStore) RecordAIAgentThreadProgress(ctx context.
 	}
 	if active, ok := s.rawActiveTaskThreadForAgentLocked(input.Request.TaskID, input.AgentID); ok &&
 		active.ThreadID != input.Request.ThreadID &&
-		input.GeneratedThreadID {
+		input.GeneratedThreadID && !s.ownsPendingCommentThreadLinkLocked(input.Request.TaskID, input.AgentID, input.Request.AssignmentID) {
 		input.Request.ThreadID = active.ThreadID
 	}
 	if existing, ok := s.rawTaskThreadByIDLocked(input.Request.TaskID, input.Request.ThreadID); ok &&

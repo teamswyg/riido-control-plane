@@ -41,4 +41,8 @@ func TestCommentThreadLinkPruneKeepsConsumedLinks(t *testing.T) {
 	if _, kept := store.pendingCommentThreadLinks["asn-consumed"]; !kept {
 		t.Fatal("prune dropped a link whose publication is still owed")
 	}
+	store.prunePendingCommentThreadLinksLocked(time.Now().Add(pendingCommentThreadLinkConsumedTTL + time.Hour))
+	if _, kept := store.pendingCommentThreadLinks["asn-consumed"]; kept {
+		t.Fatal("a publication that never finishes kept its link forever")
+	}
 }

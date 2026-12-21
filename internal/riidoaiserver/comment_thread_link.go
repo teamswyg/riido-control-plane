@@ -6,8 +6,6 @@ import (
 	"time"
 )
 
-const pendingCommentThreadLinkTTL = 24 * time.Hour // bounds links never published
-
 // A comment execution's assignment ID is derived from its request before it
 // starts. Registering the comment link first lets a runtime event that arrives
 // before publication create its thread inside the comment conversation.

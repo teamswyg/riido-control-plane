@@ -1,7 +1,5 @@
 package riidoaiserver
 
-import "time"
-
 func (s *DevelopmentAIAgentClientStore) releasePendingCommentThreadLinkLocked(assignmentID string) {
 	delete(s.pendingCommentThreadLinks, assignmentID)
 }
@@ -16,12 +14,11 @@ func (s *DevelopmentAIAgentClientStore) releaseReplayedCommentThreadLinkLocked(a
 
 // prunePendingCommentThreadLinksLocked drops only links no thread consumed: a
 // linked thread still owes its publication, which the link marks as unfinished.
-func (s *DevelopmentAIAgentClientStore) prunePendingCommentThreadLinksLocked(now time.Time) {
-	for id, link := range s.pendingCommentThreadLinks {
-		if _, consumed := s.taskThreadForAssignmentLocked(link.TaskID, link.AgentID, id); !consumed && now.Sub(link.RegisteredAt) > pendingCommentThreadLinkTTL {
-			delete(s.pendingCommentThreadLinks, id)
-		}
-	}
+// ownsPendingCommentThreadLinkLocked reports that an exact assignment has its
+// own registered comment, so its first update must not reuse another thread.
+func (s *DevelopmentAIAgentClientStore) ownsPendingCommentThreadLinkLocked(taskID, agentID, assignmentID string) bool {
+	_, ok := s.pendingCommentThreadLinkLocked(AIAgentTaskThreadRecord{TaskID: taskID, AgentID: agentID, AssignmentID: assignmentID})
+	return ok
 }
 
 func (s *DevelopmentAIAgentClientStore) pendingCommentThreadLinkLocked(thread AIAgentTaskThreadRecord) (pendingCommentThreadLink, bool) {

@@ -16,3 +16,11 @@ func retryOnSnapshotConflict(step func() error) error {
 		}
 	}
 }
+
+// requireSnapshotReload discards a projection whose save failed for any reason,
+// so the next operation starts from the committed snapshot.
+func (s *PersistentAIAgentClientStore) requireSnapshotReload() {
+	s.snapshotReloadMu.Lock()
+	s.snapshotReloadRequired = true
+	s.snapshotReloadMu.Unlock()
+}

@@ -20,6 +20,9 @@ func (s *PersistentAIAgentClientStore) RecordAIAgentThreadProgress(ctx context.C
 		if response, stepErr = s.DevelopmentAIAgentClientStore.RecordAIAgentThreadProgress(attemptCtx, agentID, req); stepErr == nil && response.AcceptedLines > 0 {
 			stepErr = s.saveSnapshot(ctx)
 		}
+		if stepErr != nil && response.AcceptedLines > 0 {
+			s.requireSnapshotReload() // A retry must deduplicate against committed lines.
+		}
 		s.settleStagedClientEvents(staged, stepErr == nil)
 		return stepErr
 	})

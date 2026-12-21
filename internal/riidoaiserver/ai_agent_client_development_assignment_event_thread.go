@@ -4,7 +4,7 @@ import "time"
 
 func (s *DevelopmentAIAgentClientStore) assignmentEventThreadLocked(input assignmentEventInput) (AIAgentTaskThreadRecord, bool) {
 	thread, ok := s.taskThreadForAssignmentLocked(input.TaskID, input.AgentID, input.AssignmentID)
-	if !ok {
+	if !ok && !s.ownsPendingCommentThreadLinkLocked(input.TaskID, input.AgentID, input.AssignmentID) {
 		thread, ok = s.activeTaskThreadForAgentLocked(input.TaskID, input.AgentID)
 	}
 	if ok {
