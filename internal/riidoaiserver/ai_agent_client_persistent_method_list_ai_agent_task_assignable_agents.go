@@ -8,7 +8,9 @@ func (s *PersistentAIAgentClientStore) ListAIAgentTaskAssignableAgents(ctx conte
 		return AgentClientListResponse{}, err
 	}
 	if view != nil {
-		return view.ListAIAgentTaskAssignableAgents(ctx, principal, taskID)
+		result, err := view.ListAIAgentTaskAssignableAgents(ctx, principal, taskID)
+		result.runtimeView = view
+		return result, err
 	}
 	if err := s.lockOperationContext(ctx); err != nil {
 		return AgentClientListResponse{}, err

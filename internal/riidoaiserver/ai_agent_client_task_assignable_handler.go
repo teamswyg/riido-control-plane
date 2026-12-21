@@ -18,6 +18,6 @@ func (s Server) handleAIAgentClientTaskAssignableAgents(w http.ResponseWriter, r
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	response.Agents = s.runtimeBoundAssignableAgents(response.Agents)
+	response.Agents = s.runtimeBoundAssignableAgents(response)
 	writeJSON(w, http.StatusOK, response)
 }
