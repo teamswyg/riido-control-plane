@@ -3,7 +3,9 @@ package riidoaiserver
 import "context"
 
 func (s *PersistentAIAgentClientStore) RecordAIAgentThreadProgress(ctx context.Context, agentID string, req AgentThreadProgressBatchRequest) (AgentThreadProgressBatchResponse, error) {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return AgentThreadProgressBatchResponse{}, err
+	}
 	defer s.operationMu.Unlock()
 	if err := s.reloadSnapshot(ctx); err != nil {
 		return AgentThreadProgressBatchResponse{}, err

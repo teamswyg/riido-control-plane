@@ -6,8 +6,15 @@ import (
 )
 
 func (s *PersistentAIAgentClientStore) ConnectAIAgentDeviceWithCredential(ctx context.Context, principal AuthorizationResult, deviceID, secret string) (DeviceRecord, error) {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return DeviceRecord{}, err
+	}
 	defer s.operationMu.Unlock()
+	if device, handled, err := s.connectDeviceDelta(ctx, principal, func(view *DevelopmentAIAgentClientStore) (DeviceRecord, error) {
+		return view.ConnectAIAgentDeviceWithCredential(ctx, principal, deviceID, secret)
+	}); handled {
+		return device, err
+	}
 	if err := s.reloadSnapshot(ctx); err != nil {
 		return DeviceRecord{}, err
 	}

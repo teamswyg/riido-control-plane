@@ -32,7 +32,7 @@ func (s *PersistentAIAgentClientStore) mutateCommentThreadLink(ctx context.Conte
 			return err
 		}
 		err := s.saveSnapshot(ctx)
-		if err == nil || attempt == 3 || !(errors.Is(err, errTaskAgentSnapshotChanged) || errors.Is(err, errAIAgentSnapshotConflict)) {
+		if err == nil || attempt == 3 || !errors.Is(err, errTaskAgentSnapshotChanged) && !errors.Is(err, errAIAgentSnapshotConflict) {
 			return err
 		}
 	}

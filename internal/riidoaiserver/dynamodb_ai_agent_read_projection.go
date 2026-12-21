@@ -5,6 +5,7 @@ import (
 	"time"
 )
 
+// Roster task rows are immutable until copied by restoreAgentReadSnapshot.
 func (s *DynamoDBAIAgentClientSnapshot) loadReadProjection(ctx context.Context, kind aiAgentReadProjection) (snapshot AIAgentClientSnapshot, ok bool, err error) {
 	started := time.Now()
 	var bytes int64
@@ -39,7 +40,11 @@ func (s *DynamoDBAIAgentClientSnapshot) loadReadProjection(ctx context.Context, 
 		return s.loadReadOnlySnapshot(context.WithValue(ctx, aiAgentReadPartsContextKey{}, []string(nil)))
 	}
 	decodeStarted := time.Now()
-	snapshot, bytes, err = decodeAgentReadProjection(items, parts)
+	var cache *rosterThreadCache
+	if isRosterRead(kind) {
+		cache = &s.rosterThreads
+	}
+	snapshot, bytes, err = decodeAgentReadProjection(ctx, items, parts, cache)
 	recordWorkspaceProfileSnapshotStage(ctx, "snapshot_decode", time.Since(decodeStarted))
 	return snapshot, err == nil, err
 }

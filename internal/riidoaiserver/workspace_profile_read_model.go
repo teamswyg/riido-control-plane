@@ -18,7 +18,7 @@ func (s *PersistentAIAgentClientStore) workspaceProfileReadModel(ctx context.Con
 	}
 	view := NewDevelopmentAIAgentClientStore()
 	started = time.Now()
-	err = view.restoreSnapshot(snapshot)
+	err = view.restoreAgentReadSnapshot(snapshot, agentReadProfiles)
 	recordWorkspaceProfileSnapshotStage(ctx, "snapshot_restore", time.Since(started))
 	if err != nil {
 		return nil, err

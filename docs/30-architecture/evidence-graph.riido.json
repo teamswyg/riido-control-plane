@@ -20,6 +20,102 @@
   ],
   "chains": [
     {
+      "id": "agent_roster_cross_replica_reconnect",
+      "observation": "A replica with an older local heartbeat could omit a live agent or reject its assignment. Reconnecting a desktop also loaded unrelated task history while roster requests repeatedly decoded the same threads.",
+      "hypothesis": "Checking the selected runtime against fresh, identity-matched observations should preserve eligibility across replicas. Isolating connection writes and reusing verified task rows should reduce repeated processing during reconnects.",
+      "claims": [
+        "agent_runtime_binding_must_preserve_identity_and_visibility_contract",
+        "desktop_presence_must_observe_committed_account_connections",
+        "control_plane_performance_hot_paths_must_emit_evidence",
+        "thread_history_must_keep_user_followups"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_assignable_runtime_filter.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_native_read_view.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_runtime_presence_merge.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_runtime_presence_batch.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/device_connection_delta.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_device_connection_write.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_roster_thread_cache.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_roster_restore.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistent_method_assign_ai_agent_task.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_runtime_replica_load_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_runtime_offline_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_runtime_recovery_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_runtime_presence_batch_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/device_connection_conflict_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/device_connection_delta_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_request_cancellation_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_roster_thread_cache_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_roster_projection_benchmark_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Recheck the current device and daemon identity on selection, assignment and stale-run recovery. Fence connection writes with the committed version and manifest. Only reuse verified thread data and copy it before repair. Measure production CPU and picker success separately after rollout.",
+      "next_loop": "ai_agent_load_harness"
+    },
+    {
       "id": "reply_after_provider_sign_in_9350",
       "observation": "RIID-9350: after a provider sign-in failure and re-login, a reply in the same thread returned 'native session unavailable; start a new conversation explicitly' because the failed run never pinned a provider session, so the user had to post a new comment.",
       "hypothesis": "A provider that rejected the sign-in never ran the request; treating that failure like the existing confirmed pre-start failures lets the requester's reply start one linked execution in the same conversation.",

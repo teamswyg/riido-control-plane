@@ -5,7 +5,9 @@ import (
 )
 
 func (s *PersistentAIAgentClientStore) observeTaskAgentMembershipRemoval(ctx context.Context, principal AuthorizationResult, taskID, agentID string) (AIAgentTaskThreadCollectionResponse, *taskAgentMembershipRemovalFence, error) {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return AIAgentTaskThreadCollectionResponse{}, nil, err
+	}
 	defer s.operationMu.Unlock()
 	if err := s.forceReloadMembershipSnapshot(ctx); err != nil {
 		return AIAgentTaskThreadCollectionResponse{}, nil, err

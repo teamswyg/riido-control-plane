@@ -127,7 +127,9 @@ func (s *DevelopmentAIAgentClientStore) MutateTaskMessageReaction(ctx context.Co
 }
 
 func (s *PersistentAIAgentClientStore) MutateTaskMessageReaction(ctx context.Context, principal AuthorizationResult, taskID, threadID, messageID, emoji string, remove bool) (AIAgentTaskThreadMessageReactionsResponse, error) {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return AIAgentTaskThreadMessageReactionsResponse{}, err
+	}
 	defer s.operationMu.Unlock()
 	if err := s.reloadSnapshot(ctx); err != nil {
 		return AIAgentTaskThreadMessageReactionsResponse{}, err

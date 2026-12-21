@@ -11,61 +11,41 @@ func (s *DynamoDBAIAgentClientSnapshot) mergeRuntimePresence(ctx context.Context
 	for _, device := range view.visibleDevicesLocked(principal) {
 		visible[device.DeviceID] = true
 	}
-	expected := []agentRuntimePresence{}
-	for _, daemon := range view.daemons {
+	expected := map[string]agentRuntimePresence{}
+	var keys []string
+	reliable := true
+	for key, daemon := range view.daemons {
 		if !visible[daemon.DeviceID] || daemon.Availability != DaemonAvailabilityOnline {
 			continue
 		}
 		if record, ok := view.runtimePresenceLocked(daemon); ok {
-			expected = append(expected, record)
+			expected[key] = record
+			keys = append(keys, record.Key)
 		} else {
-			view.mu.Unlock()
-			return false
+			reliable = false
 		}
 	}
 	view.mu.Unlock()
-	reliable := true
-	for _, identity := range expected {
-		record, found, err := s.loadRuntimePresence(ctx, identity.Key)
-		if err != nil || !found || record.Fingerprint != identity.Fingerprint || record.ObservedAt.IsZero() || now.Sub(record.ObservedAt) > runtimePresenceFreshness || record.ObservedAt.After(now.Add(5*time.Second)) {
+	records := s.loadRuntimePresences(ctx, keys)
+	view.mu.Lock()
+	defer view.mu.Unlock()
+	for key, identity := range expected {
+		record, found := records[identity.Key]
+		if !found || record.Fingerprint != identity.Fingerprint || record.ObservedAt.IsZero() || now.Sub(record.ObservedAt) > runtimePresenceFreshness || record.ObservedAt.After(now.Add(5*time.Second)) {
 			reliable = false
 			continue
 		}
-		view.mu.Lock()
-		view.applyRuntimePresenceLocked(record)
-		view.mu.Unlock()
-	}
-	return reliable
-}
-
-func (s *DevelopmentAIAgentClientStore) applyRuntimePresenceLocked(record agentRuntimePresence) {
-	for key, daemon := range s.daemons {
-		expected, ok := s.runtimePresenceLocked(daemon)
-		if !ok || expected.Key != record.Key || expected.Fingerprint != record.Fingerprint {
+		daemon, found := view.daemons[key]
+		if !found || daemon.Availability != DaemonAvailabilityOnline {
+			reliable = false
 			continue
 		}
-		if record.ObservedAt.After(daemon.LastSeenAt) {
-			daemon.LastSeenAt, daemon.UptimeSeconds = record.ObservedAt, record.UptimeSeconds
-			s.daemons[key] = daemon
+		current, ok := view.runtimePresenceLocked(daemon)
+		if !ok || current.Key != record.Key || current.Fingerprint != record.Fingerprint {
+			reliable = false
+			continue
 		}
-		for i := range s.devices {
-			device := &s.devices[i]
-			if device.DeviceID != daemon.DeviceID {
-				continue
-			}
-			if record.ObservedAt.After(device.DaemonLastSeenAt) {
-				device.DaemonLastSeenAt = record.ObservedAt
-			}
-			for j := range device.Runtimes {
-				runtime := &device.Runtimes[j]
-				if runtime.DaemonID != daemon.DaemonID || runtime.DaemonProfile != daemon.Profile {
-					continue
-				}
-				observed, ok := record.RuntimeDetectedAt[runtime.RuntimeID]
-				if ok && observed.After(runtime.LastDetectedAt) && !observed.After(record.ObservedAt.Add(5*time.Second)) {
-					runtime.LastDetectedAt = observed
-				}
-			}
-		}
+		view.applyRuntimePresenceLocked(key, daemon, record)
 	}
+	return reliable
 }

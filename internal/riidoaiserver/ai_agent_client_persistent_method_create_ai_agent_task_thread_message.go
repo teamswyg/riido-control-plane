@@ -3,7 +3,9 @@ package riidoaiserver
 import "context"
 
 func (s *PersistentAIAgentClientStore) CreateAIAgentTaskThreadMessage(ctx context.Context, principal AuthorizationResult, taskID, threadID string, req CreateAIAgentTaskThreadMessageRequest) (AIAgentTaskActionResponse, error) {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return AIAgentTaskActionResponse{}, err
+	}
 	defer s.operationMu.Unlock()
 	// Replies that only append dialog do not own membership.
 	if req.membershipPublicationGeneration == "" && req.AssignmentID == "" {

@@ -21,7 +21,9 @@ func (s *DevelopmentAIAgentClientStore) AuthorizeAIAgentDeletion(ctx context.Con
 }
 
 func (s *PersistentAIAgentClientStore) AuthorizeAIAgentDeletion(ctx context.Context, principal AuthorizationResult, agentID string) error {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return err
+	}
 	defer s.operationMu.Unlock()
 	if err := s.forceReloadMembershipSnapshot(ctx); err != nil {
 		return err

@@ -13,6 +13,7 @@ type membershipSharedDynamoFixture struct {
 	mu                        sync.Mutex
 	items                     map[string]map[string]map[string]string
 	server                    *httptest.Server
+	beforeConnectionCommit    func()
 	beforeScopedCommit        func(AIAgentClientSnapshot)
 	beforeReceiptQuery        func()
 	beforeGenerationRead      func()
@@ -46,4 +47,16 @@ func newMembershipSharedDynamoFixture(t *testing.T) *membershipSharedDynamoFixtu
 
 func membershipDynamoKey(item map[string]map[string]string) string {
 	return item["pk"]["S"] + "\x00" + item["sk"]["S"]
+}
+
+func runMembershipCommitHook(action *membershipDynamoAction, connection, recovery func()) bool {
+	switch {
+	case connection != nil && action.ConditionExpression == deviceConnectionCondition:
+		connection()
+	case recovery != nil && action.ConditionExpression == "assignment_state = :observed_state AND last_event_seq = :observed_seq":
+		recovery()
+	default:
+		return false
+	}
+	return true
 }

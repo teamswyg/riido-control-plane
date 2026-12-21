@@ -1,11 +1,12 @@
 package riidoaiserver
 
 import (
+	"context"
 	"fmt"
 	"slices"
 )
 
-func decodeAgentReadProjection(items []map[string]map[string]string, selected []string) (AIAgentClientSnapshot, int64, error) {
+func decodeAgentReadProjection(ctx context.Context, items []map[string]map[string]string, selected []string, cache *rosterThreadCache) (AIAgentClientSnapshot, int64, error) {
 	current := dynamoDBAIAgentClientSnapshotCurrentItem(items)
 	if dynamoDBStringValue(current, "storage_version") != dynamoDBAIAgentClientSnapshotSplitStorageVersion {
 		return AIAgentClientSnapshot{}, 0, fmt.Errorf("unsupported snapshot read storage version")
@@ -47,7 +48,12 @@ func decodeAgentReadProjection(items []map[string]map[string]string, selected []
 		if advertised && (expected == "" || expected != sha256Hex(raw) || dynamoDBStringValue(item, "part_hash") != expected) {
 			return snapshot, bytes, errAIAgentSnapshotConflict
 		}
-		if err := unmarshalDynamoDBAIAgentClientSnapshotPart(name, raw, &snapshot); err != nil {
+		if cache != nil && advertised && name == dynamoDBAIAgentClientSnapshotPartTaskThreads {
+			snapshot.TaskThreads, err = cache.read(ctx, expected, raw)
+		} else {
+			err = unmarshalDynamoDBAIAgentClientSnapshotPart(name, raw, &snapshot)
+		}
+		if err != nil {
 			return snapshot, bytes, err
 		}
 		bytes += int64(len(dynamoDBStringValue(item, "part_gzip")))

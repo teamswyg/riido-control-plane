@@ -12,7 +12,9 @@ func (s *DevelopmentAIAgentClientStore) cliInstallationDeviceOwner(ctx context.C
 }
 
 func (s *PersistentAIAgentClientStore) cliInstallationDeviceOwner(ctx context.Context, id string) (string, error) {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return "", err
+	}
 	defer s.operationMu.Unlock()
 	if err := s.reloadSnapshot(ctx); err != nil {
 		return "", err

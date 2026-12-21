@@ -34,7 +34,7 @@ func (s Server) assignRequestFromAIAgentClientTaskResult(
 	if err := validateAgentInstruction("instruction", selected.Instruction); err != nil {
 		return composedAssignRequest{}, err
 	}
-	binding, runtime, err := s.resolveAgentRuntimeFact(selected.AgentID)
+	binding, runtime, err := s.assignmentRuntime(ctx, agents, selected.AgentID)
 	if err != nil {
 		return composedAssignRequest{}, err
 	}

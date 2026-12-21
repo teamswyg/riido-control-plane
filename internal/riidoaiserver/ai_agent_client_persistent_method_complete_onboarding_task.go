@@ -7,7 +7,9 @@ import (
 )
 
 func (s *PersistentAIAgentClientStore) CompleteAIAgentOnboardingTask(ctx context.Context, principal AuthorizationResult, taskID string, req CompleteAIAgentOnboardingTaskRequest) (AIAgentTaskActionResponse, error) {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return AIAgentTaskActionResponse{}, err
+	}
 	defer s.operationMu.Unlock()
 	// The membership key must be the normalized ID, the same one the development
 	// store uses, or a padded agent_id would be recorded under a different key.

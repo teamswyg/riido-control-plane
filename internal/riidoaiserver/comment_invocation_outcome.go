@@ -41,7 +41,9 @@ func (s *DevelopmentAIAgentClientStore) RecordCommentInvocationOutcome(ctx conte
 }
 
 func (s *PersistentAIAgentClientStore) RecordCommentInvocationOutcome(ctx context.Context, taskID, threadID, key, outcome, notice string) error {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return err
+	}
 	defer s.operationMu.Unlock()
 	if err := s.reloadSnapshot(ctx); err != nil {
 		return err

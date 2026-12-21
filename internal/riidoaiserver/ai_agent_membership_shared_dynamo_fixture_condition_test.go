@@ -51,6 +51,8 @@ func (f *membershipSharedDynamoFixture) condition(t *testing.T, p *membershipDyn
 	case "version = :expected", "attribute_not_exists(version) OR version = :expected":
 		current, exists := previous["version"]["N"]
 		return (!exists && p.ExpressionAttributeValues[":expected"]["N"] == "0") || current == p.ExpressionAttributeValues[":expected"]["N"]
+	case deviceConnectionCondition:
+		return previous["version"]["N"] == p.ExpressionAttributeValues[":expected"]["N"] && previous["part_hashes_json"]["S"] == p.ExpressionAttributeValues[":snapshot_hashes"]["S"]
 	case "part_hashes_json = :snapshot_hashes":
 		return previous["part_hashes_json"]["S"] == p.ExpressionAttributeValues[":snapshot_hashes"]["S"]
 	case "generation = :generation":
