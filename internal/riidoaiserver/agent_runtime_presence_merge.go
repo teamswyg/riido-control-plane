@@ -12,22 +12,24 @@ func (s *DynamoDBAIAgentClientSnapshot) mergeRuntimePresence(ctx context.Context
 		visible[device.DeviceID] = true
 	}
 	expected := []agentRuntimePresence{}
+	var keys []string
+	reliable := true
 	for _, daemon := range view.daemons {
 		if !visible[daemon.DeviceID] || daemon.Availability != DaemonAvailabilityOnline {
 			continue
 		}
 		if record, ok := view.runtimePresenceLocked(daemon); ok {
 			expected = append(expected, record)
+			keys = append(keys, record.Key)
 		} else {
-			view.mu.Unlock()
-			return false
+			reliable = false
 		}
 	}
 	view.mu.Unlock()
-	reliable := true
+	records := s.loadRuntimePresences(ctx, keys)
 	for _, identity := range expected {
-		record, found, err := s.loadRuntimePresence(ctx, identity.Key)
-		if err != nil || !found || record.Fingerprint != identity.Fingerprint || record.ObservedAt.IsZero() || now.Sub(record.ObservedAt) > runtimePresenceFreshness || record.ObservedAt.After(now.Add(5*time.Second)) {
+		record, found := records[identity.Key]
+		if !found || record.Fingerprint != identity.Fingerprint || record.ObservedAt.IsZero() || now.Sub(record.ObservedAt) > runtimePresenceFreshness || record.ObservedAt.After(now.Add(5*time.Second)) {
 			reliable = false
 			continue
 		}

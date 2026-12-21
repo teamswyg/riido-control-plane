@@ -66,7 +66,10 @@ func TestCrossReplicaAssignmentRejectsOfflineViewDespiteLocalHeartbeat(t *testin
 	if _, _, err := srv.assignmentRuntime(t.Context(), list, replicaAgentID); err != nil {
 		t.Fatal(err)
 	}
-	stopped := f.snapshot
+	stopped, found, err := f.native.LoadAIAgentClientSnapshot(t.Context())
+	if err != nil || !found {
+		t.Fatalf("load before stop: %v", err)
+	}
 	for i := range stopped.Daemons {
 		if stopped.Daemons[i].DeviceID == f.deviceID {
 			stopped.Daemons[i].Availability = DaemonAvailabilityOffline
