@@ -25,3 +25,20 @@ func TestCommentThreadLinkSkipsUnlinkableRequestsAndPrunesStaleLinks(t *testing.
 		t.Fatalf("links after register: %+v", store.pendingCommentThreadLinks)
 	}
 }
+
+// A link an early event consumed marks a publication still owed; pruning it
+// would make the retry treat the linked thread as already published.
+func TestCommentThreadLinkPruneKeepsConsumedLinks(t *testing.T) {
+	store := NewDevelopmentAIAgentClientStore()
+	evidence, request := commentThreadLinkFixture()
+	if err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-consumed", request); err != nil {
+		t.Fatal(err)
+	}
+	recordRunningEventThread(t, store, evidence.TaskID, evidence.AgentID, "asn-consumed")
+	store.mu.Lock()
+	defer store.mu.Unlock()
+	store.prunePendingCommentThreadLinksLocked(time.Now().Add(pendingCommentThreadLinkTTL + time.Hour))
+	if _, kept := store.pendingCommentThreadLinks["asn-consumed"]; !kept {
+		t.Fatal("prune dropped a link whose publication is still owed")
+	}
+}

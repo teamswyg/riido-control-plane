@@ -6,9 +6,19 @@ func (s *DevelopmentAIAgentClientStore) releasePendingCommentThreadLinkLocked(as
 	delete(s.pendingCommentThreadLinks, assignmentID)
 }
 
+// releaseReplayedCommentThreadLinkLocked clears a link a duplicate delivery
+// registered after the first delivery had published the request.
+func (s *DevelopmentAIAgentClientStore) releaseReplayedCommentThreadLinkLocked(assignmentID string, published bool) {
+	if published {
+		s.releasePendingCommentThreadLinkLocked(assignmentID)
+	}
+}
+
+// prunePendingCommentThreadLinksLocked drops only links no thread consumed: a
+// linked thread still owes its publication, which the link marks as unfinished.
 func (s *DevelopmentAIAgentClientStore) prunePendingCommentThreadLinksLocked(now time.Time) {
 	for id, link := range s.pendingCommentThreadLinks {
-		if now.Sub(link.RegisteredAt) > pendingCommentThreadLinkTTL {
+		if _, consumed := s.taskThreadForAssignmentLocked(link.TaskID, link.AgentID, id); !consumed && now.Sub(link.RegisteredAt) > pendingCommentThreadLinkTTL {
 			delete(s.pendingCommentThreadLinks, id)
 		}
 	}

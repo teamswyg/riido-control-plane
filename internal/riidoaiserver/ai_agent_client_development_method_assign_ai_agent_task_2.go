@@ -28,6 +28,7 @@ func (s *DevelopmentAIAgentClientStore) assignAIAgentTask(ctx context.Context, p
 	}
 	receiptKey := taskRequestReceiptKey(principal, taskID, req)
 	if response, found, err := s.readTaskRequestReceiptLocked(receiptKey, principal, req.cliExecution); found || err != nil {
+		s.releaseReplayedCommentThreadLinkLocked(req.AssignmentID, found && err == nil)
 		return response, err
 	}
 	if receiptKey != "" && req.intentGateRequired && req.AssignmentID == "" {

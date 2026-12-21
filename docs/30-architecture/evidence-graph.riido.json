@@ -31346,6 +31346,22 @@
         {
           "kind": "code",
           "path": "cmd/riido_ai_server/runtime_http.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/snapshot_conflict_retry.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot_committed_links.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot_load.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistent_method_record_ai_agent_thread_progress.go"
         }
       ],
       "verifiers": [
@@ -31384,6 +31400,14 @@
         {
           "kind": "test",
           "path": "cmd/riido_ai_server/comment_thread_early_link_config_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_thread_link_replica_progress_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_thread_link_receipt_test.go"
         }
       ],
       "evidence": [
@@ -31393,7 +31417,7 @@
           "redacted": true
         }
       ],
-      "decision": "Pending links persist in a new optional AI Agent client snapshot part, so a restarted or different API instance still links the early event. A replica whose cache predates a link change is fenced like the conversation parts: its save fails, it reloads, and the daemon retries the event, so it neither projects the event outside the comment nor writes back stale links. Early linking is behind RIIDO_AI_SERVER_COMMENT_THREAD_EARLY_LINK, default off, because a replica that predates it treats a linked thread as already published; enable it only after every replica runs this version. A publication completes a linked thread without replacing its first parent or a handoff outcome recorded after an early completion, and a retry reuses its own execution's parent instead of choosing a later turn. Links are scoped to task and agent, kept when assignment creation times out because the execution may still have started, released when it is known not to start under the registered ID, and pruned after 24 hours. No contract, permission, provider or cancellation rule changes; staging verification remains a separate check.",
+      "decision": "Pending links persist in a new optional AI Agent client snapshot part, so a restarted or different API instance still links the early event. A replica whose cache predates a link change is fenced like the conversation parts: its save fails, it reloads, and the daemon retries the event, so it neither projects the event outside the comment nor writes back stale links. Early linking is behind RIIDO_AI_SERVER_COMMENT_THREAD_EARLY_LINK, default off, because a replica that predates it treats a linked thread as already published; enable it only after every replica runs this version. A publication completes a linked thread without replacing its first parent or a handoff outcome recorded after an early completion, and a retry reuses its own execution's parent instead of choosing a later turn. Links are scoped to task and agent, kept when assignment creation times out because the execution may still have started, released when it is known not to start under the registered ID, and pruned after 24 hours. No contract, permission, provider or cancellation rule changes; staging verification remains a separate check. A new replica ignores a links item the committed manifest does not list, so an old replica's rewrite cannot block scoped saves; a stale /thread-progress projection reapplies server-side; links a thread consumed are never pruned while publication is owed; and a replayed receipt clears a link a duplicate delivery registered.",
       "next_loop": "ai_thread_history"
     }
   ],
