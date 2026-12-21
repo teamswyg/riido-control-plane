@@ -10,7 +10,7 @@ This reader is generated from the runtime config manifest and `cmd/riido_ai_serv
 
 ## Coverage
 
-Runtime env reads: `81`; manifest entries: `81`; secret/credential entries: `15`; operator-only entries: `30`.
+Runtime env reads: `82`; manifest entries: `82`; secret/credential entries: `15`; operator-only entries: `31`.
 
 ## Runtime Env
 
@@ -39,6 +39,7 @@ Runtime env reads: `81`; manifest entries: `81`; secret/credential entries: `15`
 | `RIIDO_AI_SERVER_PUBLISH_AGENT_COMMENTS` | `enabled with comment delivery` | `operator` | Set to false to suspend Agent reply delivery to Riido notifications and connected channels. The monolith enables receipt acceptance after its Agent comment notification migration is installed. |
 | `RIIDO_AI_SERVER_AGENT_COMMENT_COUNT` | `false` | `operator` | Push each task's visible Agent conversation message count to the monolith (RIID-5842); uses the comment delivery URL and key. Enable only after the monolith serves the endpoint. |
 | `RIIDO_AI_SERVER_AGENT_COMMENT_COUNT_BACKFILL` | `false` | `operator` | With RIIDO_AI_SERVER_AGENT_COMMENT_COUNT, push every task with Agent threads once in the background after startup; turn off after one run. |
+| `RIIDO_AI_SERVER_COMMENT_THREAD_EARLY_LINK` | `false` | `operator` | Place an Agent's first runtime update for a comment request inside that comment before publication finishes (RIID-9389). Enable only after every replica runs a version that understands early-linked threads. |
 | `RIIDO_AI_SERVER_AGENT_SOURCE_STATE_URL` | `empty` | `operator` | Monolith base URL for the Agent source state lookup used by context changes; empty keeps omitted sources unknown. HTTPS outside loopback. |
 | `RIIDO_AI_SERVER_AGENT_SOURCE_STATE_KEY` | `empty` | `secret` | Dedicated server-to-server source state secret (minimum 32 bytes), separate from the comment delivery key. |
 | `RIIDO_AI_SERVER_ADDR` | `:8080` | `public` | HTTP listen address passed to the main API server. |

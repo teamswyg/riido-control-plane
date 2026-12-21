@@ -12,7 +12,7 @@ import (
 func (s Server) registerCommentThreadLink(ctx context.Context, taskID string, assign AssignRequest, publication AssignAIAgentTaskRequest) (string, error) {
 	registry, ok := s.aiAgent.(commentThreadLinkRegistry)
 	assignmentID := commentRequestAssignmentID(taskID, assign)
-	if !ok || assignmentID == "" {
+	if !ok || assignmentID == "" || !s.config.CommentThreadEarlyLink {
 		return "", nil
 	}
 	if err := registry.RegisterCommentThreadLink(ctx, taskID, assignmentID, publication); err != nil {
@@ -33,6 +33,15 @@ func (s Server) releaseCommentThreadLink(ctx context.Context, assignmentID strin
 	}
 }
 
+// releaseCommentThreadLinkAfterAssignFailure keeps the link when the outcome is
+// unknown: a timed-out assignment may still have started under that ID, and the
+// outbox retry registers the same ID again. The TTL bounds a link never used.
+func (s Server) releaseCommentThreadLinkAfterAssignFailure(ctx context.Context, assignmentID string, err error) {
+	if !retryableCommentPublication(err) {
+		s.releaseCommentThreadLink(ctx, assignmentID)
+	}
+}
+
 // commentRequestAssignmentID is the durable ID the assignment store derives for
 // an identified request, or "" when the request has no request ID.
 func commentRequestAssignmentID(taskID string, assign AssignRequest) string {
@@ -42,4 +51,19 @@ func commentRequestAssignmentID(taskID string, assign AssignRequest) string {
 		return ""
 	}
 	return identifiedAssignmentID(strings.TrimSpace(taskID), assign)
+}
+
+// reuseOwnCommentExecution handles a retry whose execution an early runtime
+// event already placed in the conversation. That execution exists, so the retry
+// keeps the parent chosen first instead of treating it, or a later turn that
+// chose it as parent, as a previous turn.
+func reuseOwnCommentExecution(rows []AIAgentTaskThreadHistoryRecord, taskID string, publication *AssignAIAgentTaskRequest, assign AssignRequest) bool {
+	own := commentRequestAssignmentID(taskID, assign)
+	for _, row := range rows {
+		if own != "" && row.AssignmentID == own && row.TaskID == taskID && row.ConversationID == publication.conversationID {
+			publication.parentThreadID = row.ParentThreadID
+			return true
+		}
+	}
+	return false
 }

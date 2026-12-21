@@ -31210,6 +31210,46 @@
         {
           "kind": "code",
           "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot_split_unmarshal.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_thread_link_locked.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_thread_link_persistent.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_method_append_thread_progress_locked.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot_owned_part_fence.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_membership_owned_save_save_membership_owned_snapshot.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/server_type.go"
+        },
+        {
+          "kind": "code",
+          "path": "cmd/riido_ai_server/comment_thread_early_link_config.go"
+        },
+        {
+          "kind": "code",
+          "path": "cmd/riido_ai_server/runtime_config.go"
+        },
+        {
+          "kind": "code",
+          "path": "cmd/riido_ai_server/runtime_config_env.go"
+        },
+        {
+          "kind": "code",
+          "path": "cmd/riido_ai_server/runtime_http.go"
         }
       ],
       "verifiers": [
@@ -31224,6 +31264,30 @@
         {
           "kind": "test",
           "path": "internal/riidoaiserver/comment_publication_timeout_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_thread_link_prune_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_thread_link_publication_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_thread_link_replica_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_thread_link_retry_parent_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_publication_completion_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "cmd/riido_ai_server/comment_thread_early_link_config_test.go"
         }
       ],
       "evidence": [
@@ -31233,7 +31297,7 @@
           "redacted": true
         }
       ],
-      "decision": "Pending links persist in a new optional AI Agent client snapshot part, so a restarted or different API instance still links the early event; older instances skip the unknown part and fall back to the existing retry repair. Links are scoped to task and agent, released when the execution does not start under the registered ID, and pruned after 24 hours. A retry ignores its own already-linked execution when choosing the previous turn. No contract, permission, provider or cancellation rule changes; staging verification remains a separate check.",
+      "decision": "Pending links persist in a new optional AI Agent client snapshot part, so a restarted or different API instance still links the early event. A replica whose cache predates a link change is fenced like the conversation parts: its save fails, it reloads, and the daemon retries the event, so it neither projects the event outside the comment nor writes back stale links. Early linking is behind RIIDO_AI_SERVER_COMMENT_THREAD_EARLY_LINK, default off, because a replica that predates it treats a linked thread as already published; enable it only after every replica runs this version. A publication completes a linked thread without replacing its first parent or a handoff outcome recorded after an early completion, and a retry reuses its own execution's parent instead of choosing a later turn. Links are scoped to task and agent, kept when assignment creation times out because the execution may still have started, released when it is known not to start under the registered ID, and pruned after 24 hours. No contract, permission, provider or cancellation rule changes; staging verification remains a separate check.",
       "next_loop": "ai_thread_history"
     }
   ],

@@ -20,14 +20,16 @@ func (s *DevelopmentAIAgentClientStore) restoreRuntimeThreadCommentPublicationLo
 	// still owes its requester, source message and membership exactly once.
 	s.releasePendingCommentThreadLinkLocked(req.AssignmentID)
 	s.adoptLegacyCommentConversationsLocked(thread.TaskID, req)
-	thread.ConversationID = req.conversationID
-	thread.SourceCommentID = req.SourceCommentID
-	thread.SourceMessageID = req.SourceMessageID
-	if thread.SourceMessageID == "" {
-		thread.SourceMessageID = req.SourceCommentID
+	if unlinked { // A linked thread keeps its first parent and any handoff outcome.
+		thread.ConversationID = req.conversationID
+		thread.SourceCommentID = req.SourceCommentID
+		thread.SourceMessageID = req.SourceMessageID
+		if thread.SourceMessageID == "" {
+			thread.SourceMessageID = req.SourceCommentID
+		}
+		thread.ParentThreadID = req.parentThreadID
+		thread.CommentInvocation = copyCommentInvocation(req.commentInvocation)
 	}
-	thread.ParentThreadID = req.parentThreadID
-	thread.CommentInvocation = copyCommentInvocation(req.commentInvocation)
 	for i := range s.taskThreads[thread.TaskID] {
 		if s.taskThreads[thread.TaskID][i].ThreadID == thread.ThreadID {
 			s.taskThreads[thread.TaskID][i] = thread

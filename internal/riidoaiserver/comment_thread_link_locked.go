@@ -1,0 +1,58 @@
+package riidoaiserver
+
+import "time"
+
+func (s *DevelopmentAIAgentClientStore) releasePendingCommentThreadLinkLocked(assignmentID string) {
+	delete(s.pendingCommentThreadLinks, assignmentID)
+}
+
+func (s *DevelopmentAIAgentClientStore) prunePendingCommentThreadLinksLocked(now time.Time) {
+	for id, link := range s.pendingCommentThreadLinks {
+		if now.Sub(link.RegisteredAt) > pendingCommentThreadLinkTTL {
+			delete(s.pendingCommentThreadLinks, id)
+		}
+	}
+}
+
+func (s *DevelopmentAIAgentClientStore) pendingCommentThreadLinkLocked(thread AIAgentTaskThreadRecord) (pendingCommentThreadLink, bool) {
+	link, ok := s.pendingCommentThreadLinks[thread.AssignmentID]
+	if !ok || link.TaskID != thread.TaskID || link.AgentID != thread.AgentID {
+		return pendingCommentThreadLink{}, false
+	}
+	return link, true
+}
+
+// applyPendingCommentThreadLinkLocked places a thread created from a runtime
+// event inside the comment conversation registered for its assignment.
+func (s *DevelopmentAIAgentClientStore) applyPendingCommentThreadLinkLocked(thread *AIAgentTaskThreadRecord) {
+	link, ok := s.pendingCommentThreadLinkLocked(*thread)
+	if !ok {
+		return
+	}
+	thread.ConversationID = link.ConversationID
+	thread.SourceCommentID = link.SourceCommentID
+	thread.SourceMessageID = link.SourceMessageID
+	thread.ParentThreadID = link.ParentThreadID
+	thread.CommentInvocation = copyCommentInvocation(link.CommentInvocation)
+}
+
+// pendingCommentThreadLinkPublishesLocked reports whether the publication for
+// req still has to finish a thread that an early runtime event linked already.
+func (s *DevelopmentAIAgentClientStore) pendingCommentThreadLinkPublishesLocked(thread AIAgentTaskThreadRecord, req AssignAIAgentTaskRequest) bool {
+	link, ok := s.pendingCommentThreadLinkLocked(thread)
+	return ok && thread.AssignmentID == req.AssignmentID &&
+		thread.ConversationID == link.ConversationID && link.ConversationID == req.conversationID &&
+		thread.SourceCommentID == link.SourceCommentID && link.SourceCommentID == req.SourceCommentID
+}
+
+func clonePendingCommentThreadLinks(input map[string]pendingCommentThreadLink) map[string]pendingCommentThreadLink {
+	if len(input) == 0 {
+		return nil
+	}
+	result := make(map[string]pendingCommentThreadLink, len(input))
+	for id, link := range input {
+		link.CommentInvocation = copyCommentInvocation(link.CommentInvocation)
+		result[id] = link
+	}
+	return result
+}

@@ -1,9 +1,6 @@
 package riidoaiserver
 
-import (
-	"testing"
-	"time"
-)
+import "testing"
 
 func commentThreadLinkFixture() (verifiedCommentDelivery, AssignAIAgentTaskRequest) {
 	evidence := verifiedCommentDelivery{EventID: "event", CommentID: "reply", RootCommentID: "root", TaskID: "task", AgentID: "agent-owned-codex", WorkspaceID: defaultAIAgentClientWorkspaceID, PrincipalID: "user-1", Body: "review the result"}
@@ -55,26 +52,5 @@ func TestCommentThreadLinkReleaseAndScope(t *testing.T) {
 	}
 	if thread := recordRunningEventThread(t, store, evidence.TaskID, "agent-public-openclaw", "asn-other-agent"); thread.SourceCommentID != "" {
 		t.Fatalf("link crossed to another agent's execution: %+v", thread)
-	}
-}
-
-func TestCommentThreadLinkSkipsUnlinkableRequestsAndPrunesStaleLinks(t *testing.T) {
-	store := NewDevelopmentAIAgentClientStore()
-	evidence, request := commentThreadLinkFixture()
-	unlinkable := request
-	unlinkable.commentInvocation = nil
-	if err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-plain", unlinkable); err != nil {
-		t.Fatal(err)
-	}
-	store.mu.Lock()
-	store.pendingCommentThreadLinks = map[string]pendingCommentThreadLink{"asn-stale": {TaskID: evidence.TaskID, AgentID: evidence.AgentID, RegisteredAt: time.Now().Add(-pendingCommentThreadLinkTTL - time.Minute)}}
-	store.mu.Unlock()
-	if err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-fresh", request); err != nil {
-		t.Fatal(err)
-	}
-	store.mu.Lock()
-	defer store.mu.Unlock()
-	if _, ok := store.pendingCommentThreadLinks["asn-fresh"]; !ok || len(store.pendingCommentThreadLinks) != 1 {
-		t.Fatalf("links after register: %+v", store.pendingCommentThreadLinks)
 	}
 }

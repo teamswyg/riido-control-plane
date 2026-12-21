@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
-	"strings"
 )
 
 // Ordinary snapshot writers preserve the committed relation. Only a scoped
@@ -73,14 +72,8 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 			if err := decodeConversationManifestHashes([]byte(dynamoDBStringValue(current, "part_hashes_json")), &committedHashes); err != nil {
 				return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, err
 			}
-			// Even an ordinary heartbeat/event writer must not replace conversation
-			// parts that another replica advanced after this writer's last load.
-			if snapshotHasConversationHistory(snapshot) || strings.Contains(dynamoDBStringValue(current, "part_hashes_json"), conversationHistoryManifestGuard) {
-				for _, part := range []string{dynamoDBAIAgentClientSnapshotPartTaskThreads, dynamoDBAIAgentClientSnapshotPartTaskThreadMessages} {
-					if s.partHashes[part] != committedHashes[part] {
-						return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, withFailureStage("owned_save_publication_conflict", errTaskAgentSnapshotChanged)
-					}
-				}
+			if err := s.checkOwnedSnapshotPartFence(snapshot, current, committedHashes); err != nil {
+				return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, err
 			}
 		}
 		items, hashes, encoded, err := encodeSplitDynamoDBAIAgentClientSnapshot(snapshot, committedHashes)

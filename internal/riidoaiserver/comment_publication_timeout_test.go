@@ -23,11 +23,11 @@ func (s *timeoutCommentPublisher) CreateAIAgentTaskAgentAssignment(_ context.Con
 // rollback and therefore cannot reproduce cancellation followed by a stale fence.
 func TestCommentPublicationTimeoutRetriesSameDurableExecutionAfterRestart(t *testing.T) {
 	for _, state := range []string{"queued", "running", "completed", "cancelled"} {
-		t.Run(state, func(t *testing.T) { checkCommentPublicationTimeoutRetry(t, state, false) })
+		t.Run(state, func(t *testing.T) { checkCommentPublicationTimeoutRetry(t, state, false, true) })
 	}
 }
 
-func checkCommentPublicationTimeoutRetry(t *testing.T, state string, projectRuntimeEvent bool) {
+func checkCommentPublicationTimeoutRetry(t *testing.T, state string, projectRuntimeEvent, earlyLink bool) {
 	t.Helper()
 	f := newMembershipSharedDynamoFixture(t)
 	client, assignments := newMembershipDynamoReplica(t, f)
@@ -43,7 +43,7 @@ func checkCommentPublicationTimeoutRetry(t *testing.T, state string, projectRunt
 	}))
 	t.Cleanup(endpoint.Close)
 	server := func(client AIAgentClientStore, store *Store) Server {
-		s := NewServer(ServerConfig{AIAgentClient: client, Assignment: store, CommentDelivery: CommentDeliveryConfig{EvidenceBaseURL: endpoint.URL, Key: key}})
+		s := NewServer(ServerConfig{AIAgentClient: client, Assignment: store, CommentDelivery: CommentDeliveryConfig{EvidenceBaseURL: endpoint.URL, Key: key}, CommentThreadEarlyLink: earlyLink})
 		s.commentReactions = nil
 		return s
 	}
@@ -71,7 +71,7 @@ func checkCommentPublicationTimeoutRetry(t *testing.T, state string, projectRunt
 	}
 	var runtimeThread AIAgentTaskThreadRecord
 	if projectRuntimeEvent {
-		runtimeThread = projectCommentPublicationRuntimeEvent(t, client, evidence, publisher.assignmentID, state)
+		runtimeThread = projectCommentPublicationRuntimeEvent(t, client, evidence, publisher.assignmentID, state, earlyLink)
 	}
 	want := AIAgentTaskActionResponse{}
 	applyAssignmentStateActionResponse(&want, AssignmentState(state))
