@@ -4,7 +4,8 @@ import "context"
 
 // A progress batch is already in the assignment journal. When another replica
 // advanced the snapshot, reapply it to the committed state here: the progress
-// route reports a projection failure as a client error, not a retry.
+// route reports a projection failure as a client error, not a retry. Live
+// subscribers receive only the attempt whose snapshot committed.
 func (s *PersistentAIAgentClientStore) RecordAIAgentThreadProgress(ctx context.Context, agentID string, req AgentThreadProgressBatchRequest) (response AgentThreadProgressBatchResponse, err error) {
 	if err := s.lockOperationContext(ctx); err != nil {
 		return AgentThreadProgressBatchResponse{}, err
@@ -14,11 +15,13 @@ func (s *PersistentAIAgentClientStore) RecordAIAgentThreadProgress(ctx context.C
 		if err := s.reloadSnapshot(ctx); err != nil {
 			return err
 		}
-		var applyErr error
-		if response, applyErr = s.DevelopmentAIAgentClientStore.RecordAIAgentThreadProgress(ctx, agentID, req); applyErr != nil || response.AcceptedLines == 0 {
-			return applyErr
+		attemptCtx, staged := withStagedClientEvents(ctx)
+		var stepErr error
+		if response, stepErr = s.DevelopmentAIAgentClientStore.RecordAIAgentThreadProgress(attemptCtx, agentID, req); stepErr == nil && response.AcceptedLines > 0 {
+			stepErr = s.saveSnapshot(ctx)
 		}
-		return s.saveSnapshot(ctx)
+		s.settleStagedClientEvents(staged, stepErr == nil)
+		return stepErr
 	})
 	return response, err
 }

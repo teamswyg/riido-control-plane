@@ -24,3 +24,22 @@ func withoutUncommittedCommentThreadLinks(items []map[string]map[string]string) 
 	}
 	return kept, nil
 }
+
+// withCommentThreadLinksPart writes the links part only while links exist, so a
+// snapshot without early links stays identical to what older replicas write.
+func withCommentThreadLinksPart(values []struct {
+	name  string
+	value any
+}, links map[string]pendingCommentThreadLink,
+) []struct {
+	name  string
+	value any
+} {
+	if len(links) == 0 {
+		return values
+	}
+	return append(values, struct {
+		name  string
+		value any
+	}{dynamoDBAIAgentClientSnapshotPartCommentThreadLinks, links})
+}

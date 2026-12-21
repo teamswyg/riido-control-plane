@@ -54,7 +54,7 @@ func TestCommentThreadLinkOrphanPartIgnoredAfterOldWriter(t *testing.T) {
 	}
 	f.mu.Unlock()
 	reader, _ := newMembershipDynamoReplica(t, f)
-	if hash := reader.snapshotStore.(*DynamoDBAIAgentClientSnapshot).partHashes[dynamoDBAIAgentClientSnapshotPartCommentThreadLinks]; hash != "" && hash != emptyCommentThreadLinksPartHash {
+	if hash := reader.snapshotStore.(*DynamoDBAIAgentClientSnapshot).partHashes[dynamoDBAIAgentClientSnapshotPartCommentThreadLinks]; hash != "" {
 		t.Fatalf("orphan links part became the save baseline: %s", hash)
 	}
 	reader.mu.Lock()

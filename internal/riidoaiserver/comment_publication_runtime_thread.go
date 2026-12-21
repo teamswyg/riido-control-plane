@@ -11,9 +11,10 @@ func (s *DevelopmentAIAgentClientStore) restoreRuntimeThreadCommentPublicationLo
 ) AIAgentTaskThreadRecord {
 	unlinked := thread.SourceCommentID == "" && thread.SourceMessageID == "" &&
 		(thread.ConversationID == "" || thread.ConversationID == thread.ThreadID)
+	// A matching pending link authorizes completion whatever run ID the daemon
+	// reported; an unlinked thread must carry the run derived from the request.
 	if req.commentInvocation == nil || req.conversationID == "" || req.SourceCommentID == "" ||
-		thread.RunID != "run-"+req.AssignmentID ||
-		(!unlinked && !s.pendingCommentThreadLinkPublishesLocked(thread, req)) {
+		(!s.pendingCommentThreadLinkPublishesLocked(thread, req) && (!unlinked || thread.RunID != "run-"+req.AssignmentID)) {
 		return thread
 	}
 	// An early runtime event may have linked the thread already; the publication

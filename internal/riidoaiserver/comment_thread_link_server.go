@@ -33,15 +33,6 @@ func (s Server) releaseCommentThreadLink(ctx context.Context, assignmentID strin
 	}
 }
 
-// releaseCommentThreadLinkAfterAssignFailure keeps the link when the outcome is
-// unknown: a timed-out assignment may still have started under that ID, and the
-// outbox retry registers the same ID again. The TTL bounds a link never used.
-func (s Server) releaseCommentThreadLinkAfterAssignFailure(ctx context.Context, assignmentID string, err error) {
-	if !retryableCommentPublication(err) {
-		s.releaseCommentThreadLink(ctx, assignmentID)
-	}
-}
-
 // commentRequestAssignmentID is the durable ID the assignment store derives for
 // an identified request, or "" when the request has no request ID.
 func commentRequestAssignmentID(taskID string, assign AssignRequest) string {

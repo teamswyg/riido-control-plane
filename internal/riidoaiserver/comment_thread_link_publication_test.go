@@ -1,10 +1,6 @@
 package riidoaiserver
 
-import (
-	"context"
-	"errors"
-	"testing"
-)
+import "testing"
 
 // A daemon may send /thread-progress before any status event; that path also
 // creates the thread inside the registered comment.
@@ -41,28 +37,5 @@ func TestCommentThreadLinkPublicationKeepsParentAndHandoff(t *testing.T) {
 	store.mu.Unlock()
 	if published.ParentThreadID != "thread-parent" || published.CommentInvocation.Outcomes["agent-public-openclaw"] != "pending" {
 		t.Fatalf("publication rewrote the linked thread: %+v", published)
-	}
-}
-
-func TestCommentThreadLinkKeptWhenAssignOutcomeUnknown(t *testing.T) {
-	store := NewDevelopmentAIAgentClientStore()
-	server := NewServer(ServerConfig{AIAgentClient: store, CommentThreadEarlyLink: true})
-	evidence, request := commentThreadLinkFixture()
-	assign := AssignRequest{WorkspaceID: evidence.WorkspaceID, AgentID: evidence.AgentID, CreatedBy: "user-1", RequestID: request.RequestID}
-	for _, tc := range []struct {
-		err  error
-		kept bool
-	}{{context.DeadlineExceeded, true}, {errors.New("rejected"), false}} {
-		id, err := server.registerCommentThreadLink(t.Context(), evidence.TaskID, assign, request)
-		if err != nil || id == "" {
-			t.Fatalf("register: %q %v", id, err)
-		}
-		server.releaseCommentThreadLinkAfterAssignFailure(t.Context(), id, tc.err)
-		store.mu.Lock()
-		_, kept := store.pendingCommentThreadLinks[id]
-		store.mu.Unlock()
-		if kept != tc.kept {
-			t.Fatalf("assign error %v: link kept=%v, want %v", tc.err, kept, tc.kept)
-		}
 	}
 }

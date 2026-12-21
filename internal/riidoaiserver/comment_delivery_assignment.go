@@ -49,7 +49,6 @@ func (s Server) deliverCommentInvocationStages(ctx context.Context, principal Au
 	creationContext, creationReceipt := withTaskAgentCreationReceipt(ctx)
 	assignment, err := s.assignment.AssignTaskAdditive(creationContext, evidence.TaskID, composed.Request)
 	if err != nil {
-		s.releaseCommentThreadLinkAfterAssignFailure(ctx, linkID, err)
 		return AIAgentTaskActionResponse{}, withFailureStage("assign", err)
 	}
 	if linkID != assignment.ID {

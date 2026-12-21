@@ -2,10 +2,6 @@ package riidoaiserver
 
 import "strings"
 
-// emptyCommentThreadLinksPartHash is the hash of the part written for no links.
-// A replica that predates the part omits it, so both forms mean "no links".
-var emptyCommentThreadLinksPartHash = sha256Hex([]byte("null"))
-
 // checkOwnedSnapshotPartFence stops even an ordinary heartbeat or event writer
 // from replacing conversation parts, or the pending comment thread links, that
 // another replica advanced after this writer's last load. The writer reloads
@@ -19,15 +15,8 @@ func (s *DynamoDBAIAgentClientSnapshot) checkOwnedSnapshotPartFence(snapshot AIA
 		}
 	}
 	part := dynamoDBAIAgentClientSnapshotPartCommentThreadLinks
-	if commentThreadLinksPartHash(s.partHashes[part]) != commentThreadLinksPartHash(committed[part]) {
+	if s.partHashes[part] != committed[part] {
 		return withFailureStage("owned_save_thread_link_conflict", errTaskAgentSnapshotChanged)
 	}
 	return nil
-}
-
-func commentThreadLinksPartHash(hash string) string {
-	if hash == "" {
-		return emptyCommentThreadLinksPartHash
-	}
-	return hash
 }

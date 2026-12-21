@@ -52,7 +52,7 @@ func (s *DevelopmentAIAgentClientStore) RecordAIAgentThreadProgress(ctx context.
 		s.agents[agentID] = agent
 	}
 	s.appendThreadProgressLocked(event)
-	s.appendClientEventLocked(event.EventType, event)
+	s.appendStageableClientEventLocked(ctx, event.EventType, event)
 	return AgentThreadProgressBatchResponse{
 		SchemaVersion: SchemaVersion,
 		AcceptedLines: len(input.Lines),
