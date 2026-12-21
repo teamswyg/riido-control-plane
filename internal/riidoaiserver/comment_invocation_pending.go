@@ -58,7 +58,9 @@ func (s *DevelopmentAIAgentClientStore) listPendingCommentInvocations(ctx contex
 }
 
 func (s *PersistentAIAgentClientStore) listPendingCommentInvocations(ctx context.Context, after string, limit int) ([]TaskEvent, string, error) {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return nil, after, err
+	}
 	defer s.operationMu.Unlock()
 	if err := s.reloadSnapshot(ctx); err != nil {
 		return nil, after, err

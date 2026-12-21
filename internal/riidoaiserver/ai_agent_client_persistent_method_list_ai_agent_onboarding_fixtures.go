@@ -3,7 +3,9 @@ package riidoaiserver
 import "context"
 
 func (s *PersistentAIAgentClientStore) ListAIAgentOnboardingFixtures(ctx context.Context, principal AuthorizationResult) (AgentOnboardingFixtureListResponse, error) {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return AgentOnboardingFixtureListResponse{}, err
+	}
 	defer s.operationMu.Unlock()
 	if err := s.reloadSnapshot(ctx); err != nil {
 		return AgentOnboardingFixtureListResponse{}, err

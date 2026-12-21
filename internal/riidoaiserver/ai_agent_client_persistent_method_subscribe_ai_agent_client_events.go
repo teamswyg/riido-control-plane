@@ -6,7 +6,9 @@ func (s *PersistentAIAgentClientStore) SubscribeAIAgentClientEvents(ctx context.
 	if committed, _ := ctx.Value(agentSnapshotSyncContextKey{}).(bool); committed {
 		return s.DevelopmentAIAgentClientStore.SubscribeAIAgentClientEvents(ctx, principal)
 	}
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return nil, nil, nil, aiAgentClientEventStoreError{cause: err}
+	}
 	defer s.operationMu.Unlock()
 	if err := s.reloadSnapshot(ctx); err != nil {
 		return nil, nil, nil, aiAgentClientEventStoreError{cause: err}

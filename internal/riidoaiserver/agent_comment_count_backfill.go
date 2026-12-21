@@ -37,7 +37,9 @@ func (s *DevelopmentAIAgentClientStore) listAgentCommentCountTasks(context.Conte
 }
 
 func (s *PersistentAIAgentClientStore) listAgentCommentCountTasks(ctx context.Context) ([]agentCommentCountTask, error) {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return nil, err
+	}
 	defer s.operationMu.Unlock()
 	if err := s.reloadSnapshot(ctx); err != nil {
 		return nil, err

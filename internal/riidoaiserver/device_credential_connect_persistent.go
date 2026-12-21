@@ -6,7 +6,9 @@ import (
 )
 
 func (s *PersistentAIAgentClientStore) ConnectAIAgentDeviceWithCredential(ctx context.Context, principal AuthorizationResult, deviceID, secret string) (DeviceRecord, error) {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return DeviceRecord{}, err
+	}
 	defer s.operationMu.Unlock()
 	if err := s.reloadSnapshot(ctx); err != nil {
 		return DeviceRecord{}, err

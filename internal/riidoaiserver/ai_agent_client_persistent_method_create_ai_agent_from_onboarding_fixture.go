@@ -6,7 +6,9 @@ import (
 )
 
 func (s *PersistentAIAgentClientStore) CreateAIAgentFromOnboardingFixture(ctx context.Context, principal AuthorizationResult, fixtureID string, req CreateAgentConfigurationRequest) (AgentClientRecordResponse, error) {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return AgentClientRecordResponse{}, err
+	}
 	defer s.operationMu.Unlock()
 	for attempt := 0; attempt < 3; attempt++ {
 		s.requireOnboardingCreateReload()

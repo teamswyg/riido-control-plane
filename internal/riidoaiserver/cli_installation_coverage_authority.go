@@ -20,7 +20,9 @@ func (s *DevelopmentAIAgentClientStore) cliInstallationDeviceCoverage(ctx contex
 }
 
 func (s *PersistentAIAgentClientStore) cliInstallationDeviceCoverage(ctx context.Context, id string) (cliInstallationCoverageAuthority, error) {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return cliInstallationCoverageAuthority{}, err
+	}
 	defer s.operationMu.Unlock()
 	if err := s.reloadSnapshot(ctx); err != nil {
 		return cliInstallationCoverageAuthority{}, err

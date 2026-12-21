@@ -6,7 +6,9 @@ import (
 )
 
 func (s *PersistentAIAgentClientStore) advanceDeviceBootstrap(ctx context.Context, id, phase string, device deviceBootstrapAuth, proof deviceBootstrapProof) (deviceBootstrapRecord, error) {
-	s.operationMu.Lock()
+	if err := s.lockOperationContext(ctx); err != nil {
+		return deviceBootstrapRecord{}, err
+	}
 	defer s.operationMu.Unlock()
 	record, err := s.loadDeviceBootstrap(ctx, id, device)
 	if err != nil {
