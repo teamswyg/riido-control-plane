@@ -54,18 +54,9 @@ func (f *membershipSharedDynamoFixture) handle(t *testing.T, w http.ResponseWrit
 		len(p.TransactItems) > 0 && p.TransactItems[0].Get != nil && p.TransactItems[0].Get.Key["pk"]["S"] == dynamoDBAIAgentClientSnapshotPK && fullSnapshotHook != nil {
 		fullSnapshotHook()
 	}
-	if r.Header.Get("X-Amz-Target") == dynamoDBTransactWriteTarget && connectionHook != nil {
+	if r.Header.Get("X-Amz-Target") == dynamoDBTransactWriteTarget {
 		for _, action := range p.TransactItems {
-			if action.Put != nil && action.Put.ConditionExpression == deviceConnectionCondition {
-				connectionHook()
-				break
-			}
-		}
-	}
-	if r.Header.Get("X-Amz-Target") == dynamoDBTransactWriteTarget && recoveryHook != nil {
-		for _, action := range p.TransactItems {
-			if action.Put != nil && action.Put.ConditionExpression == "assignment_state = :observed_state AND last_event_seq = :observed_seq" {
-				recoveryHook()
+			if action.Put != nil && runMembershipCommitHook(action.Put, connectionHook, recoveryHook) {
 				break
 			}
 		}

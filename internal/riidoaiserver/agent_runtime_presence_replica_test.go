@@ -55,8 +55,8 @@ func TestRuntimePresenceLateHeartbeatCannotOverwriteNewerObservation(t *testing.
 	if err := fixture.native.saveRuntimePresence(t.Context(), late); err != nil {
 		t.Fatal(err)
 	}
-	current, ok, err := fixture.native.loadRuntimePresence(t.Context(), record.Key)
-	if err != nil || !ok || !current.ObservedAt.Equal(record.ObservedAt) {
-		t.Fatalf("late presence replaced newer observation: %v", err)
+	current, ok := fixture.native.loadRuntimePresences(t.Context(), []string{record.Key})[record.Key]
+	if !ok || !current.ObservedAt.Equal(record.ObservedAt) {
+		t.Fatal("late presence replaced newer observation")
 	}
 }

@@ -14,7 +14,7 @@ func (s *PersistentAIAgentClientStore) BootstrapAIAgentClient(ctx context.Contex
 		return ClientBootstrapResponse{}, err
 	}
 	defer s.operationMu.Unlock()
-	if err := s.reloadAgentReadRecovery(ctx, native); err != nil {
+	if err := s.recoverAgentRoster(ctx, native, principal); err != nil {
 		return ClientBootstrapResponse{}, err
 	}
 	return s.DevelopmentAIAgentClientStore.BootstrapAIAgentClient(ctx, principal, clientKind)

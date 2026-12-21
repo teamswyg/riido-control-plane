@@ -3,7 +3,6 @@ package riidoaiserver
 import (
 	"context"
 	"errors"
-	"strings"
 )
 
 // The caller holds operationMu. Only an empty or inline legacy store needs
@@ -33,6 +32,9 @@ func (s *PersistentAIAgentClientStore) connectDeviceDelta(ctx context.Context, p
 		if delta == nil {
 			return DeviceRecord{}, false, nil
 		}
+		if delta.snapshot.Version != s.version {
+			s.requireConnectionReload()
+		}
 		// Verify against the committed credential on every attempt, including
 		// retries after a concurrent enrollment or workspace connection.
 		view := NewDevelopmentAIAgentClientStore()
@@ -48,37 +50,21 @@ func (s *PersistentAIAgentClientStore) connectDeviceDelta(ctx context.Context, p
 		if err := native.writeDeviceConnection(ctx, creds, delta); errors.Is(err, errAIAgentSnapshotConflict) {
 			continue
 		} else if err != nil {
+			s.requireConnectionReload()
 			return DeviceRecord{}, true, err
 		}
 		key := deviceConnectionGrantKey(device.DeviceID, principal.PrincipalID, principal.WorkspaceID)
 		s.publishDeviceConnection(device, view.deviceConnectionGrants[device.DeviceID][key], delta.snapshot.Version)
 		return device, true, nil
 	}
+	s.requireConnectionReload()
 	return DeviceRecord{}, true, errAIAgentSnapshotConflict
 }
 
-// Publish only the confirmed connection. Never replace newer runtime
-// observations, rotate credentials or mark unrelated snapshots as fresh.
-func (s *PersistentAIAgentClientStore) publishDeviceConnection(device DeviceRecord, grant DeviceConnectionGrant, version int64) {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	id := device.DeviceID
-	if s.deviceConnectionGrants == nil {
-		s.deviceConnectionGrants = map[string]map[string]DeviceConnectionGrant{}
-	}
-	if s.deviceConnectionGrants[id] == nil {
-		s.deviceConnectionGrants[id] = map[string]DeviceConnectionGrant{}
-	}
-	key := deviceConnectionGrantKey(id, grant.PrincipalID, grant.WorkspaceID)
-	s.deviceConnectionGrants[id][key] = grant
-	if s.version == version {
-		s.version++
-	}
-	for i := range s.devices {
-		if s.devices[i].DeviceID == id {
-			s.devices[i].ConnectedWorkspaceIDs = addConnectedWorkspace(s.devices[i].ConnectedWorkspaceIDs, strings.TrimSpace(grant.WorkspaceID))
-			return
-		}
-	}
-	s.devices = append(s.devices, copyDevice(device))
+// The delta cannot make an out-of-date writer current, or establish the
+// outcome of an interrupted transaction. Fence unrelated local saves.
+func (s *PersistentAIAgentClientStore) requireConnectionReload() {
+	s.snapshotReloadMu.Lock()
+	s.snapshotReloadRequired = true
+	s.snapshotReloadMu.Unlock()
 }

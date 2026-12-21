@@ -40,3 +40,16 @@ func (s *PersistentAIAgentClientStore) reloadAgentReadRecovery(ctx context.Conte
 	}
 	return s.reloadSnapshot(ctx)
 }
+
+// A stale thread forces repair on the writer. Its durable reload also
+// needs the same cross-replica liveness overlay as an ordinary roster.
+func (s *PersistentAIAgentClientStore) recoverAgentRoster(ctx context.Context, native bool, principal AuthorizationResult) error {
+	if err := s.reloadAgentReadRecovery(ctx, native); err != nil {
+		return err
+	}
+	if native {
+		store := s.snapshotStore.(*DynamoDBAIAgentClientSnapshot)
+		store.mergeRuntimePresence(ctx, s.DevelopmentAIAgentClientStore, principal, s.snapshotNow().UTC())
+	}
+	return ctx.Err()
+}

@@ -16,7 +16,7 @@ func (s *PersistentAIAgentClientStore) ListAIAgentTaskAssignableAgents(ctx conte
 		return AgentClientListResponse{}, err
 	}
 	defer s.operationMu.Unlock()
-	if err := s.reloadAgentReadRecovery(ctx, native); err != nil {
+	if err := s.recoverAgentRoster(ctx, native, principal); err != nil {
 		return AgentClientListResponse{}, err
 	}
 	return s.DevelopmentAIAgentClientStore.ListAIAgentTaskAssignableAgents(ctx, principal, taskID)
