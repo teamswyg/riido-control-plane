@@ -1,8 +1,6 @@
 package riidoaiserver
 
-import (
-	"net/http"
-)
+import "net/http"
 
 func (s Server) handleAIAgentClientAssignTask(w http.ResponseWriter, r *http.Request, taskID string) {
 	if s.assignment == nil {

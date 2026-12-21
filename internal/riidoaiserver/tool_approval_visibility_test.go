@@ -25,6 +25,10 @@ func TestToolApprovalQuestionReplacesPreviousRunMessage(t *testing.T) {
 				ThreadID: "thread", TaskID: "task", AgentID: "agent", AssignmentID: "assignment", RunID: "run",
 				WorkStatus: AgentWorkStatusRunning, AssignmentState: AgentAssignmentStateRunning, Message: "previous result",
 			}}
+			principal := AuthorizationResult{PrincipalID: "viewer", WorkspaceID: "workspace"}
+			if _, err := store.ListAIAgentTaskThreadHistory(t.Context(), principal, "task"); err != nil {
+				t.Fatal(err)
+			}
 			event := TaskEvent{
 				EventID: "approval-event", Seq: 1, TaskID: "task",
 				AssignmentID: "assignment", AgentID: "agent",
@@ -53,6 +57,23 @@ func TestToolApprovalQuestionReplacesPreviousRunMessage(t *testing.T) {
 			if len(history.Threads) != 1 || history.Threads[0].Message != tc.want ||
 				history.Threads[0].WorkStatus != AgentWorkStatusWaitingForUser {
 				t.Fatalf("refreshed approval history = %+v", history.Threads)
+			}
+			v3, err := store.ListAIAgentTaskThreadHistory(t.Context(), principal, "task")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(v3.Threads) != 1 || v3.Threads[0].WorkStatus != AgentWorkStatusWaitingForUser ||
+				v3.Threads[0].AssignmentState != AgentAssignmentStateRunning ||
+				v3.Threads[0].ConfirmationReason != string(tc.reason) || v3.Threads[0].ActiveStream == nil {
+				t.Fatalf("live confirmation history = %+v", v3.Threads)
+			}
+			if len(v3.Threads[0].Messages) != 1 {
+				t.Fatalf("live confirmation messages = %+v", v3.Threads[0].Messages)
+			}
+			question := v3.Threads[0].Messages[0]
+			if question.Role != AIAgentTaskThreadMessageRoleAgent || question.CommentKind != AgentTaskCommentRuntimeProgress ||
+				question.Body != tc.want || question.AssignmentID != event.AssignmentID || question.RunID != thread.RunID || question.ResultMessage != "" {
+				t.Fatalf("visible confirmation question = %+v", question)
 			}
 			for _, entry := range store.events {
 				if entry.EventType != AgentClientEventWorkStatusChanged {
