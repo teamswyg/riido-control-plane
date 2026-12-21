@@ -7,7 +7,7 @@ func (s *PersistentAIAgentClientStore) threadHistoryReconcileCandidates(ctx cont
 	if inactive != nil || taskID != "" {
 		kind = agentReadHistory
 	}
-	view, version, native, err := s.nativeAgentReadView(ctx, kind, principal)
+	view, version, native, err := s.nativeAgentReadView(withTaskRead(ctx, taskID), kind, principal)
 	if err != nil {
 		return nil, 0, nil, err
 	}

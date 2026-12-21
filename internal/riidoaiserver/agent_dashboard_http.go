@@ -80,24 +80,11 @@ func (s Server) handleAgentDashboard(w http.ResponseWriter, r *http.Request, age
 	}
 	history.Runs = scopedRuns
 	token, _ := requestToken(r)
-	tasks := map[string]AIAgentTaskContextComponent{}
-	checked := map[string]bool{}
-	for _, run := range history.Runs {
-		assignment := run.Assignment
-		if checked[assignment.TaskID] {
-			continue
-		}
-		checked[assignment.TaskID] = true
-		task, err := s.dashboardTaskForViewer(r.Context(), token, principal.WorkspaceID, assignment.TaskID)
-		if errors.Is(err, ErrAuthorizationForbidden) {
-			continue
-		}
-		if err != nil {
-			logRequestFailure(r, "dashboard_task_lookup", err)
-			writeError(w, http.StatusServiceUnavailable, err.Error())
-			return
-		}
-		tasks[assignment.TaskID] = task
+	tasks, err := s.dashboardTasks(r.Context(), token, principal, history.Runs)
+	if err != nil {
+		logRequestFailure(r, "dashboard_task_lookup", err)
+		writeError(w, http.StatusServiceUnavailable, err.Error())
+		return
 	}
 	view := buildAgentDashboard(agent, history, tasks, page, time.Now().UTC())
 	if err := history.fillVisibleDetails(r.Context(), agentID, &view); err != nil {

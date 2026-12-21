@@ -7,9 +7,9 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net"
+
 	"net/http"
-	"net/url"
+
 	"strings"
 	"time"
 )
@@ -46,18 +46,20 @@ type externalAuthorizerRequest struct {
 }
 
 type externalAuthorizationRequest struct {
-	Resource    AuthorizationResource `json:"resource"`
-	Action      AuthorizationAction   `json:"action"`
-	WorkspaceID string                `json:"workspace_id,omitempty"`
-	AgentID     string                `json:"agent_id,omitempty"`
-	TaskID      string                `json:"task_id,omitempty"`
+	DashboardIDs []string              `json:"dashboard_task_ids,omitempty"`
+	Resource     AuthorizationResource `json:"resource"`
+	Action       AuthorizationAction   `json:"action"`
+	WorkspaceID  string                `json:"workspace_id,omitempty"`
+	AgentID      string                `json:"agent_id,omitempty"`
+	TaskID       string                `json:"task_id,omitempty"`
 }
 
 type externalAuthorizerResponse struct {
-	SchemaVersion string             `json:"schema_version"`
-	Allowed       bool               `json:"allowed"`
-	PrincipalID   string             `json:"principal_id,omitempty"`
-	Roles         []AgentCatalogRole `json:"roles,omitempty"`
+	DashboardTasks *[]AIAgentTaskContextComponent `json:"dashboard_tasks,omitempty"`
+	SchemaVersion  string                         `json:"schema_version"`
+	Allowed        bool                           `json:"allowed"`
+	PrincipalID    string                         `json:"principal_id,omitempty"`
+	Roles          []AgentCatalogRole             `json:"roles,omitempty"`
 }
 
 func NewExternalHTTPAuthorizer(config ExternalHTTPAuthorizerConfig) (*ExternalHTTPAuthorizer, error) {
@@ -101,16 +103,21 @@ func (a *ExternalHTTPAuthorizer) Authorize(ctx context.Context, bearerToken stri
 	}
 	ctx, networkObservation, finishObservation := a.observation.start(ctx, req, a.timeout)
 	defer func() { finishObservation(err) }()
+	var ids []string
+	if req.dashboard != nil {
+		ids = req.dashboard.ids
+	}
 	payload, err := json.Marshal(externalAuthorizerRequest{
 		SchemaVersion: ExternalAuthorizerRequestSchemaVersion,
 		BearerToken:   bearerToken,
 		Audience:      a.audience,
 		Request: externalAuthorizationRequest{
-			Resource:    req.Resource,
-			Action:      req.Action,
-			WorkspaceID: strings.TrimSpace(req.WorkspaceID),
-			AgentID:     strings.TrimSpace(req.AgentID),
-			TaskID:      strings.TrimSpace(req.TaskID),
+			DashboardIDs: ids,
+			Resource:     req.Resource,
+			Action:       req.Action,
+			WorkspaceID:  strings.TrimSpace(req.WorkspaceID),
+			AgentID:      strings.TrimSpace(req.AgentID),
+			TaskID:       strings.TrimSpace(req.TaskID),
 		},
 	})
 	if err != nil {
@@ -172,43 +179,8 @@ func (a *ExternalHTTPAuthorizer) Authorize(ctx context.Context, bearerToken stri
 	if err != nil {
 		return AuthorizationResult{}, externalAuthorizerFailed("invalid_response", "contract", resp.StatusCode, fmt.Errorf("riidoaiserver: external authorizer roles: %w", err))
 	}
+	if req.dashboard != nil {
+		req.dashboard.tasks = out.DashboardTasks
+	}
 	return AuthorizationResult{PrincipalID: out.PrincipalID, WorkspaceID: strings.TrimSpace(req.WorkspaceID), Roles: roles}, nil
-}
-
-func externalAuthorizerRequiresWorkspace(req AuthorizationRequest) bool {
-	return req.Resource == AuthorizationResourceAIAgentClient
-}
-
-func normalizeExternalAuthorizerEndpoint(endpoint string) (string, error) {
-	if endpoint == "" {
-		return "", errors.New("riidoaiserver: external authorizer endpoint is required")
-	}
-	parsed, err := url.Parse(endpoint)
-	if err != nil {
-		return "", fmt.Errorf("parse external authorizer endpoint: %w", err)
-	}
-	if parsed.Scheme != "http" && parsed.Scheme != "https" {
-		return "", errors.New("riidoaiserver: external authorizer endpoint must use http or https")
-	}
-	if parsed.Host == "" {
-		return "", errors.New("riidoaiserver: external authorizer endpoint host is required")
-	}
-	if parsed.User != nil {
-		return "", errors.New("riidoaiserver: external authorizer endpoint must not include userinfo")
-	}
-	if parsed.RawQuery != "" || parsed.Fragment != "" {
-		return "", errors.New("riidoaiserver: external authorizer endpoint must not include query or fragment")
-	}
-	if parsed.Scheme == "http" && !externalAuthorizerEndpointHostIsLoopback(parsed.Hostname()) {
-		return "", errors.New("riidoaiserver: external authorizer endpoint must use https unless it binds to localhost or a loopback address")
-	}
-	return parsed.String(), nil
-}
-
-func externalAuthorizerEndpointHostIsLoopback(host string) bool {
-	if strings.EqualFold(host, "localhost") {
-		return true
-	}
-	ip := net.ParseIP(strings.Trim(host, "[]"))
-	return ip != nil && ip.IsLoopback()
 }

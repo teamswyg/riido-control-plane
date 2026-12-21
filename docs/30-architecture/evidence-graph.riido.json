@@ -32,6 +32,22 @@
       "changes": [
         {
           "kind": "code",
+          "path": "internal/riidoaiserver/task_read_index.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/task_read_decode.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_dashboard_batch.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_task_assignable_handler.go"
+        },
+        {
+          "kind": "code",
           "path": "internal/riidoaiserver/ai_agent_client_assignable_runtime_filter.go"
         },
         {
@@ -68,6 +84,22 @@
         }
       ],
       "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/task_read_index_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/task_read_benchmark_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_dashboard_batch_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/assignable_bootstrap_test.go"
+        },
         {
           "kind": "test",
           "path": "internal/riidoaiserver/agent_runtime_replica_load_test.go"
@@ -112,7 +144,7 @@
           "redacted": true
         }
       ],
-      "decision": "Recheck the current device and daemon identity on selection, assignment and stale-run recovery. Fence connection writes with the committed version and manifest. Only reuse verified thread data and copy it before repair. Measure production CPU and picker success separately after rollout.",
+      "decision": "Recheck the current device and daemon identity on selection, assignment and stale-run recovery. Fence connection writes with the committed version and manifest. Index verified thread and message parts by task and thread while retaining fresh commit and access checks. Reuse the private roster view for assignment and batch dashboard reads under the current viewer. Measure production CPU and picker success separately after rollout.",
       "next_loop": "ai_agent_load_harness"
     },
     {

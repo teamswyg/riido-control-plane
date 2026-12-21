@@ -19,5 +19,21 @@ func (s Server) handleAIAgentClientTaskAssignableAgents(w http.ResponseWriter, r
 		return
 	}
 	response.Agents = s.runtimeBoundAssignableAgents(response)
+	if response.runtimeView != nil && r.URL.Query().Get("include_bootstrap") == "1" {
+		viewer, ok := s.authorizeAIAgentClient(w, r, AuthorizationRequest{Resource: AuthorizationResourceAIAgentClient, Action: AuthorizationActionRead})
+		if !ok {
+			return
+		}
+		if viewer.PrincipalID != principal.PrincipalID || viewer.WorkspaceID != principal.WorkspaceID {
+			writeError(w, http.StatusForbidden, "viewer mismatch")
+			return
+		}
+		bootstrap, err := response.runtimeView.BootstrapAIAgentClient(r.Context(), viewer, ClientKindWeb)
+		if err != nil {
+			writeAIAgentClientError(w, err)
+			return
+		}
+		response.Bootstrap = &bootstrap
+	}
 	writeJSON(w, http.StatusOK, response)
 }

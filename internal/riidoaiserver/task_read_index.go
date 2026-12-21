@@ -1,0 +1,53 @@
+package riidoaiserver
+
+import (
+	"context"
+	"encoding/json"
+	"sync/atomic"
+)
+
+// Exactly one verified generation per part. Never cache permissions, principals,
+// mutable store rows, or the CURRENT item. Inline payloads and ordered chunk
+// manifests must match the previously verified bytes even on a hash hit.
+type taskReadIndex struct {
+	threads, messages atomic.Pointer[taskPartIndex]
+}
+type taskPartIndex struct {
+	hash, chunks, inline string
+	rows                 map[string]json.RawMessage
+}
+type taskReadKey struct{}
+type taskReadRequest struct {
+	task  string
+	index *taskReadIndex
+	hits  map[string]*taskPartIndex
+}
+
+func withTaskRead(ctx context.Context, task string) context.Context {
+	if task == "" {
+		return ctx
+	}
+	return context.WithValue(ctx, taskReadKey{}, task)
+}
+func (r *taskReadRequest) slot(name string) *atomic.Pointer[taskPartIndex] {
+	switch name {
+	case dynamoDBAIAgentClientSnapshotPartTaskThreads:
+		return &r.index.threads
+	case dynamoDBAIAgentClientSnapshotPartTaskThreadMessages:
+		return &r.index.messages
+	}
+	return nil
+}
+func (r *taskReadRequest) hit(item map[string]map[string]string) bool {
+	name := dynamoDBAIAgentClientSnapshotPartName(item)
+	slot := r.slot(name)
+	if slot == nil {
+		return false
+	}
+	entry := slot.Load()
+	if entry == nil || entry.hash != dynamoDBStringValue(item, "part_hash") || entry.chunks != dynamoDBStringValue(item, "chunk_hashes_json") || entry.inline != dynamoDBStringValue(item, "part_gzip") {
+		return false
+	}
+	r.hits[name] = entry
+	return true
+}

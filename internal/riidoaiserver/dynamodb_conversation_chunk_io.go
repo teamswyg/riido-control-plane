@@ -15,6 +15,9 @@ func (s *DynamoDBAIAgentClientSnapshot) loadConversationChunks(ctx context.Conte
 	}
 	missing := []string{}
 	for _, item := range items {
+		if read, _ := ctx.Value(taskReadKey{}).(*taskReadRequest); read != nil && read.hit(item) {
+			continue
+		}
 		hashes, err := conversationChunkHashes(item)
 		if err != nil {
 			return nil, err

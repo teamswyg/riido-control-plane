@@ -41,6 +41,13 @@ func decodeAgentReadProjection(ctx context.Context, items []map[string]map[strin
 		if !required && !advertised {
 			continue
 		}
+		if read, _ := ctx.Value(taskReadKey{}).(*taskReadRequest); read != nil && advertised && read.slot(name) != nil {
+			if err := read.decode(name, expected, item, items, &snapshot); err != nil {
+				return snapshot, bytes, err
+			}
+			bytes += int64(len(dynamoDBStringValue(item, "part_gzip")))
+			continue
+		}
 		raw, err := snapshotPartRaw(item, items)
 		if err != nil {
 			return snapshot, bytes, err
