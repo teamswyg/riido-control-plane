@@ -19,9 +19,11 @@ func (s *assignableReadProbe) ListAIAgentTaskAssignableAgents(ctx context.Contex
 	list.runtimeView = s.DevelopmentAIAgentClientStore
 	return list, err
 }
+
 func (s *assignableReadProbe) BootstrapAIAgentClient(context.Context, AuthorizationResult, ClientKind) (ClientBootstrapResponse, error) {
 	panic("must reuse the same native view")
 }
+
 func TestAssignableBootstrapReusesAuthorizedProjection(t *testing.T) {
 	store := &assignableReadProbe{DevelopmentAIAgentClientStore: NewDevelopmentAIAgentClientStore()}
 	server := NewServer(ServerConfig{Authorizer: dashboardTestAuthorizer{}, AIAgentClient: store})

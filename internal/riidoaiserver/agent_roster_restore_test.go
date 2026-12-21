@@ -2,7 +2,6 @@ package riidoaiserver
 
 import (
 	"fmt"
-
 	"testing"
 	"time"
 )

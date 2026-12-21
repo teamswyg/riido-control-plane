@@ -2,7 +2,7 @@ package riidoaiserver
 
 import (
 	"context"
-
+	"errors"
 	"testing"
 	"time"
 )
@@ -54,7 +54,7 @@ func TestRosterCacheIsolatesViewsAndChecksEveryRead(t *testing.T) {
 	defer cache.gate.Unlock()
 	ctx, cancel := context.WithCancel(t.Context())
 	cancel()
-	if _, err := cache.read(ctx, cache.hash, nil); err != context.Canceled {
+	if _, err := cache.read(ctx, cache.hash, nil); !errors.Is(err, context.Canceled) {
 		t.Fatalf("cache wait: %v", err)
 	}
 }
