@@ -6,8 +6,6 @@ import (
 	"regexp"
 	"slices"
 	"strings"
-
-	"github.com/teamswyg/riido-contracts/reactionemoji"
 )
 
 type AIAgentMessageReactionActor struct {
@@ -32,12 +30,14 @@ type taskMessageReactionStore interface {
 
 var reactionEmojiPattern = regexp.MustCompile(`^[0-9a-f]{2,6}(-[0-9a-f]{2,6})*$`)
 
+// normalizeMessageReactionEmoji accepts unified codepoints and stores the
+// emoji presentation form so text-default and FE0F spellings share one key.
 func normalizeMessageReactionEmoji(emoji string) (string, error) {
 	emoji = strings.ToLower(strings.TrimSpace(emoji))
 	if len(emoji) > 64 || !reactionEmojiPattern.MatchString(emoji) {
 		return "", errors.New("emoji must use normalized unified codepoints")
 	}
-	return reactionemoji.Normalize(emoji), nil
+	return emojiPresentationForm(emoji), nil
 }
 
 func copyMessageReactions(in []AIAgentMessageReaction) []AIAgentMessageReaction {

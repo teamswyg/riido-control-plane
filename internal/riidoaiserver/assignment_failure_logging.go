@@ -50,7 +50,7 @@ func boundedResultStatus(value string) string {
 
 func boundedFailureCategory(value string) string {
 	switch strings.ToLower(strings.TrimSpace(value)) {
-	case "provider_limit", "provider_blocked", "process_aborted", "provider_timeout", "provider_result_failed",
+	case "provider_limit", "provider_authentication", "provider_blocked", "process_aborted", "provider_timeout", "provider_result_failed",
 		"stale_replay_active_assignment", "stale_replay_queued_assignment", "stale_queued_assignment":
 		return strings.ToLower(strings.TrimSpace(value))
 	default:

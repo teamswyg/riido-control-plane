@@ -14,6 +14,15 @@ multiple Agents, prompt composition, HTTP authorization and generated API drift.
 Keep v1 and callers without request_id compatible. Server contract precedes client
 rollout; deployment evidence is recorded separately from these executable contracts.
 
+## Follow-up after provider login failure
+
+When a fresh execution fails at provider login, the next user instruction can
+start a fresh execution in the same conversation with its verified thread
+context. The latest matching terminal failure must identify authentication as
+the cause. Ignore any session announced by that failed initial execution. A
+login failure while resuming an earlier session preserves that session for the
+next follow-up. Ordinary missing-session failures retain the existing conflict.
+
 ## Delivery and rollout
 
 The monolith commits the comment and a v2-only outbox record together. The
