@@ -2,6 +2,14 @@ package riidoaiserver
 
 import "testing"
 
+func TestHTTPAIAgentAssignmentPreservesRuntimeQuestionInV3History(t *testing.T) {
+	for _, endpoint := range []string{"agent-assignments", "assignment"} {
+		t.Run(endpoint, func(t *testing.T) {
+			assertHTTPAssignmentQuestionHistory(t, endpoint)
+		})
+	}
+}
+
 func TestHTTPAIAgentIntentDialogueV3KeepsScenarioTimeline(t *testing.T) {
 	handler, aiStore, assignmentStore := newIntentDialogueHTTPTestServer(t)
 	root := postIntentDialogueAssignment(t, handler, "agent-owned-codex")
