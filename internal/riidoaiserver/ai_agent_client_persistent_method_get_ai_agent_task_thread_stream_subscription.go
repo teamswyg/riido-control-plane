@@ -3,7 +3,7 @@ package riidoaiserver
 import "context"
 
 func (s *PersistentAIAgentClientStore) GetAIAgentTaskThreadStreamSubscription(ctx context.Context, principal AuthorizationResult, taskID string) (AIAgentTaskThreadStreamSubscriptionResponse, error) {
-	view, _, native, err := s.nativeAgentReadView(ctx, agentReadHistory, principal)
+	view, _, native, err := s.nativeAgentReadView(withTaskRead(ctx, taskID), agentReadHistory, principal)
 	if err != nil {
 		return AIAgentTaskThreadStreamSubscriptionResponse{}, err
 	}

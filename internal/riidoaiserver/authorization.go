@@ -51,6 +51,7 @@ var (
 )
 
 type AuthorizationRequest struct {
+	dashboard   *dashboardBatch
 	Resource    AuthorizationResource
 	Action      AuthorizationAction
 	WorkspaceID string
