@@ -16,13 +16,12 @@ func withStagedClientEvents(ctx context.Context) (context.Context, *stagedClient
 	return context.WithValue(ctx, stagedClientEventsKey{}, staged), staged
 }
 
-func (s *DevelopmentAIAgentClientStore) appendStageableClientEventLocked(ctx context.Context, eventType string, payload any) {
-	staged, _ := ctx.Value(stagedClientEventsKey{}).(*stagedClientEvents)
-	if staged == nil {
-		s.appendClientEventLocked(eventType, payload)
-		return
-	}
-	staged.events = append(staged.events, s.appendClientEventWithoutFanoutLocked(eventType, payload))
+// beginClientEventStagingLocked stages the events this locked projection
+// appends when its context asks for it. The projection holds s.mu throughout,
+// so no other caller's event is staged; the returned func ends the staging.
+func (s *DevelopmentAIAgentClientStore) beginClientEventStagingLocked(ctx context.Context) func() {
+	s.stagedClientEvents, _ = ctx.Value(stagedClientEventsKey{}).(*stagedClientEvents)
+	return func() { s.stagedClientEvents = nil }
 }
 
 // settleStagedClientEvents fans out a committed attempt's events, or drops a

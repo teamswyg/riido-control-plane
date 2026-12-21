@@ -1,5 +1,7 @@
 package riidoaiserver
 
+import "context"
+
 // withoutUncommittedCommentThreadLinks drops a pending-link item the committed
 // manifest does not list. A replica that predates the part rewrites CURRENT
 // without it and leaves the item behind; loading that orphan would restore old
@@ -42,4 +44,30 @@ func withCommentThreadLinksPart(values []struct {
 		name  string
 		value any
 	}{dynamoDBAIAgentClientSnapshotPartCommentThreadLinks, links})
+}
+
+type commentThreadLinkMutationContextKey struct{}
+
+// requiresWholeSnapshotBaseline marks writers that save their whole cached
+// snapshot for one small change: they commit only when every committed part
+// still matches their load, so they never restore another replica's state.
+func requiresWholeSnapshotBaseline(ctx context.Context) bool {
+	onboarding, _ := ctx.Value(onboardingAgentCreateMutationContextKey{}).(bool)
+	link, _ := ctx.Value(commentThreadLinkMutationContextKey{}).(bool)
+	return onboarding || link
+}
+
+// deleteClearedCommentThreadLinks removes the links item in the transaction
+// that drops its manifest entry, so no binary can load an orphaned copy.
+func (s *DynamoDBAIAgentClientSnapshot) deleteClearedCommentThreadLinks(committedHashes, written map[string]string) []dynamoDBTransactWriteItem {
+	part := dynamoDBAIAgentClientSnapshotPartCommentThreadLinks
+	if _, kept := written[part]; kept || committedHashes[part] == "" {
+		return nil
+	}
+	// The same transaction is conditioned on the committed manifest, so a
+	// concurrent links change fails it before this delete can apply.
+	return []dynamoDBTransactWriteItem{{Delete: &dynamoDBTransactWriteDeleteAction{
+		TableName: s.tableName,
+		Key:       map[string]map[string]string{"pk": {"S": dynamoDBAIAgentClientSnapshotPK}, "sk": {"S": dynamoDBAIAgentClientSnapshotPartSK(part)}},
+	}}}
 }

@@ -2,6 +2,10 @@ package riidoaiserver
 
 func (s *DevelopmentAIAgentClientStore) appendClientEventLocked(eventType string, payload any) ClientStreamEvent {
 	event := s.appendClientEventWithoutFanoutLocked(eventType, payload)
+	if s.stagedClientEvents != nil { // A persistent projection fans out after its commit.
+		s.stagedClientEvents.events = append(s.stagedClientEvents.events, event)
+		return event
+	}
 	s.fanoutClientEventLocked(event)
 	return event
 }

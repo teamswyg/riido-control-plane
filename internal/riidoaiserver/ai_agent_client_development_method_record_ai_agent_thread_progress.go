@@ -12,6 +12,7 @@ func (s *DevelopmentAIAgentClientStore) RecordAIAgentThreadProgress(ctx context.
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	defer s.beginClientEventStagingLocked(ctx)()
 	agent, ok := s.agents[input.AgentID]
 	if !ok {
 		return AgentThreadProgressBatchResponse{}, ErrAIAgentNotFound
@@ -52,7 +53,7 @@ func (s *DevelopmentAIAgentClientStore) RecordAIAgentThreadProgress(ctx context.
 		s.agents[agentID] = agent
 	}
 	s.appendThreadProgressLocked(event)
-	s.appendStageableClientEventLocked(ctx, event.EventType, event)
+	s.appendClientEventLocked(event.EventType, event)
 	return AgentThreadProgressBatchResponse{
 		SchemaVersion: SchemaVersion,
 		AcceptedLines: len(input.Lines),

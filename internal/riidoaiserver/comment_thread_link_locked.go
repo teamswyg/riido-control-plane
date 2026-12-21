@@ -45,11 +45,17 @@ func (s *DevelopmentAIAgentClientStore) applyPendingCommentThreadLinkLocked(thre
 
 // pendingCommentThreadLinkPublishesLocked reports whether the publication for
 // req still has to finish a thread that an early runtime event linked already.
+// After the link expires, the thread itself still shows the publication owed:
+// it is linked to this request but has no requester yet.
 func (s *DevelopmentAIAgentClientStore) pendingCommentThreadLinkPublishesLocked(thread AIAgentTaskThreadRecord, req AssignAIAgentTaskRequest) bool {
-	link, ok := s.pendingCommentThreadLinkLocked(thread)
-	return ok && thread.AssignmentID == req.AssignmentID &&
-		thread.ConversationID == link.ConversationID && link.ConversationID == req.conversationID &&
-		thread.SourceCommentID == link.SourceCommentID && link.SourceCommentID == req.SourceCommentID
+	if req.conversationID == "" || thread.AssignmentID != req.AssignmentID ||
+		thread.ConversationID != req.conversationID || thread.SourceCommentID != req.SourceCommentID {
+		return false
+	}
+	if link, ok := s.pendingCommentThreadLinkLocked(thread); ok {
+		return link.ConversationID == req.conversationID && link.SourceCommentID == req.SourceCommentID
+	}
+	return thread.RequestedBy == ""
 }
 
 func clonePendingCommentThreadLinks(input map[string]pendingCommentThreadLink) map[string]pendingCommentThreadLink {

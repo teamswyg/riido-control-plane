@@ -59,4 +59,11 @@ func TestCommentThreadLinkPartAbsentWithoutLinks(t *testing.T) {
 	if hash, listed := client.snapshotStore.(*DynamoDBAIAgentClientSnapshot).partHashes[dynamoDBAIAgentClientSnapshotPartCommentThreadLinks]; listed {
 		t.Fatalf("snapshot without links still lists the links part: %s", hash)
 	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	for _, item := range f.items {
+		if dynamoDBAIAgentClientSnapshotPartName(item) == dynamoDBAIAgentClientSnapshotPartCommentThreadLinks {
+			t.Fatal("cleared links item stayed in the table for an older binary to load")
+		}
+	}
 }

@@ -31410,6 +31410,18 @@
         {
           "kind": "code",
           "path": "internal/riidoaiserver/comment_thread_link_prune.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_method_append_client_event_locked.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_method_record_ai_agent_assignment_event.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistent_method_record_ai_agent_assignment_event.go"
         }
       ],
       "verifiers": [
@@ -31472,6 +31484,14 @@
         {
           "kind": "test",
           "path": "internal/riidoaiserver/comment_thread_link_active_thread_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_thread_link_baseline_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_thread_link_event_fanout_test.go"
         }
       ],
       "evidence": [
@@ -31481,7 +31501,7 @@
           "redacted": true
         }
       ],
-      "decision": "Pending links persist in a new optional AI Agent client snapshot part, so a restarted or different API instance still links the early event. A replica whose cache predates a link change is fenced like the conversation parts: its save fails, it reloads, and the daemon retries the event, so it neither projects the event outside the comment nor writes back stale links. Early linking is behind RIIDO_AI_SERVER_COMMENT_THREAD_EARLY_LINK, default off, because a replica that predates it treats a linked thread as already published; enable it only after every replica runs this version. A publication completes a linked thread without replacing its first parent or a handoff outcome recorded after an early completion, and a retry reuses its own execution's parent instead of choosing a later turn. Links are scoped to task and agent, kept after any assignment error because the execution may still have committed, released when the execution reused another ID or published, and pruned after 24 hours if no thread consumed them, or after 7 days if a consumed link's publication never finishes. No contract, permission, provider or cancellation rule changes; staging verification remains a separate check. A new replica ignores a links item the committed manifest does not list, so an old replica's rewrite cannot block scoped saves; a stale /thread-progress projection reapplies server-side; links a thread consumed are never pruned while publication is owed; and a replayed receipt clears a link a duplicate delivery registered. The links part is written only while links exist, so snapshots without early links keep the part set older replicas write; progress subscribers receive only the attempt whose snapshot committed; and a matching link completes a linked thread whatever run ID the daemon reported. An exact assignment with its own link never reuses another execution's active thread, and a failed progress save of any kind reloads the committed snapshot before the next operation. Before the switch is enabled, link writes still need a delta write instead of the whole-snapshot save, an emptied links item must be deleted so a rolled-back binary does not load it, and assignment-event fanout must wait for the commit.",
+      "decision": "Pending links persist in a new optional AI Agent client snapshot part, so a restarted or different API instance still links the early event. A replica whose cache predates a link change is fenced like the conversation parts: its save fails, it reloads, and the daemon retries the event, so it neither projects the event outside the comment nor writes back stale links. Early linking is behind RIIDO_AI_SERVER_COMMENT_THREAD_EARLY_LINK, default off, because a replica that predates it treats a linked thread as already published; enable it only after every replica runs this version. A publication completes a linked thread without replacing its first parent or a handoff outcome recorded after an early completion, and a retry reuses its own execution's parent instead of choosing a later turn. Links are scoped to task and agent, kept after any assignment error because the execution may still have committed, released when the execution reused another ID or published, and pruned after 24 hours if no thread consumed them, or after 7 days if a consumed link's publication never finishes. No contract, permission, provider or cancellation rule changes; staging verification remains a separate check. A new replica ignores a links item the committed manifest does not list, so an old replica's rewrite cannot block scoped saves; a stale /thread-progress projection reapplies server-side; links a thread consumed are never pruned while publication is owed; and a replayed receipt clears a link a duplicate delivery registered. The links part is written only while links exist, so snapshots without early links keep the part set older replicas write; progress subscribers receive only the attempt whose snapshot committed; and a matching link completes a linked thread whatever run ID the daemon reported. An exact assignment with its own link never reuses another execution's active thread, and a failed progress save of any kind reloads the committed snapshot before the next operation. A link write reloads first and commits only when every committed part still matches its load, so it cannot restore another replica's state; the transaction that drops the last link also deletes its item; assignment-event and progress fanout reach subscribers only after the snapshot commits; and a linked thread without a requester still completes its publication after its link expires.",
       "next_loop": "ai_thread_history"
     }
   ],

@@ -11,7 +11,7 @@ import (
 // publication/removal may apply its one task/Agent delta to the fresh map.
 func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.Context, requested AIAgentClientSnapshot, credentials AWSCredentials) (dynamoDBAIAgentClientSnapshotWriteStats, int64, error) {
 	mutation, scoped := taskAgentSnapshotMutation(ctx)
-	createMutation, _ := ctx.Value(onboardingAgentCreateMutationContextKey{}).(bool)
+	createMutation := requiresWholeSnapshotBaseline(ctx)
 	for attempt := 0; attempt < 3; attempt++ {
 		committed, err := s.readMembershipCommit(ctx, nil, credentials)
 		if err != nil {
@@ -90,6 +90,7 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 		if err != nil {
 			return stats, encoded, err
 		}
+		actions = append(actions, s.deleteClearedCommentThreadLinks(committedHashes, hashes)...)
 		if scoped {
 			condition := "attribute_not_exists(pk) AND attribute_not_exists(sk)"
 			var values map[string]map[string]string
