@@ -22,9 +22,17 @@ func dynamoDBAIAgentClientSnapshotPlanWrites(items []map[string]map[string]strin
 func dynamoDBAIAgentClientSnapshotWritePressure(items []map[string]map[string]string) dynamoDBAIAgentClientSnapshotWriteStats {
 	plan := dynamoDBAIAgentClientSnapshotPlanWrites(items)
 	partsWritten := len(plan.parts)
+	// The pending-link part exists only while links do; its absence is not a
+	// skipped unchanged part.
+	skipped := len(dynamoDBAIAgentClientSnapshotPartNames) - 1 - partsWritten
+	for _, part := range plan.parts {
+		if dynamoDBAIAgentClientSnapshotPartName(part) == dynamoDBAIAgentClientSnapshotPartCommentThreadLinks {
+			skipped++
+		}
+	}
 	return dynamoDBAIAgentClientSnapshotWriteStats{
 		itemsWritten: len(items),
-		partsSkipped: len(dynamoDBAIAgentClientSnapshotPartNames) - partsWritten,
+		partsSkipped: skipped,
 		partsWritten: partsWritten,
 	}
 }

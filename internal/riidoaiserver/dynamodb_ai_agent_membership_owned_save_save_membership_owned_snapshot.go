@@ -5,14 +5,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
-	"strings"
 )
 
 // Ordinary snapshot writers preserve the committed relation. Only a scoped
 // publication/removal may apply its one task/Agent delta to the fresh map.
 func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.Context, requested AIAgentClientSnapshot, credentials AWSCredentials) (dynamoDBAIAgentClientSnapshotWriteStats, int64, error) {
 	mutation, scoped := taskAgentSnapshotMutation(ctx)
-	createMutation, _ := ctx.Value(onboardingAgentCreateMutationContextKey{}).(bool)
+	createMutation := requiresWholeSnapshotBaseline(ctx)
 	for attempt := 0; attempt < 3; attempt++ {
 		committed, err := s.readMembershipCommit(ctx, nil, credentials)
 		if err != nil {
@@ -73,19 +72,17 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 			if err := decodeConversationManifestHashes([]byte(dynamoDBStringValue(current, "part_hashes_json")), &committedHashes); err != nil {
 				return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, err
 			}
-			// Even an ordinary heartbeat/event writer must not replace conversation
-			// parts that another replica advanced after this writer's last load.
-			if snapshotHasConversationHistory(snapshot) || strings.Contains(dynamoDBStringValue(current, "part_hashes_json"), conversationHistoryManifestGuard) {
-				for _, part := range []string{dynamoDBAIAgentClientSnapshotPartTaskThreads, dynamoDBAIAgentClientSnapshotPartTaskThreadMessages} {
-					if s.partHashes[part] != committedHashes[part] {
-						return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, withFailureStage("owned_save_publication_conflict", errTaskAgentSnapshotChanged)
-					}
-				}
+			if err := s.checkOwnedSnapshotPartFence(snapshot, current, committedHashes); err != nil {
+				return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, err
 			}
 		}
 		items, hashes, encoded, err := encodeSplitDynamoDBAIAgentClientSnapshot(snapshot, committedHashes)
 		if err != nil {
 			return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, withFailureStage("owned_save_encode", err)
+		}
+		items, linksWritten, err := s.settleCommentThreadLinksWrite(ctx, snapshot, items, hashes, committedHashes)
+		if err != nil {
+			return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, err
 		}
 		stats := dynamoDBAIAgentClientSnapshotWritePressure(items)
 		writes, err := s.stageConversationChunks(ctx, items, credentials)
@@ -97,6 +94,7 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 		if err != nil {
 			return stats, encoded, err
 		}
+		actions = append(actions, s.deleteClearedCommentThreadLinks(committedHashes, hashes)...)
 		if scoped {
 			condition := "attribute_not_exists(pk) AND attribute_not_exists(sk)"
 			var values map[string]map[string]string
@@ -139,16 +137,18 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 		if err != nil {
 			return stats, encoded, err
 		}
+		markSnapshotWriteSent(ctx)
 		_, err = doDynamoDBJSON(ctx, dynamoDBRequest{endpoint: s.endpoint, endpointHost: s.endpointHost, region: s.region, target: dynamoDBTransactWriteTarget, payload: payload, credentials: credentials, httpClient: s.httpClient, now: s.now})
 		if err == nil {
 			s.partHashes = hashes
+			s.observeCommentThreadLinksWrite(hashes, linksWritten)
 			// The caller still holds its requested cache; retain that observation as
 			// the delta baseline, not values preserved from another replica.
 			s.onboardingBaseline = onboardingOwnedSnapshot(requested)
 			return stats, encoded, nil
 		}
 		if !isDynamoDBTransactionContention(err) {
-			return stats, encoded, fmt.Errorf("dynamodb commit owned task Agent membership: %w", err)
+			return stats, encoded, markSentSnapshotWriteFailure(fmt.Errorf("dynamodb commit owned task Agent membership: %w", err))
 		}
 		if scoped {
 			marker, err := s.readTaskAgentGeneration(ctx, mutation.scope, credentials)

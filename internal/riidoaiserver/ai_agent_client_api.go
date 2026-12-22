@@ -413,6 +413,7 @@ type AssignAIAgentTaskRequest struct {
 	parentThreadID                  string
 	sourceMessageObservedAt         time.Time
 	legacyCommentConversations      []string
+	commentThreadEarlyLink          bool
 	VerifiedTaskContext             *AIAgentTaskContext `json:"-"`
 	membershipPublicationGeneration string
 	AgentID                         string `json:"agent_id"`

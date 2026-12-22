@@ -80,7 +80,7 @@ func (s *DevelopmentAIAgentClientStore) CreateAIAgentTaskThreadMessage(ctx conte
 			}
 		}
 	}
-	s.recordTaskThreadRequesterLocked(response.TaskID, response.ThreadID, principal.PrincipalID)
+	s.recordReplyRequesterLocked(response.TaskID, response.ThreadID, principal.PrincipalID)
 	if !req.toolApproval {
 		s.assignTaskAgentMemberLocked(taskID, agent)
 	}

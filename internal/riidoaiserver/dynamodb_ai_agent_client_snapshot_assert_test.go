@@ -17,7 +17,7 @@ func assertSnapshotManifestAndParts(t *testing.T, items map[string]map[string]ma
 	if current["snapshot_gzip"]["S"] != "" || current["snapshot_json"]["S"] != "" {
 		t.Fatalf("CURRENT item should be a small manifest, got %+v", current)
 	}
-	for _, partName := range dynamoDBAIAgentClientSnapshotPartNames {
+	for _, partName := range snapshotPartsWrittenWithoutLinks {
 		assertSnapshotPart(t, items, partName)
 	}
 }

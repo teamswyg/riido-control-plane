@@ -12,6 +12,7 @@ func (s *DevelopmentAIAgentClientStore) RecordAIAgentThreadProgress(ctx context.
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	defer s.beginClientEventStagingLocked(ctx)()
 	agent, ok := s.agents[input.AgentID]
 	if !ok {
 		return AgentThreadProgressBatchResponse{}, ErrAIAgentNotFound
@@ -28,7 +29,7 @@ func (s *DevelopmentAIAgentClientStore) RecordAIAgentThreadProgress(ctx context.
 	}
 	if active, ok := s.rawActiveTaskThreadForAgentLocked(input.Request.TaskID, input.AgentID); ok &&
 		active.ThreadID != input.Request.ThreadID &&
-		input.GeneratedThreadID {
+		input.GeneratedThreadID && !s.ownsPendingCommentThreadLinkLocked(input.Request.TaskID, input.AgentID, input.Request.AssignmentID) {
 		input.Request.ThreadID = active.ThreadID
 	}
 	if existing, ok := s.rawTaskThreadByIDLocked(input.Request.TaskID, input.Request.ThreadID); ok &&

@@ -4,11 +4,13 @@ import "testing"
 
 func TestCommentPublicationRetryRestoresConversationAfterRuntimeEvent(t *testing.T) {
 	for _, state := range []string{"running", "completed", "cancelled"} {
-		t.Run(state, func(t *testing.T) { checkCommentPublicationTimeoutRetry(t, state, true) })
+		t.Run(state, func(t *testing.T) { checkCommentPublicationTimeoutRetry(t, state, true, true) })
+		// Switched off, an old replica's behavior: the retry repairs the thread.
+		t.Run(state+"/early_link_off", func(t *testing.T) { checkCommentPublicationTimeoutRetry(t, state, true, false) })
 	}
 }
 
-func projectCommentPublicationRuntimeEvent(t *testing.T, client *PersistentAIAgentClientStore, evidence verifiedCommentDelivery, assignmentID, state string) AIAgentTaskThreadRecord {
+func projectCommentPublicationRuntimeEvent(t *testing.T, client *PersistentAIAgentClientStore, evidence verifiedCommentDelivery, assignmentID, state string, earlyLink bool) AIAgentTaskThreadRecord {
 	t.Helper()
 	eventType := EventAssignmentRunning
 	switch state {
@@ -28,7 +30,13 @@ func projectCommentPublicationRuntimeEvent(t *testing.T, client *PersistentAIAge
 	if err != nil || len(threads.Threads) != 1 {
 		t.Fatalf("runtime projection: %+v %v", threads, err)
 	}
-	return threads.Threads[0]
+	// With early linking on, a runtime event that wins the race lands inside the
+	// comment at once; off, it stays outside until the publication retry.
+	thread := threads.Threads[0]
+	if linked := thread.ConversationID == "comment:root" && thread.SourceCommentID == evidence.CommentID && thread.SourceMessageID == evidence.CommentID; linked != earlyLink {
+		t.Fatalf("runtime event before publication placed the execution wrongly (early link %v): %+v", earlyLink, thread)
+	}
+	return thread
 }
 
 func assertCommentPublicationRuntimePreserved(t *testing.T, runtimeThread, thread AIAgentTaskThreadRecord) {
@@ -53,4 +61,5 @@ func assertCommentPublicationRetryThreads(t *testing.T, client *PersistentAIAgen
 	if projectRuntimeEvent {
 		assertCommentPublicationRuntimePreserved(t, runtimeThread, thread)
 	}
+	assertCommentPublicationCompletedOnce(t, client, thread, evidence.CommentID)
 }

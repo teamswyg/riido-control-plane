@@ -18,6 +18,7 @@ const (
 	dynamoDBAIAgentClientSnapshotPartOnboardingCreated      = "ONBOARDING_CREATED_IDS"
 	dynamoDBAIAgentClientSnapshotPartOnboardingDone         = "ONBOARDING_COMPLETIONS"
 	dynamoDBAIAgentClientSnapshotPartOnboardingThreads      = "ONBOARDING_COMPLETION_THREADS"
+	dynamoDBAIAgentClientSnapshotPartCommentThreadLinks     = "PENDING_COMMENT_THREAD_LINKS"
 )
 
 var dynamoDBAIAgentClientSnapshotRequiredPartNames = []string{
@@ -41,6 +42,7 @@ var dynamoDBAIAgentClientSnapshotOptionalPartNames = []string{
 	dynamoDBAIAgentClientSnapshotPartTaskAgentMemberships,
 	dynamoDBAIAgentClientSnapshotPartDeviceConnections,
 	dynamoDBAIAgentClientSnapshotPartTaskThreadMessages,
+	dynamoDBAIAgentClientSnapshotPartCommentThreadLinks,
 }
 
 var dynamoDBAIAgentClientSnapshotPartNames = append(

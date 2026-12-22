@@ -64,7 +64,7 @@ func TestCommentPublicationDurableRetryDoesNotRecomposeConversation(t *testing.T
 		t.Fatalf("durable assignment missing: found=%v err=%v", found, err)
 	}
 	advanceFailedPublicationExecution(t, assignments, projection.Assignment, "running")
-	runtimeThread := projectCommentPublicationRuntimeEvent(t, client, evidence, publisher.assignmentID, "running")
+	runtimeThread := projectCommentPublicationRuntimeEvent(t, client, evidence, publisher.assignmentID, "running", false)
 	restartedClient, restartedAssignments := newMembershipDynamoReplica(t, f)
 	restarted := server(&commentHistoryUnavailableClient{restartedClient}, restartedAssignments)
 	for range 2 {

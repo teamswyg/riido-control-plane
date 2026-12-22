@@ -32,6 +32,7 @@ func (s *DynamoDBAIAgentClientSnapshot) SaveAIAgentClientSnapshot(ctx context.Co
 	}
 	reply := make(chan error, 1)
 	snapshotCopy := snapshot
+	ctx, sent := withSnapshotWriteTracking(ctx)
 	select {
 	case s.commands <- dynamoDBAIAgentClientSnapshotCommand{ctx: ctx, save: &snapshotCopy, errDone: reply}:
 	case <-s.done:
@@ -39,7 +40,7 @@ func (s *DynamoDBAIAgentClientSnapshot) SaveAIAgentClientSnapshot(ctx context.Co
 	case <-ctx.Done():
 		return ctx.Err()
 	}
-	return s.waitErrorReply(ctx, reply)
+	return s.waitErrorReply(ctx, reply, sent)
 }
 
 func (s *DynamoDBAIAgentClientSnapshot) Close() error {

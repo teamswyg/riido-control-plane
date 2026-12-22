@@ -17,6 +17,9 @@ func (s Server) prepareCommentConversation(ctx context.Context, principal Author
 	if err != nil {
 		return err
 	}
+	if reuseOwnCommentExecution(history.Threads, evidence.TaskID, publication, *req) {
+		return nil
+	}
 	var previous *AIAgentTaskThreadHistoryRecord
 	for i := range history.Threads {
 		row := &history.Threads[i]

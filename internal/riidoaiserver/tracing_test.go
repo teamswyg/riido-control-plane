@@ -274,7 +274,7 @@ func TestDynamoDBAIAgentClientSnapshotUsesTraceContext(t *testing.T) {
 		t.Fatalf("Query store operation = %q, want %q", got, AIAgentClientSnapshotLoad.String())
 	}
 	saveSpan := spanByName[aiAgentClientSnapshotSaveTraceName]
-	wantItemsWritten := strconv.Itoa(len(dynamoDBAIAgentClientSnapshotPartNames) + 1)
+	wantItemsWritten := strconv.Itoa(len(snapshotPartsWrittenWithoutLinks) + 1)
 	if got := saveSpan.Attributes[riidoSnapshotItemsWrittenKey]; got != wantItemsWritten {
 		t.Fatalf("snapshot items_written = %q, want %s; attrs=%+v", got, wantItemsWritten, saveSpan.Attributes)
 	}

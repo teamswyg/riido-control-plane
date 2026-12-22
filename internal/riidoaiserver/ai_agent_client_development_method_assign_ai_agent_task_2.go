@@ -28,6 +28,7 @@ func (s *DevelopmentAIAgentClientStore) assignAIAgentTask(ctx context.Context, p
 	}
 	receiptKey := taskRequestReceiptKey(principal, taskID, req)
 	if response, found, err := s.readTaskRequestReceiptLocked(receiptKey, principal, req.cliExecution); found || err != nil {
+		s.releaseReplayedCommentThreadLinkLocked(req.AssignmentID, found && err == nil)
 		return response, err
 	}
 	if receiptKey != "" && req.intentGateRequired && req.AssignmentID == "" {
@@ -44,6 +45,7 @@ func (s *DevelopmentAIAgentClientStore) assignAIAgentTask(ctx context.Context, p
 	}
 	s.assignTaskAgentMemberLocked(taskID, agent)
 	if thread, ok := s.activeTaskThreadForAgentLocked(taskID, agent.AgentID); ok && canReuseActiveTaskThreadForAssignment(thread, req.AssignmentID) {
+		s.releasePendingCommentThreadLinkLocked(req.AssignmentID)
 		return s.rememberTaskRequestReceiptLocked(receiptKey, req.cliExecution, actionResponseFromThread(thread, principal.WorkspaceID)), nil
 	}
 	if stopExistingTaskThreads {
@@ -78,6 +80,7 @@ func (s *DevelopmentAIAgentClientStore) assignAIAgentTask(ctx context.Context, p
 	agent.AssignedTaskCount++
 	s.agents[agent.AgentID] = agent
 	if req.conversationID != "" {
+		s.adoptPendingCommentThreadPlacementLocked(taskID, agent.AgentID, &req)
 		s.adoptLegacyCommentConversationsLocked(taskID, req)
 		sourceMessageID := req.SourceMessageID
 		if sourceMessageID == "" {
@@ -104,6 +107,7 @@ func (s *DevelopmentAIAgentClientStore) assignAIAgentTask(ctx context.Context, p
 
 	s.appendAgentTaskActionEvent(response)
 	s.appendTaskNotificationLocked(TaskEvent{EventID: "started:" + response.AssignmentID, AssignmentID: response.AssignmentID, TaskID: taskID, AgentID: response.AgentID, WorkspaceID: principal.WorkspaceID, CreatedBy: principal.PrincipalID, At: time.Now().UTC()}, response)
+	s.releasePendingCommentThreadLinkLocked(req.AssignmentID)
 	s.rememberTaskRequestReceiptLocked(receiptKey, req.cliExecution, response)
 	return clientVisibleQueuedActionResponse(response), nil
 }
