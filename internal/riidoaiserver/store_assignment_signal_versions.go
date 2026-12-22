@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"sort"
 	"strings"
+	"time"
 )
 
 func (s *Store) localAssignmentSignalVersions(state *storeState, ids []string) map[string]string {
@@ -40,6 +41,11 @@ func (s *Store) durableAssignmentSignalVersions(ctx context.Context, queue Assig
 			lease, found, err := leases.LoadAgentActiveAssignment(ctx, id)
 			if err != nil {
 				return nil, err
+			}
+			// A poll can return active or none during a concurrent terminal commit.
+			// Renew just the waiting agent's hint without waking idle devices.
+			if len(assignments) > 0 && (!found || lease.ActiveAssignmentID == "" || lease.Expired(s.now())) {
+				parts = append(parts, fmt.Sprintf("retry=%d", s.now().Unix()/int64(2*daemonAssignmentReconcileInterval/time.Second)))
 			}
 			if found && lease.ActiveAssignmentID != "" {
 				projection, found, err := projections.LoadAssignmentProjection(ctx, lease.ActiveAssignmentID)

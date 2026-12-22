@@ -20,6 +20,44 @@
   ],
   "chains": [
     {
+      "id": "remote_terminal_queue_recovery",
+      "observation": "A daemon consumed the queue hint while a stale replica still returned an active assignment that had already failed on another replica.",
+      "hypothesis": "Confirming the durable terminal state before returning a local active assignment lets the same poll claim the next task. A periodic hint for queued agents without live leases recovers a missed poll without waking idle devices.",
+      "claims": [
+        "agent_runtime_binding_must_preserve_identity_and_visibility_contract",
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/store_handle_poll.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/store_poll_local_queue.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/store_assignment_signal_versions.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/store_poll_remote_terminal_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Keep the claim transaction authoritative. Refresh remote completion before deferring the next claim and retry waiting agents on bounded signal intervals.",
+      "next_loop": "ai_agent_load_harness"
+    },
+    {
       "id": "managed_provider_binding_on_wake",
       "observation": "A newly authenticated Muse Code or Google Gemini runtime is not selectable when the server or generated SDK does not recognize its provider identity.",
       "hypothesis": "Keeping the managed identities distinct from existing Gemini CLI and Antigravity bindings allows the desktop to select a ready runtime without changing existing agents.",
