@@ -3,7 +3,6 @@ package riidoaiserver
 import (
 	"errors"
 	"net/http"
-	"strconv"
 )
 
 func (s Server) handleAIAgentClientRuns(w http.ResponseWriter, r *http.Request) {
@@ -28,14 +27,10 @@ func (s Server) handleAIAgentClientRuns(w http.ResponseWriter, r *http.Request) 
 	if !ok {
 		return
 	}
-	page := 1
-	if raw := r.URL.Query().Get("page"); raw != "" {
-		var err error
-		page, err = strconv.Atoi(raw)
-		if err != nil || page < 1 {
-			writeError(w, http.StatusBadRequest, "invalid page")
-			return
-		}
+	page, err := runReadPage(r.URL.Query().Get("page"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, "invalid page")
+		return
 	}
 	runs, ok := s.aiAgent.(aiAgentRunReader)
 	if !ok || s.config.AssignmentContext == nil {
@@ -47,7 +42,7 @@ func (s Server) handleAIAgentClientRuns(w http.ResponseWriter, r *http.Request) 
 		if errors.Is(err, ErrAIAgentNotFound) {
 			writeError(w, http.StatusNotFound, "not found")
 		} else {
-			writeError(w, http.StatusServiceUnavailable, "run reads unavailable")
+			writeRunReadFailure(w, r, "run_lookup", err)
 		}
 		return
 	}
@@ -60,7 +55,7 @@ func (s Server) handleAIAgentClientRuns(w http.ResponseWriter, r *http.Request) 
 	}
 	reads, err := s.config.AssignmentContext.ListAssignmentContextReads(r.Context(), thread.AssignmentID)
 	if err != nil {
-		writeError(w, http.StatusServiceUnavailable, "run reads unavailable")
+		writeRunReadFailure(w, r, "run_read_list", err)
 		return
 	}
 	if !s.addVisibleAgentReadSources(w, r, principal, thread.TaskID, reads, visible) || !s.addVisibleExplicitReadSources(w, r, principal, reads, visible) {
@@ -68,7 +63,7 @@ func (s Server) handleAIAgentClientRuns(w http.ResponseWriter, r *http.Request) 
 	}
 	response, err := buildAIAgentRunReads(thread, reads, visible, page)
 	if err != nil {
-		writeError(w, http.StatusServiceUnavailable, "run reads unavailable")
+		writeRunReadFailure(w, r, "run_read_integrity", err)
 		return
 	}
 	writeJSON(w, http.StatusOK, response)

@@ -25,6 +25,22 @@ func (s *DevelopmentAIAgentClientStore) FindAIAgentTaskThreadByRunID(ctx context
 }
 
 func (s *PersistentAIAgentClientStore) FindAIAgentTaskThreadByRunID(ctx context.Context, workspaceID, runID string) (AIAgentTaskThreadRecord, error) {
+	// Only agent ownership and thread identifiers are consumed by run reads.
+	// Resolve both from one committed revision without blocking behind a save.
+	if db, ok := s.snapshotStore.(*DynamoDBAIAgentClientSnapshot); ok {
+		snapshot, found, err := db.loadReadProjection(ctx, agentReadReconcile)
+		if err != nil {
+			return AIAgentTaskThreadRecord{}, err
+		}
+		if !found {
+			return AIAgentTaskThreadRecord{}, errAIAgentSnapshotConflict
+		}
+		view := NewDevelopmentAIAgentClientStore()
+		if err := view.restoreAgentReadSnapshot(snapshot, agentReadReconcile); err != nil {
+			return AIAgentTaskThreadRecord{}, err
+		}
+		return view.FindAIAgentTaskThreadByRunID(ctx, workspaceID, runID)
+	}
 	if err := s.lockOperationContext(ctx); err != nil {
 		return AIAgentTaskThreadRecord{}, err
 	}

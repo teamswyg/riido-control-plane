@@ -10,7 +10,7 @@ type runReadSourceKey struct{ kind, id, part string }
 
 func (s Server) currentRunReadSources(w http.ResponseWriter, r *http.Request, workspaceID, taskID, assignmentID string) (map[runReadSourceKey]runReadMetadata, bool) {
 	token, _ := requestBearerToken(r)
-	current, err := s.loadCurrentRunReadContext(r.Context(), token, workspaceID, taskID, assignmentID)
+	current, err := s.httpRunReadContext(r.Context(), token, workspaceID, taskID, assignmentID)
 	if errors.Is(err, ErrAuthorizationForbidden) {
 		writeError(w, http.StatusForbidden, "forbidden")
 		return nil, false
@@ -20,6 +20,7 @@ func (s Server) currentRunReadSources(w http.ResponseWriter, r *http.Request, wo
 		return nil, false
 	}
 	if err != nil {
+		logRequestFailure(r, "run_read_scope", err)
 		writeError(w, http.StatusServiceUnavailable, "source access unavailable")
 		return nil, false
 	}

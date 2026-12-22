@@ -8,6 +8,17 @@ func (s *PersistentAIAgentClientStore) AuthorizeDeviceCredential(ctx context.Con
 			return authorizeDeviceHeartbeat(ctx, reader, deviceID, deviceSecret, req)
 		}
 	}
+	// An event needs current credentials and coverage generations, never the
+	// mutable writer snapshot. Preserve the event-specific authorization checks.
+	if req.Resource == AuthorizationResourceAgent && req.Action == AuthorizationActionEventsWrite && req.AgentID != "" {
+		if reader, ok := s.snapshotStore.(deviceHeartbeatSnapshotReader); ok {
+			view, err := committedDeviceView(ctx, reader)
+			if err != nil {
+				return AuthorizationResult{}, err
+			}
+			return view.AuthorizeDeviceCredential(ctx, deviceID, deviceSecret, req)
+		}
+	}
 	if err := s.lockOperationContext(ctx); err != nil {
 		return AuthorizationResult{}, err
 	}
@@ -16,4 +27,19 @@ func (s *PersistentAIAgentClientStore) AuthorizeDeviceCredential(ctx context.Con
 		return AuthorizationResult{}, err
 	}
 	return s.DevelopmentAIAgentClientStore.AuthorizeDeviceCredential(ctx, deviceID, deviceSecret, req)
+}
+
+func committedDeviceView(ctx context.Context, reader deviceHeartbeatSnapshotReader) (*DevelopmentAIAgentClientStore, error) {
+	snapshot, found, err := reader.loadDeviceHeartbeatSnapshot(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !found {
+		return nil, ErrAuthorizationUnauthenticated
+	}
+	view := NewDevelopmentAIAgentClientStore()
+	if err := view.restoreSnapshot(snapshot); err != nil {
+		return nil, err
+	}
+	return view, nil
 }
