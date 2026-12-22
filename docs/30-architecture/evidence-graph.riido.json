@@ -20,6 +20,83 @@
   ],
   "chains": [
     {
+      "id": "same_conversation_provider_login_retry",
+      "observation": "An initial provider login failure can leave no native session or a login-only session. Resuming that session after signing in can reject the new provider identity and prevent a reply from continuing the conversation.",
+      "hypothesis": "A matching durable terminal authentication failure on an initial execution permits one fresh linked execution with the full conversation context. A failure while resuming an established session must retain that session identity.",
+      "claims": [
+        "thread_history_must_keep_user_followups"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/server_thread_message_native_resume.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/thread_native_resume_provider_login.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/thread_native_resume_binding.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_conversation.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/thread_provider_retry.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/thread_workspace_retry.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/thread_native_resume_provider_login_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/thread_native_resume_login_http_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/thread_auth_retry_conflict_http_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/thread_native_resume_login_comment_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/thread_native_resume_login_evidence_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/thread_native_resume_login_scope_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/thread_native_resume_conflict_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/thread_message_mention_native_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Use the failed assignment as the stable retry identity and retain its history, original instruction, reply, conversation root and parent execution. Require authoritative matching terminal evidence and the original requester for a fresh run; preserve agent ownership, task, workspace, provider, model, worktree and runtime validation. Ignore projected authentication diagnostics as retry authority. Preserve established native sessions and reject conflicting retry instructions.",
+      "next_loop": "ai_thread_history"
+    },
+    {
       "id": "managed_provider_binding_on_wake",
       "observation": "A newly authenticated Muse Code or Google Gemini runtime is not selectable when the server or generated SDK does not recognize its provider identity.",
       "hypothesis": "Keeping the managed identities distinct from existing Gemini CLI and Antigravity bindings allows the desktop to select a ready runtime without changing existing agents.",
