@@ -29,11 +29,7 @@ func (s *DynamoDBAIAgentClientSnapshot) readMembershipCommit(ctx context.Context
 	if err != nil {
 		return nil, err
 	}
-	body, err := doDynamoDBJSON(ctx, dynamoDBRequest{
-		endpoint: s.endpoint, endpointHost: s.endpointHost, region: s.region,
-		target: dynamoDBSnapshotTransactGetTarget, payload: payload, credentials: credentials,
-		httpClient: s.httpClient, now: s.now, traceAttrs: s.snapshotLoadTraceAttrs(),
-	})
+	body, err := s.readMembershipTransaction(ctx, payload, credentials)
 	if err != nil {
 		return nil, fmt.Errorf("dynamodb read AI Agent membership commit: %w", err)
 	}
