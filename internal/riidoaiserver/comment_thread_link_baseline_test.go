@@ -35,25 +35,29 @@ func TestCommentThreadLinkWriteKeepsOtherReplicaChanges(t *testing.T) {
 
 // Once the link expired, the linked thread itself still shows that its
 // publication is owed, so a late retry completes it instead of skipping it.
+// With early linking off, a thread without a link is never treated as owed.
 func TestCommentThreadLinkExpiredLinkStillCompletesPublication(t *testing.T) {
-	store := NewDevelopmentAIAgentClientStore()
-	evidence, request := commentThreadLinkFixture()
-	request.AssignmentID = "asn-expired"
-	if _, _, err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, request.AssignmentID, request); err != nil {
-		t.Fatal(err)
-	}
-	recordRunningEventThread(t, store, evidence.TaskID, evidence.AgentID, request.AssignmentID)
-	store.mu.Lock()
-	delete(store.pendingCommentThreadLinks, request.AssignmentID)
-	store.mu.Unlock()
-	principal := AuthorizationResult{PrincipalID: "user-1", WorkspaceID: evidence.WorkspaceID}
-	if _, err := store.CreateAIAgentTaskAgentAssignment(t.Context(), principal, evidence.TaskID, request); err != nil {
-		t.Fatal(err)
-	}
-	store.mu.Lock()
-	defer store.mu.Unlock()
-	thread, _ := store.taskThreadForAssignmentLocked(evidence.TaskID, evidence.AgentID, request.AssignmentID)
-	if thread.RequestedBy != "user-1" {
-		t.Fatalf("late retry skipped the owed publication: %+v", thread)
+	for _, earlyLink := range []bool{true, false} {
+		store := NewDevelopmentAIAgentClientStore()
+		evidence, request := commentThreadLinkFixture()
+		request.AssignmentID = "asn-expired"
+		request.commentThreadEarlyLink = earlyLink
+		if _, _, err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, request.AssignmentID, request); err != nil {
+			t.Fatal(err)
+		}
+		recordRunningEventThread(t, store, evidence.TaskID, evidence.AgentID, request.AssignmentID)
+		store.mu.Lock()
+		delete(store.pendingCommentThreadLinks, request.AssignmentID)
+		store.mu.Unlock()
+		principal := AuthorizationResult{PrincipalID: "user-1", WorkspaceID: evidence.WorkspaceID}
+		if _, err := store.CreateAIAgentTaskAgentAssignment(t.Context(), principal, evidence.TaskID, request); err != nil {
+			t.Fatal(err)
+		}
+		store.mu.Lock()
+		thread, _ := store.taskThreadForAssignmentLocked(evidence.TaskID, evidence.AgentID, request.AssignmentID)
+		store.mu.Unlock()
+		if published := thread.RequestedBy == "user-1"; published != earlyLink {
+			t.Fatalf("early link %v: owed publication completed=%v: %+v", earlyLink, published, thread)
+		}
 	}
 }

@@ -26,11 +26,14 @@ func (s *DevelopmentAIAgentClientStore) recordTaskThreadRequesterLocked(taskID, 
 }
 
 // recordReplyRequesterLocked records a reply's author as the requester unless
-// the run still owes its comment publication: an early-linked run's requester
-// is the comment author, which that publication records.
+// the run's pending comment link still owes its publication: an early-linked
+// run's requester is the comment author, which that publication records.
 func (s *DevelopmentAIAgentClientStore) recordReplyRequesterLocked(taskID, threadID, principalID string) {
 	for _, thread := range s.taskThreads[taskID] {
-		if thread.ThreadID == threadID && thread.RequestedBy == "" && thread.CommentInvocation != nil && strings.HasPrefix(thread.ConversationID, "comment:") {
+		if thread.ThreadID != threadID || thread.RequestedBy != "" {
+			continue
+		}
+		if _, owed := s.pendingCommentThreadLinkLocked(thread); owed {
 			return
 		}
 	}

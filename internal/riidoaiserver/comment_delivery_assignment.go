@@ -4,6 +4,7 @@ import "context"
 
 func (s Server) deliverCommentInvocationStages(ctx context.Context, principal AuthorizationResult, evidence verifiedCommentDelivery, request AssignAIAgentTaskRequest) (AIAgentTaskActionResponse, error) {
 	defer s.scheduleCommentStatusReactions(ctx, principal, evidence.TaskID)
+	request.commentThreadEarlyLink = s.config.CommentThreadEarlyLink
 	response, found, lookupErr := s.findTaskRequestReceipt(ctx, principal, evidence.TaskID, request)
 	if lookupErr != nil {
 		return AIAgentTaskActionResponse{}, withFailureStage("receipt_lookup", lookupErr)

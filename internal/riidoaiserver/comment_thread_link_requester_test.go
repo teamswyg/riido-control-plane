@@ -22,9 +22,9 @@ func TestCommentThreadLinkReplyKeepsCommentAuthorAsRequester(t *testing.T) {
 			t.Fatalf("early-linked run attributed to %q, want the comment author", row.RequestedBy)
 		}
 	}
-	store.taskThreads[evidence.TaskID] = append(store.taskThreads[evidence.TaskID], AIAgentTaskThreadRecord{TaskID: evidence.TaskID, ThreadID: "thread-plain"})
+	store.taskThreads[evidence.TaskID] = append(store.taskThreads[evidence.TaskID], AIAgentTaskThreadRecord{TaskID: evidence.TaskID, ThreadID: "thread-plain", ConversationID: "comment:root", CommentInvocation: newCommentInvocation(evidence)})
 	store.recordReplyRequesterLocked(evidence.TaskID, "thread-plain", "user-other")
 	if row := store.taskThreads[evidence.TaskID][len(store.taskThreads[evidence.TaskID])-1]; row.RequestedBy != "user-other" {
-		t.Fatalf("a reply to an ordinary run did not record its requester: %+v", row)
+		t.Fatalf("a reply to a published comment run without a requester did not record one: %+v", row)
 	}
 }
