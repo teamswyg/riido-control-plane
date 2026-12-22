@@ -20,6 +20,7 @@ func (s *DevelopmentAIAgentClientStore) RecordAIAgentAssignmentEvent(ctx context
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	defer s.beginClientEventStagingLocked(ctx)()
 	if message, found, err := decodeNativeHistory(input.Metadata); err != nil || found {
 		if err != nil {
 			return err

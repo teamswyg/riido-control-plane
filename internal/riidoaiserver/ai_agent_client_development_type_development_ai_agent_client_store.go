@@ -5,6 +5,7 @@ import (
 )
 
 type DevelopmentAIAgentClientStore struct {
+	stagedClientEvents          *stagedClientEvents // set only while a projection holds mu
 	onboardingCreateMu          sync.Mutex
 	onboardingAgentCreates      map[string]onboardingAgentCreateReceipt
 	taskRequestReceipts         map[string]taskRequestReceipt

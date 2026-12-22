@@ -21,13 +21,24 @@ func (s *PersistentAIAgentClientStore) RecordAIAgentAssignmentEvent(ctx context.
 		return err
 	}
 	defer s.operationMu.Unlock()
-	if err = measureProjectionPhase(&timing.reload, func() error { return s.reloadSnapshot(ctx) }); err != nil {
-		return err
-	}
-	if err = measureProjectionPhase(&timing.projection, func() error {
-		return s.DevelopmentAIAgentClientStore.RecordAIAgentAssignmentEvent(ctx, agentID, req, event)
-	}); err != nil {
-		return err
-	}
-	return measureProjectionPhase(&timing.save, func() error { return s.saveSnapshot(ctx) })
+	// Another replica's write rejects this save with a known conflict; reapply the
+	// event to the committed state, since some callers (heartbeat expiry) do not
+	// retry. Subscribers see an attempt only once its save committed or may have.
+	return retryOnSnapshotConflict(func() error {
+		if err := measureProjectionPhase(&timing.reload, func() error { return s.reloadSnapshot(ctx) }); err != nil {
+			return err
+		}
+		attemptCtx, staged := withStagedClientEvents(ctx)
+		stepErr := measureProjectionPhase(&timing.projection, func() error {
+			return s.DevelopmentAIAgentClientStore.RecordAIAgentAssignmentEvent(attemptCtx, agentID, req, event)
+		})
+		if stepErr == nil {
+			stepErr = measureProjectionPhase(&timing.save, func() error { return s.saveSnapshot(staged.saveContext(ctx)) })
+		}
+		if stepErr != nil {
+			s.requireSnapshotReload()
+		}
+		s.settleStagedClientEvents(staged, stepErr == nil || snapshotSaveMayHaveCommitted(stepErr))
+		return stepErr
+	})
 }

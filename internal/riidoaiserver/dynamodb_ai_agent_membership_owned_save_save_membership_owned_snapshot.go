@@ -139,6 +139,7 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 		if err != nil {
 			return stats, encoded, err
 		}
+		markSnapshotWriteSent(ctx)
 		_, err = doDynamoDBJSON(ctx, dynamoDBRequest{endpoint: s.endpoint, endpointHost: s.endpointHost, region: s.region, target: dynamoDBTransactWriteTarget, payload: payload, credentials: credentials, httpClient: s.httpClient, now: s.now})
 		if err == nil {
 			s.partHashes = hashes
@@ -148,7 +149,7 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 			return stats, encoded, nil
 		}
 		if !isDynamoDBTransactionContention(err) {
-			return stats, encoded, fmt.Errorf("dynamodb commit owned task Agent membership: %w", err)
+			return stats, encoded, markSentSnapshotWriteFailure(fmt.Errorf("dynamodb commit owned task Agent membership: %w", err))
 		}
 		if scoped {
 			marker, err := s.readTaskAgentGeneration(ctx, mutation.scope, credentials)
