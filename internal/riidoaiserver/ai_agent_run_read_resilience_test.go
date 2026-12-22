@@ -50,8 +50,12 @@ func TestRunReadScopeBudgetRecovery(t *testing.T) {
 		first, second    error
 		status, attempts int
 	}{
-		{timeout, nil, 200, 2}, {timeout, timeout, 503, 2}, {timeout, ErrAuthorizationForbidden, 403, 2},
-		{ErrAuthorizationForbidden, nil, 403, 1}, {context.Canceled, nil, 503, 1}, {errors.New("unavailable"), nil, 503, 1},
+		{timeout, nil, 200, 2},
+		{timeout, timeout, 503, 2},
+		{timeout, ErrAuthorizationForbidden, 403, 2},
+		{ErrAuthorizationForbidden, nil, 403, 1},
+		{context.Canceled, nil, 503, 1},
+		{errors.New("unavailable"), nil, 503, 1},
 	} {
 		server, c, _ := runReadsTestServer(t, nil)
 		c.err = tc.first
