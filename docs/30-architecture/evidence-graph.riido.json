@@ -12176,8 +12176,8 @@
     },
     {
       "id": "ambiguous_task_context_thread_interaction_loop",
-      "observation": "Marketing, analysis, intent-oriented, or non-command component documents can be misread as executable instructions, while token, quota, rate-limit, cloud-credit exhaustion, approval-dialog wording, local command-permission text, or runtime cancellation strings such as supervisor: stopped can leak provider/runtime wording into the AI Agent thread.",
-      "hypothesis": "A prompt interaction policy, explicit-action classifier, and metadata-aware visible-message normalization can keep the existing thread conversational: ambiguous task context asks for intent first before daemon work, concrete follow-up instructions become authoritative, file/shell/tool permission uses the structured approval channel rather than conversational approval loops, provider-limit or runtime-cancel wording renders as a stable user-facing result, supervisor stop reasons render as stopped UI copy, and a later handoff to another agent creates a separate conversation without changing API shape.",
+      "observation": "Task assignment requests execution from the supplied task context. When the runtime needs an answer or approval, later background status and progress can overwrite its pending question while the thread remains waiting for the user. Provider limits, approval-dialog wording and runtime cancellation also need stable client-facing results.",
+      "hypothesis": "Keep direct assignment execution and ask focused questions only for missing requirements that block progress. Only an explicit waiting event with a non-empty question should replace a pending confirmation message. Background status and single or batched progress must retain that question while preserving progress separately. Keep structured tool approval, provider-limit normalization and conversation handoff boundaries.",
       "claims": [
         "ambiguous_task_context_must_ask_before_work"
       ],
@@ -12361,6 +12361,14 @@
         {
           "kind": "test",
           "path": "internal/riidoaiserver/tool_approval_thread_message_http_test.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_record_assignment_status.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_method_append_thread_progress_locked.go"
         }
       ],
       "verifiers": [
@@ -12447,6 +12455,14 @@
         {
           "kind": "test",
           "path": "internal/riidoaiserver/tool_approval_thread_message_http_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/ai_agent_client_http_assignment_question_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/tool_approval_visibility_background_test.go"
         }
       ],
       "evidence": [
@@ -12456,7 +12472,7 @@
           "redacted": true
         }
       ],
-      "decision": "Ambiguous task intent handling now includes non-command component documents and visible-message normalization evidence: without explicit action signals, the first visible agent response asks what to do before durable daemon assignment; tool permission wording is routed to structured approval rather than repeated conversational approval prompts; provider-limit metadata, provider wording, approval-dialog wording, local command-permission wording, context cancellation, and supervisor stop wording normalize to stable client-facing thread results; and post-limit agent handoff remains enforced while preserving existing endpoint input and output fields. RIID-6206 reproduces completed/failed native follow-ups being consumed as tool approval solely because their instructions reference approval or permission. Whole-message intent and active-mention normalization restore new dispatch; HTTP regressions preserve native-session reuse and both canonical and same-Agent current-tool approval compatibility. Explicit stale approvals, quoted mentions, authorization and assignment fences remain unchanged.",
+      "decision": "Preserve the current question for running assignments with a pending answer or approval reason. Explicit waiting events can update it; background status and progress remain recorded without replacing it, and progress resumes updating the visible message after confirmation clears. Separate in-memory HTTP regressions cover both assignment routes, needs-input results, live answer and approval questions, replay identity and repeated history reads. Store regressions cover background events, progress batches, blank questions and resumed execution. Existing direct-execution, dialogue, approval, authorization, ownership and terminal-state assertions remain unchanged. Focused Go validation and required generation run on the trusted host; these source changes do not establish live provider behavior or deployment.",
       "next_loop": "ai_thread_history"
     },
     {
