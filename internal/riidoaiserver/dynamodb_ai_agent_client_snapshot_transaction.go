@@ -38,6 +38,7 @@ func (s *DynamoDBAIAgentClientSnapshot) putSnapshotTransaction(ctx context.Conte
 	_, err = doDynamoDBJSON(ctx, dynamoDBRequest{endpoint: s.endpoint, endpointHost: s.endpointHost, region: s.region, target: dynamoDBTransactWriteTarget, payload: payload, credentials: credentials, httpClient: s.httpClient, now: s.now, traceAttrs: []TraceAttribute{StringTraceAttribute(metadatakeys.RiidoStoreOperation.String(), AIAgentClientSnapshotSave.String())}})
 	if err != nil && isDynamoDBTransactionContention(err) {
 		s.partHashes = nil
+		s.localCommentThreadLinksHash = ""
 		return errAIAgentSnapshotConflict
 	}
 	return err

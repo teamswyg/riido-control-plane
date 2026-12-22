@@ -54,11 +54,9 @@ func (s *DevelopmentAIAgentClientStore) RegisterCommentThreadLink(ctx context.Co
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.prunePendingCommentThreadLinksLocked(link.RegisteredAt)
-	if s.pendingCommentThreadLinks == nil {
-		s.pendingCommentThreadLinks = map[string]pendingCommentThreadLink{}
+	if s.admitCommentThreadLinkLocked(assignmentID, link.RegisteredAt) {
+		s.pendingCommentThreadLinks[assignmentID] = link
 	}
-	s.pendingCommentThreadLinks[assignmentID] = link
 	return nil
 }
 

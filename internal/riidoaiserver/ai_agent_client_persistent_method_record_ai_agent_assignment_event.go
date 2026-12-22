@@ -24,19 +24,21 @@ func (s *PersistentAIAgentClientStore) RecordAIAgentAssignmentEvent(ctx context.
 	if err = measureProjectionPhase(&timing.reload, func() error { return s.reloadSnapshot(ctx) }); err != nil {
 		return err
 	}
-	// Subscribers see the projection only once its snapshot commits; a rejected
-	// save discards it so the daemon's retry delivers it exactly once.
+	// Subscribers see the projection once its save commits, or may have committed
+	// (a lost response); a rejected save discards it so the retry delivers once.
 	attemptCtx, staged := withStagedClientEvents(ctx)
+	projected := false
 	defer func() {
 		if err != nil {
 			s.requireSnapshotReload()
 		}
-		s.settleStagedClientEvents(staged, err == nil)
+		s.settleStagedClientEvents(staged, err == nil || (projected && !isSnapshotConflict(err)))
 	}()
 	if err = measureProjectionPhase(&timing.projection, func() error {
 		return s.DevelopmentAIAgentClientStore.RecordAIAgentAssignmentEvent(attemptCtx, agentID, req, event)
 	}); err != nil {
 		return err
 	}
-	return measureProjectionPhase(&timing.save, func() error { return s.saveSnapshot(ctx) })
+	projected = true
+	return measureProjectionPhase(&timing.save, func() error { return s.saveSnapshot(withCommentThreadLinkReader(ctx)) })
 }

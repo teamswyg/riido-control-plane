@@ -35,7 +35,10 @@ type DynamoDBAIAgentClientSnapshot struct {
 	credentialsProvider AWSCredentialsProvider
 	metrics             *AIAgentClientPersistenceMetrics
 	partHashes          map[string]string
-	onboardingBaseline  AIAgentClientSnapshot
+	// localCommentThreadLinksHash is the links part this replica last loaded or
+	// wrote itself; a writer that left its links unchanged keeps the committed part.
+	localCommentThreadLinksHash string
+	onboardingBaseline          AIAgentClientSnapshot
 	// grantsReadCredentials caches credentials for presence polls that read
 	// connection grants outside the command loop.
 	grantsReadMu          sync.Mutex

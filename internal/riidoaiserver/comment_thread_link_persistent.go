@@ -22,7 +22,7 @@ func (s *PersistentAIAgentClientStore) mutateCommentThreadLink(ctx context.Conte
 	// The save writes the whole cached snapshot, so it starts from a fresh load
 	// and commits only if no other part changed since; otherwise it reloads.
 	s.requireSnapshotReload()
-	return retryOnSnapshotConflict(func() error {
+	err := retryOnSnapshotConflict(func() error {
 		if err := s.reloadSnapshot(ctx); err != nil {
 			return err
 		}
@@ -31,4 +31,8 @@ func (s *PersistentAIAgentClientStore) mutateCommentThreadLink(ctx context.Conte
 		}
 		return s.saveSnapshot(context.WithValue(ctx, commentThreadLinkMutationContextKey{}, true))
 	})
+	if err != nil { // Never let another writer persist a link change that failed.
+		s.requireSnapshotReload()
+	}
+	return err
 }

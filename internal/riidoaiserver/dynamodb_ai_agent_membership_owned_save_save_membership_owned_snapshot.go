@@ -80,6 +80,10 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 		if err != nil {
 			return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, withFailureStage("owned_save_encode", err)
 		}
+		items, linksWritten, err := s.settleCommentThreadLinksWrite(ctx, snapshot, items, hashes, committedHashes)
+		if err != nil {
+			return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, err
+		}
 		stats := dynamoDBAIAgentClientSnapshotWritePressure(items)
 		writes, err := s.stageConversationChunks(ctx, items, credentials)
 		if err != nil {
@@ -136,6 +140,7 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 		_, err = doDynamoDBJSON(ctx, dynamoDBRequest{endpoint: s.endpoint, endpointHost: s.endpointHost, region: s.region, target: dynamoDBTransactWriteTarget, payload: payload, credentials: credentials, httpClient: s.httpClient, now: s.now})
 		if err == nil {
 			s.partHashes = hashes
+			s.observeCommentThreadLinksWrite(hashes, linksWritten)
 			// The caller still holds its requested cache; retain that observation as
 			// the delta baseline, not values preserved from another replica.
 			s.onboardingBaseline = onboardingOwnedSnapshot(requested)

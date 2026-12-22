@@ -10,11 +10,16 @@ const snapshotConflictAttempts = 3
 func retryOnSnapshotConflict(step func() error) error {
 	for attempt := 1; ; attempt++ {
 		err := step()
-		if err == nil || attempt == snapshotConflictAttempts ||
-			(!errors.Is(err, errTaskAgentSnapshotChanged) && !errors.Is(err, errAIAgentSnapshotConflict)) {
+		if err == nil || attempt == snapshotConflictAttempts || !isSnapshotConflict(err) {
 			return err
 		}
 	}
+}
+
+// isSnapshotConflict reports a save that certainly did not commit. Any other
+// failure, such as a lost commit response, may have committed.
+func isSnapshotConflict(err error) bool {
+	return errors.Is(err, errTaskAgentSnapshotChanged) || errors.Is(err, errAIAgentSnapshotConflict) || errors.Is(err, ErrAIAgentMembershipChanged)
 }
 
 // requireSnapshotReload discards a projection whose save failed for any reason,
