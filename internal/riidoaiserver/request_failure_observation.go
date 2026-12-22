@@ -25,6 +25,8 @@ func boundedRequestFailureStage(stage string) string {
 	switch stage {
 	case "authorization", "assignment_event_projection", "projection_reconcile", "thread_history", "runtime_snapshot_decode", "runtime_snapshot_sync", "agent_create":
 		return stage
+	case "run_read_scope", "run_lookup", "run_read_list", "run_read_integrity":
+		return stage
 	case "dashboard_history_load", "dashboard_task_lookup", "dashboard_history_details":
 		return stage
 	default:

@@ -1,6 +1,7 @@
 package riidoaiserver
 
 import (
+	"context"
 	"net/http"
 	"time"
 )
@@ -32,24 +33,29 @@ func (s Server) handleAgentEvent(w http.ResponseWriter, r *http.Request, agentID
 		return
 	}
 	committedAt := time.Now()
+	// The journal has acknowledged this event. Finish its projection and
+	// handoff synchronously even if the sender disconnects. Keep a hard limit
+	// and return the existing same-event retry response on any failure.
+	delivery, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 35*time.Second)
+	defer cancel()
 	if recorder, ok := s.aiAgent.(AIAgentAssignmentEventRecorder); ok {
-		if err := recorder.RecordAIAgentAssignmentEvent(r.Context(), agentID, req, response.Event); err != nil {
+		if err := recorder.RecordAIAgentAssignmentEvent(delivery, agentID, req, response.Event); err != nil {
 			logRequestFailure(r, "assignment_event_projection", err)
 			writeError(w, http.StatusServiceUnavailable, "assignment event committed but client projection is pending; retry the same event")
 			return
 		}
 	}
-	if err := s.dispatchCommentMentions(r.Context(), response.Event); err != nil {
+	if err := s.dispatchCommentMentions(delivery, response.Event); err != nil {
 		writeError(w, http.StatusServiceUnavailable, "assignment event committed but comment handoff is pending; retry the same event")
 		return
 	}
-	if err := s.publishAgentComment(r.Context(), response.Event); err != nil {
+	if err := s.publishAgentComment(delivery, response.Event); err != nil {
 		writeError(w, http.StatusServiceUnavailable, "assignment event committed but comment publication is pending; retry the same event")
 		return
 	}
-	s.scheduleCommentStatusReactions(r.Context(), AuthorizationResult{PrincipalID: response.Event.CreatedBy, WorkspaceID: response.Event.WorkspaceID}, response.Event.TaskID)
-	s.scheduleAgentTaskStart(r.Context(), response.Event)
+	s.scheduleCommentStatusReactions(delivery, AuthorizationResult{PrincipalID: response.Event.CreatedBy, WorkspaceID: response.Event.WorkspaceID}, response.Event.TaskID)
+	s.scheduleAgentTaskStart(delivery, response.Event)
 	logAgentResponseDelivery(req, response, receivedAt, committedAt, time.Now())
-	s.scheduleAgentCommentCount(r.Context(), response.Event.WorkspaceID, response.Event.TaskID)
+	s.scheduleAgentCommentCount(delivery, response.Event.WorkspaceID, response.Event.TaskID)
 	writeJSON(w, http.StatusOK, response)
 }

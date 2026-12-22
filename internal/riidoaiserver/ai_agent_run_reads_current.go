@@ -36,3 +36,16 @@ func (s Server) loadCurrentRunReadContext(ctx context.Context, token, workspaceI
 	}
 	return current, ctx.Err()
 }
+
+// Only HTTP history gets one fresh viewer check after the scope client's own
+// deadline. Do not retry stream updates, permission failures or caller expiry.
+func (s Server) httpRunReadContext(ctx context.Context, token, workspaceID, taskID, assignmentID string) (AIAgentTaskContext, error) {
+	current, err := s.loadCurrentRunReadContext(ctx, token, workspaceID, taskID, assignmentID)
+	var scope taskReadScopeError
+	if ctx.Err() != nil || !errors.Is(err, context.DeadlineExceeded) || !errors.As(err, &scope) {
+		return current, err
+	}
+	retry, cancel := context.WithTimeout(ctx, DefaultAIAgentTaskContextClientTimeout)
+	defer cancel()
+	return s.loadCurrentRunReadContext(retry, token, workspaceID, taskID, assignmentID)
+}

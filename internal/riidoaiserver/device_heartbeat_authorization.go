@@ -31,15 +31,8 @@ func validateHeartbeatBinding(ctx context.Context, registry AgentRegistry, agent
 
 func authorizeDeviceHeartbeat(ctx context.Context, reader deviceHeartbeatSnapshotReader, deviceID, secret string, req AuthorizationRequest) (AuthorizationResult, error) {
 	deviceID = strings.TrimSpace(deviceID)
-	snapshot, found, err := reader.loadDeviceHeartbeatSnapshot(ctx)
+	view, err := committedDeviceView(ctx, reader)
 	if err != nil {
-		return AuthorizationResult{}, err
-	}
-	if !found {
-		return AuthorizationResult{}, ErrAuthorizationUnauthenticated
-	}
-	view := NewDevelopmentAIAgentClientStore()
-	if err := view.restoreSnapshot(snapshot); err != nil {
 		return AuthorizationResult{}, err
 	}
 	principal, err := view.AuthorizeDeviceCredential(ctx, deviceID, secret, req)

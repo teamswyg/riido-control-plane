@@ -56,7 +56,10 @@ func (t *agentProjectionTiming) fields(ctx context.Context, failed bool) map[str
 
 func (t *agentProjectionTiming) finish(ctx context.Context, failed bool) {
 	if t.phase == "" {
-		return
+		if !failed && time.Since(t.started) < time.Second {
+			return
+		}
+		t.phase = "other"
 	}
 	if body, err := json.Marshal(t.fields(ctx, failed)); err == nil {
 		log.Print(string(body))
