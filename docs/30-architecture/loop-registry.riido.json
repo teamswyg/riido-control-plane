@@ -1773,7 +1773,7 @@
         "docs/30-architecture/evidence-graph.md",
         "docs/30-architecture/module-decomposition.md"
       ],
-      "semantic_hash": "708bfd780efd44b159cd1ac8b787f398b43efaf53e9597bb7898b49aea193728"
+      "semantic_hash": "5e68f12fe02e8b61944d1f6e1082fd6b0628173c6799059e5a55d39772665dcd"
     },
     {
       "id": "control_plane_meta_evidence_must_self_expire",
@@ -2716,7 +2716,7 @@
         "docs/20-domain/ai-agent-client-api.md",
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "b04dd9f0db422911fd0f9678b1cf618d29564cd5ea9ef869fd0380ca2aa8eb74"
+      "semantic_hash": "72cf57d895219717a8be31c558430d9ad044d59d4497584df912c35e0c5a3c81"
     },
     {
       "id": "claim_surface_evidence_must_expose_code_test_doc_binding",
