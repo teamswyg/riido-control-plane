@@ -23,7 +23,7 @@ func logRequestFailure(r *http.Request, stage string, err error) {
 
 func boundedRequestFailureStage(stage string) string {
 	switch stage {
-	case "authorization", "projection_reconcile", "thread_history", "runtime_snapshot_decode", "runtime_snapshot_sync", "agent_create":
+	case "authorization", "assignment_event_projection", "projection_reconcile", "thread_history", "runtime_snapshot_decode", "runtime_snapshot_sync", "agent_create":
 		return stage
 	case "dashboard_history_load", "dashboard_task_lookup", "dashboard_history_details":
 		return stage
