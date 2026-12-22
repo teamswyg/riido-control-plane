@@ -10,16 +10,16 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 - manual refresh: `gh workflow run evidence-graph.yml --ref main`
 - evidence artifact: `evidence-graph-evidence`
 - loop registry: `docs/30-architecture/loop-registry.riido.json`
-- chains: `323`
-- claim refs: `546`
-- change refs: `3388`
-- verifier refs: `2070`
-- evidence refs: `901`
+- chains: `324`
+- claim refs: `548`
+- change refs: `3390`
+- verifier refs: `2072`
+- evidence refs: `902`
 
 ## Compiled Chain Summary
 
-- complete chains: `323` / `323`
-- claim-bound chains: `323`
+- complete chains: `324` / `324`
+- claim-bound chains: `324`
 - unclaimed chains: `0`
 - next-loop targets: `10`
 
@@ -31,8 +31,8 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | `operational_readiness_release_harness` | `22` | `40` | `179` | `107` | `69` |
 | `closed_loop_candidate_decision` | `10` | `35` | `191` | `95` | `52` |
 | `provider_acceptance_harness` | `5` | `7` | `23` | `16` | `13` |
+| `ai_agent_load_harness` | `4` | `10` | `25` | `26` | `4` |
 | `closed_loop_candidate_intake` | `4` | `5` | `23` | `19` | `20` |
-| `ai_agent_load_harness` | `3` | `8` | `23` | `24` | `3` |
 | `loop_closure_audit` | `2` | `4` | `24` | `12` | `8` |
 | `open_decision_queue` | `1` | `1` | `7` | `4` | `2` |
 
@@ -40,6 +40,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 
 | Chain | Claims | Changes | Verifiers | Evidence | Next Loop |
 | --- | ---: | ---: | ---: | ---: | --- |
+| `managed_provider_binding_on_wake` | `2` | `2` | `2` | `1` | `ai_agent_load_harness` |
 | `agent_roster_cross_replica_reconnect` | `4` | `13` | `13` | `1` | `ai_agent_load_harness` |
 | `reply_after_provider_sign_in_9350` | `2` | `2` | `1` | `1` | `ai_thread_history` |
 | `device_disconnect_failure_message_9356` | `2` | `2` | `1` | `1` | `ai_thread_history` |

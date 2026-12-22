@@ -615,6 +615,12 @@
         },
         {
           "value": "antigravity"
+        },
+        {
+          "value": "gemini_google"
+        },
+        {
+          "value": "muse"
         }
       ]
     },

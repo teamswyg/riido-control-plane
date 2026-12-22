@@ -12,7 +12,7 @@ func normalizeRuntimeKind(kind RuntimeKind) RuntimeKind {
 		return RuntimeKindClaudeCode
 	}
 	switch kind {
-	case RuntimeKindCodex, RuntimeKindClaudeCode, RuntimeKindCursor, RuntimeKindOpenClaw, RuntimeKindGemini, RuntimeKindCopilot, RuntimeKindAntigravity:
+	case RuntimeKindCodex, RuntimeKindClaudeCode, RuntimeKindCursor, RuntimeKindOpenClaw, RuntimeKindGemini, RuntimeKindCopilot, RuntimeKindAntigravity, RuntimeKindMuse, RuntimeKindGoogleGemini:
 		return kind
 	}
 	return ""
@@ -44,6 +44,10 @@ func normalizeRuntimeModels(kind RuntimeKind, models []RuntimeModelRecord) []Run
 
 func defaultRuntimeModel(kind RuntimeKind) RuntimeModelRecord {
 	switch kind {
+	case RuntimeKindGoogleGemini:
+		return RuntimeModelRecord{ModelID: providercatalog.DefaultRuntimeModelID, Label: "Gemini", IsDefault: true}
+	case RuntimeKindMuse:
+		return RuntimeModelRecord{ModelID: providercatalog.DefaultRuntimeModelID, Label: "Muse Code", IsDefault: true}
 	case RuntimeKindAntigravity:
 		return RuntimeModelRecord{ModelID: providercatalog.DefaultRuntimeModelID, Label: "Antigravity default", IsDefault: true}
 	case RuntimeKindGemini:

@@ -8130,7 +8130,9 @@
           "openclaw",
           "gemini",
           "copilot",
-          "antigravity"
+          "antigravity",
+          "gemini_google",
+          "muse"
         ],
         "type": "string"
       },

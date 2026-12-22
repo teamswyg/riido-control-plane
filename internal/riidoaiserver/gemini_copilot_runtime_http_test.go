@@ -10,7 +10,7 @@ import (
 )
 
 func TestHTTPAIAgentClientNewACPRuntimes(t *testing.T) {
-	for _, kind := range []RuntimeKind{RuntimeKindGemini, RuntimeKindCopilot, RuntimeKindAntigravity} {
+	for _, kind := range []RuntimeKind{RuntimeKindGemini, RuntimeKindCopilot, RuntimeKindAntigravity, "gemini_google", "muse"} {
 		t.Run(string(kind), func(t *testing.T) {
 			f := newDeviceEnrollmentHTTPFixture(t)
 			f.enrollAndRotateDeviceCredential()

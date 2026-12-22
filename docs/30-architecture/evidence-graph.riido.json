@@ -20,6 +20,44 @@
   ],
   "chains": [
     {
+      "id": "managed_provider_binding_on_wake",
+      "observation": "A newly authenticated Muse Code or Google Gemini runtime is not selectable when the server or generated SDK does not recognize its provider identity.",
+      "hypothesis": "Keeping the managed identities distinct from existing Gemini CLI and Antigravity bindings allows the desktop to select a ready runtime without changing existing agents.",
+      "claims": [
+        "agent_runtime_binding_must_preserve_identity_and_visibility_contract",
+        "react_query_generator_must_preserve_generated_client_surface"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_api.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/daemon_runtime_snapshot_model_defaults.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/gemini_copilot_runtime_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/gemini_copilot_runtime_http_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Accept muse and gemini_google as independent runtime kinds. Keep local sign-in on the device and apply existing ownership and availability checks before assignment.",
+      "next_loop": "ai_agent_load_harness"
+    },
+    {
       "id": "agent_roster_cross_replica_reconnect",
       "observation": "A replica with an older local heartbeat could omit a live agent or reject its assignment. Reconnecting a desktop also loaded unrelated task history while roster requests repeatedly decoded the same threads.",
       "hypothesis": "Checking the selected runtime against fresh, identity-matched observations should preserve eligibility across replicas. Isolating connection writes and reusing verified task rows should reduce repeated processing during reconnects.",
