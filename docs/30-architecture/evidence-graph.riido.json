@@ -364,6 +364,42 @@
       "next_loop": "ai_thread_history"
     },
     {
+      "id": "cli_policy_snapshot_conflict_9530",
+      "observation": "RIID-9530: the device policy and runtime snapshot paths both returned 503 after atomic membership reads failed. A single simulated transaction conflict reproduced the policy failure.",
+      "hypothesis": "Retrying only confirmed transaction conflicts on the same atomic read can recover the current snapshot without repeating a write or weakening authorization.",
+      "claims": [
+        "control_plane_performance_hot_paths_must_emit_evidence",
+        "server_route_handlers_must_stay_semantically_split",
+        "cli_installation_link_must_preserve_key_and_policy_fences",
+        "execution_coverage_must_fence_installation_permission"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_membership_read.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_membership_read_retry.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/dynamodb_membership_read_retry_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Make up to three attempts within the original deadline. Preserve snapshot consistency and return errors on exhaustion, cancellation or other failures.",
+      "next_loop": "closed_loop_candidate"
+    },
+    {
       "id": "cli_policy_committed_device_snapshot_9276",
       "observation": "Five policy failures overlapped long holds on the shared snapshot operation lock. A policy read timed out while an unrelated writer held the lock in a deterministic regression test.",
       "hypothesis": "Reading the committed device credentials once per attempt lets owner and coverage checks share a consistent view without waiting for an unrelated full snapshot write.",

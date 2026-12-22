@@ -10,22 +10,22 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 - manual refresh: `gh workflow run evidence-graph.yml --ref main`
 - evidence artifact: `evidence-graph-evidence`
 - loop registry: `docs/30-architecture/loop-registry.riido.json`
-- chains: `324`
-- claim refs: `546`
-- change refs: `3356`
-- verifier refs: `2054`
-- evidence refs: `902`
+- chains: `325`
+- claim refs: `550`
+- change refs: `3358`
+- verifier refs: `2055`
+- evidence refs: `903`
 
 ## Compiled Chain Summary
 
-- complete chains: `324` / `324`
-- claim-bound chains: `324`
+- complete chains: `325` / `325`
+- claim-bound chains: `325`
 - unclaimed chains: `0`
 - next-loop targets: `10`
 
 | Next Loop | Chains | Claims | Changes | Verifiers | Evidence |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `closed_loop_candidate` | `207` | `331` | `2148` | `1238` | `562` |
+| `closed_loop_candidate` | `208` | `335` | `2150` | `1239` | `563` |
 | `ai_thread_history` | `36` | `74` | `485` | `273` | `90` |
 | `control_plane_performance_harness` | `32` | `37` | `248` | `263` | `81` |
 | `operational_readiness_release_harness` | `22` | `40` | `179` | `107` | `69` |
@@ -47,6 +47,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | `device_disconnect_failure_message_9356` | `2` | `2` | `1` | `1` | `ai_thread_history` |
 | `native_sub_agents_within_run_9333` | `2` | `1` | `1` | `1` | `ai_thread_history` |
 | `agent_run_start_task_status_9332` | `2` | `4` | `1` | `1` | `ai_thread_history` |
+| `cli_policy_snapshot_conflict_9530` | `4` | `2` | `1` | `1` | `closed_loop_candidate` |
 | `cli_policy_committed_device_snapshot_9276` | `4` | `2` | `2` | `1` | `closed_loop_candidate` |
 | `recreated_agent_dashboard_history_9351` | `2` | `1` | `2` | `1` | `ai_thread_history` |
 | `shared_agent_reply_preview_restore_20261216` | `1` | `1` | `1` | `1` | `closed_loop_candidate` |
