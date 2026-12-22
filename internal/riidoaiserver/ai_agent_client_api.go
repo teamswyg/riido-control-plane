@@ -39,9 +39,11 @@ const (
 
 type RuntimeKind string
 
-const RuntimeKindMuse RuntimeKind = "muse"
-const RuntimeKindGoogleGemini RuntimeKind = "gemini_google"
-const RuntimeKindAntigravity RuntimeKind = "antigravity"
+const (
+	RuntimeKindMuse         RuntimeKind = "muse"
+	RuntimeKindGoogleGemini RuntimeKind = "gemini_google"
+	RuntimeKindAntigravity  RuntimeKind = "antigravity"
+)
 
 const (
 	RuntimeKindCodex      RuntimeKind = "codex"
