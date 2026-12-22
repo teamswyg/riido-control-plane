@@ -3,7 +3,6 @@ package riidoaiserver
 import (
 	"context"
 	"errors"
-
 	"strings"
 )
 
@@ -30,7 +29,6 @@ func (s *Store) handlePoll(ctx context.Context, state *storeState, agentID strin
 	for _, id := range assignIDs {
 		assignment := state.assignments[id]
 		if assignment.State.Code() == AssignmentStateCodeCancelling {
-
 			if finished, err := s.refreshPollTerminal(ctx, state, assignment); err != nil {
 				return PollResponse{}, false, nil, "", err
 			} else if finished {

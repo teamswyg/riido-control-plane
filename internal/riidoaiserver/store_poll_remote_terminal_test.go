@@ -33,6 +33,7 @@ func (*pendingQueueOperations) LoadAgentQueueAssignments(_ context.Context, id s
 	}
 	return nil, nil
 }
+
 func TestAssignmentNotificationsRetryOnlyWaiting(t *testing.T) {
 	now := time.Unix(1000, 0)
 	s := NewStoreWithConfig(StoreConfig{OperationStore: &pendingQueueOperations{}, Now: func() time.Time { return now }})
