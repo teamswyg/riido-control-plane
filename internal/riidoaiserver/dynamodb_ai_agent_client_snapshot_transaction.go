@@ -41,5 +41,5 @@ func (s *DynamoDBAIAgentClientSnapshot) putSnapshotTransaction(ctx context.Conte
 		s.localCommentThreadLinksHash = ""
 		return errAIAgentSnapshotConflict
 	}
-	return markSnapshotCommitUnknown(err)
+	return markSentSnapshotWriteFailure(err)
 }

@@ -2,6 +2,7 @@ package riidoaiserver
 
 import (
 	"context"
+	"slices"
 	"strings"
 	"time"
 )
@@ -17,7 +18,10 @@ type pendingCommentThreadLink struct {
 	SourceMessageID   string             `json:"source_message_id"`
 	ParentThreadID    string             `json:"parent_thread_id,omitempty"`
 	CommentInvocation *CommentInvocation `json:"comment_invocation,omitempty"`
-	RegisteredAt      time.Time          `json:"registered_at"`
+	// LegacyConversations are verified pre-canonical conversations the parent
+	// may sit in; the thread that consumes the link moves them under it.
+	LegacyConversations []string  `json:"legacy_conversations,omitempty"`
+	RegisteredAt        time.Time `json:"registered_at"`
 }
 
 type commentThreadLinkRegistry interface {
@@ -27,14 +31,15 @@ type commentThreadLinkRegistry interface {
 
 func newPendingCommentThreadLink(taskID string, req AssignAIAgentTaskRequest, now time.Time) (pendingCommentThreadLink, bool) {
 	link := pendingCommentThreadLink{
-		TaskID:            strings.TrimSpace(taskID),
-		AgentID:           strings.TrimSpace(req.AgentID),
-		ConversationID:    strings.TrimSpace(req.conversationID),
-		SourceCommentID:   strings.TrimSpace(req.SourceCommentID),
-		SourceMessageID:   strings.TrimSpace(req.SourceMessageID),
-		ParentThreadID:    strings.TrimSpace(req.parentThreadID),
-		CommentInvocation: copyCommentInvocation(req.commentInvocation),
-		RegisteredAt:      now.UTC(),
+		TaskID:              strings.TrimSpace(taskID),
+		AgentID:             strings.TrimSpace(req.AgentID),
+		ConversationID:      strings.TrimSpace(req.conversationID),
+		SourceCommentID:     strings.TrimSpace(req.SourceCommentID),
+		SourceMessageID:     strings.TrimSpace(req.SourceMessageID),
+		ParentThreadID:      strings.TrimSpace(req.parentThreadID),
+		CommentInvocation:   copyCommentInvocation(req.commentInvocation),
+		RegisteredAt:        now.UTC(),
+		LegacyConversations: slices.Clone(req.legacyCommentConversations),
 	}
 	if link.SourceMessageID == "" {
 		link.SourceMessageID = link.SourceCommentID

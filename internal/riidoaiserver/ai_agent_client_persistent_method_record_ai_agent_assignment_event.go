@@ -33,7 +33,7 @@ func (s *PersistentAIAgentClientStore) RecordAIAgentAssignmentEvent(ctx context.
 			return s.DevelopmentAIAgentClientStore.RecordAIAgentAssignmentEvent(attemptCtx, agentID, req, event)
 		})
 		if stepErr == nil {
-			stepErr = measureProjectionPhase(&timing.save, func() error { return s.saveSnapshot(withCommentThreadLinkReader(ctx)) })
+			stepErr = measureProjectionPhase(&timing.save, func() error { return s.saveSnapshot(staged.saveContext(ctx)) })
 		}
 		if stepErr != nil {
 			s.requireSnapshotReload()

@@ -1,5 +1,7 @@
 package riidoaiserver
 
+import "slices"
+
 func (s *DevelopmentAIAgentClientStore) releasePendingCommentThreadLinkLocked(assignmentID string) {
 	delete(s.pendingCommentThreadLinks, assignmentID)
 }
@@ -22,6 +24,9 @@ func (s *DevelopmentAIAgentClientStore) ownsPendingCommentThreadLinkLocked(taskI
 }
 
 func (s *DevelopmentAIAgentClientStore) pendingCommentThreadLinkLocked(thread AIAgentTaskThreadRecord) (pendingCommentThreadLink, bool) {
+	if s.stagedClientEvents != nil {
+		s.stagedClientEvents.consultedLinks = true
+	}
 	link, ok := s.pendingCommentThreadLinks[thread.AssignmentID]
 	if !ok || link.TaskID != thread.TaskID || link.AgentID != thread.AgentID {
 		return pendingCommentThreadLink{}, false
@@ -41,6 +46,7 @@ func (s *DevelopmentAIAgentClientStore) applyPendingCommentThreadLinkLocked(thre
 	thread.SourceMessageID = link.SourceMessageID
 	thread.ParentThreadID = link.ParentThreadID
 	thread.CommentInvocation = copyCommentInvocation(link.CommentInvocation)
+	s.adoptLegacyCommentConversationsLocked(thread.TaskID, link.publication())
 }
 
 // pendingCommentThreadLinkPublishesLocked reports whether the publication for
@@ -65,6 +71,7 @@ func clonePendingCommentThreadLinks(input map[string]pendingCommentThreadLink) m
 	result := make(map[string]pendingCommentThreadLink, len(input))
 	for id, link := range input {
 		link.CommentInvocation = copyCommentInvocation(link.CommentInvocation)
+		link.LegacyConversations = slices.Clone(link.LegacyConversations)
 		result[id] = link
 	}
 	return result

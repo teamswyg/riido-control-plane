@@ -80,6 +80,7 @@ func (s *DevelopmentAIAgentClientStore) assignAIAgentTask(ctx context.Context, p
 	agent.AssignedTaskCount++
 	s.agents[agent.AgentID] = agent
 	if req.conversationID != "" {
+		s.adoptPendingCommentThreadPlacementLocked(taskID, agent.AgentID, &req)
 		s.adoptLegacyCommentConversationsLocked(taskID, req)
 		sourceMessageID := req.SourceMessageID
 		if sourceMessageID == "" {

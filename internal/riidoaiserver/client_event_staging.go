@@ -7,7 +7,21 @@ import (
 
 // stagedClientEvents holds events a persistent projection appended without
 // fanning out, so subscribers see only the attempt whose snapshot committed.
-type stagedClientEvents struct{ events []ClientStreamEvent }
+// consultedLinks records that the attempt looked up a pending comment link.
+type stagedClientEvents struct {
+	events         []ClientStreamEvent
+	consultedLinks bool
+}
+
+// saveContext fences the attempt's save on the committed links only when its
+// projection depended on a link lookup, so link changes elsewhere never force
+// an unrelated runtime update to reload.
+func (staged *stagedClientEvents) saveContext(ctx context.Context) context.Context {
+	if staged.consultedLinks {
+		return withCommentThreadLinkReader(ctx)
+	}
+	return ctx
+}
 
 type stagedClientEventsKey struct{}
 

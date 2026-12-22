@@ -19,7 +19,7 @@ func (s *PersistentAIAgentClientStore) RecordAIAgentThreadProgress(ctx context.C
 		attemptCtx, staged := withStagedClientEvents(ctx)
 		var stepErr error
 		if response, stepErr = s.DevelopmentAIAgentClientStore.RecordAIAgentThreadProgress(attemptCtx, agentID, req); stepErr == nil && response.AcceptedLines > 0 {
-			stepErr = s.saveSnapshot(withCommentThreadLinkReader(ctx))
+			stepErr = s.saveSnapshot(staged.saveContext(ctx))
 		}
 		if stepErr != nil && response.AcceptedLines > 0 {
 			s.requireSnapshotReload() // A retry must deduplicate against committed lines.

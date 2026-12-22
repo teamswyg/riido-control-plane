@@ -4,6 +4,20 @@ import "context"
 
 type commentThreadLinkReaderContextKey struct{}
 
+type clientCacheRestoreContextKey struct{}
+
+// withClientCacheRestore marks a load whose result replaces the client cache.
+// Only that load moves the links baseline: a read made only to check other
+// state leaves the cache, and so the links it will save, unchanged.
+func withClientCacheRestore(ctx context.Context) context.Context {
+	return context.WithValue(ctx, clientCacheRestoreContextKey{}, true)
+}
+
+func restoresClientCache(ctx context.Context) bool {
+	restore, _ := ctx.Value(clientCacheRestoreContextKey{}).(bool)
+	return restore
+}
+
 // withCommentThreadLinkReader marks a projection that consulted the pending
 // links: it must have seen the committed links, so a stale copy reloads.
 func withCommentThreadLinkReader(ctx context.Context) context.Context {

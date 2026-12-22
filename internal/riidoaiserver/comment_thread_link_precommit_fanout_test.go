@@ -75,3 +75,20 @@ func TestCommentThreadLinkPreCommitProgressFailureIsNotFannedOut(t *testing.T) {
 		t.Fatalf("uncommitted progress reached %d subscriber events", delivered)
 	}
 }
+
+// A store's client error rejects a sent write outright; only a lost response
+// or a server error leaves its commit uncertain.
+func TestSentSnapshotWriteFailureMarksOnlyUncertainOutcomes(t *testing.T) {
+	for _, tc := range []struct {
+		err     error
+		unknown bool
+	}{
+		{awsJSONAPIError{statusCode: http.StatusBadRequest, body: []byte(`{"__type":"AccessDeniedException"}`)}, false},
+		{awsJSONAPIError{statusCode: http.StatusInternalServerError}, true},
+		{context.DeadlineExceeded, true},
+	} {
+		if got := snapshotSaveMayHaveCommitted(markSentSnapshotWriteFailure(tc.err)); got != tc.unknown {
+			t.Fatalf("%v: may have committed = %v, want %v", tc.err, got, tc.unknown)
+		}
+	}
+}

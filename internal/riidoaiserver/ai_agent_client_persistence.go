@@ -89,7 +89,7 @@ func OpenPersistentAIAgentClientStore(ctx context.Context, base *DevelopmentAIAg
 		snapshotHeartbeatSaveInterval: defaultAIAgentClientHeartbeatSnapshotSaveInterval,
 		snapshotClock:                 time.Now,
 	}
-	if snapshot, ok, err := snapshotStore.LoadAIAgentClientSnapshot(ctx); err != nil {
+	if snapshot, ok, err := snapshotStore.LoadAIAgentClientSnapshot(withClientCacheRestore(ctx)); err != nil {
 		return nil, err
 	} else if ok {
 		if err := base.restoreSnapshot(snapshot); err != nil {
@@ -141,7 +141,7 @@ func (s *PersistentAIAgentClientStore) reloadSnapshot(ctx context.Context) error
 		return nil
 	}
 	loadStarted := time.Now()
-	snapshot, ok, err := s.snapshotStore.LoadAIAgentClientSnapshot(ctx)
+	snapshot, ok, err := s.snapshotStore.LoadAIAgentClientSnapshot(withClientCacheRestore(ctx))
 	recordWorkspaceProfileSnapshotStage(ctx, "snapshot_load", time.Since(loadStarted))
 	if err != nil || !ok {
 		if err == nil && s.snapshotReloadRequired {

@@ -147,7 +147,7 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 			return stats, encoded, nil
 		}
 		if !isDynamoDBTransactionContention(err) {
-			return stats, encoded, markSnapshotCommitUnknown(fmt.Errorf("dynamodb commit owned task Agent membership: %w", err))
+			return stats, encoded, markSentSnapshotWriteFailure(fmt.Errorf("dynamodb commit owned task Agent membership: %w", err))
 		}
 		if scoped {
 			marker, err := s.readTaskAgentGeneration(ctx, mutation.scope, credentials)

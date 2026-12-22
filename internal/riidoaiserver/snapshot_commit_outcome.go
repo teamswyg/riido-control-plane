@@ -1,6 +1,9 @@
 package riidoaiserver
 
-import "errors"
+import (
+	"errors"
+	"net/http"
+)
 
 // snapshotCommitUnknownError marks a save whose write may have reached the
 // store before its outcome was lost, such as a dropped commit response.
@@ -14,6 +17,16 @@ func markSnapshotCommitUnknown(err error) error {
 		return nil
 	}
 	return snapshotCommitUnknownError{err: err}
+}
+
+// markSentSnapshotWriteFailure marks a sent write's failure unless the store
+// answered with a client error, which rejects the request before it applies.
+func markSentSnapshotWriteFailure(err error) error {
+	var apiErr awsJSONAPIError
+	if errors.As(err, &apiErr) && apiErr.statusCode < http.StatusInternalServerError {
+		return err
+	}
+	return markSnapshotCommitUnknown(err)
 }
 
 // snapshotSaveMayHaveCommitted reports a failed save that may still have
