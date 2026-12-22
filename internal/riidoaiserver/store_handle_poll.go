@@ -3,7 +3,6 @@ package riidoaiserver
 import (
 	"context"
 	"errors"
-	"fmt"
 	"strings"
 )
 
@@ -30,6 +29,12 @@ func (s *Store) handlePoll(ctx context.Context, state *storeState, agentID strin
 	for _, id := range assignIDs {
 		assignment := state.assignments[id]
 		if assignment.State.Code() == AssignmentStateCodeCancelling {
+			if finished, err := s.refreshPollTerminal(ctx, state, assignment); err != nil {
+				return PollResponse{}, false, nil, "", err
+			} else if finished {
+				continue
+			}
+
 			expired, err := s.assignmentActiveLeaseExpired(state, assignment, s.now())
 			if err != nil {
 				return PollResponse{}, false, nil, "", err
@@ -81,6 +86,13 @@ func (s *Store) handlePoll(ctx context.Context, state *storeState, agentID strin
 	for _, id := range assignIDs {
 		assignment := state.assignments[id]
 		if isAgentActive(assignment.State) {
+			if !ok {
+				if finished, err := s.refreshPollTerminal(ctx, state, assignment); err != nil {
+					return PollResponse{}, false, nil, "", err
+				} else if finished {
+					continue
+				}
+			}
 			expired, err := s.assignmentActiveLeaseExpired(state, assignment, s.now())
 			if err != nil {
 				return PollResponse{}, false, nil, "", err
@@ -122,34 +134,5 @@ func (s *Store) handlePoll(ctx context.Context, state *storeState, agentID strin
 		recordPollAction(state, response.Action, count)
 		return response, false, nil, "", nil
 	}
-	for _, id := range assignIDs {
-		assignment := state.assignments[id]
-		if assignment.State.Code() != AssignmentStateCodeQueued {
-			continue
-		}
-		if err := s.repairQueuedAssignmentBlockerForClaim(state, &assignment); err != nil {
-			return PollResponse{}, false, nil, "", err
-		}
-		if !assignmentBlockerCleared(state, assignment) {
-			continue
-		}
-		now := s.now()
-		assignment.BlockedByAssignmentID = ""
-		assignment.State = AssignmentLeased
-		assignment.LeaseToken = fmt.Sprintf("%s:%d", assignment.ID, now.UnixNano())
-		assignment.UpdatedAt = now
-		if claim := newExecutionClaim(ctx, assignment); claim != nil {
-			if err := rememberExecutionClaim(state, claim); err != nil {
-				return PollResponse{}, false, nil, "", err
-			}
-		}
-		state.assignments[id] = assignment
-		s.appendEvent(state, assignment.TaskID, assignment.ID, assignment.AgentID, EventAssignmentLeased, assignment.State, "", map[string]string{"lease_token": assignment.LeaseToken}, now)
-		response.Action = PollStart
-		response.Assignment = copyAssignment(assignment)
-		recordPollAction(state, response.Action, count)
-		return response, false, nil, "", nil
-	}
-	recordPollAction(state, response.Action, count)
-	return response, false, nil, "", nil
+	return s.pollLocalQueue(ctx, state, assignIDs, count, response)
 }
