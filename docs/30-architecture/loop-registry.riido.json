@@ -2426,7 +2426,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "a00b945d3a2a0cfbd185edcc920998c58a9937934dba35a277a2970e6f468a26"
+      "semantic_hash": "5f0131f51ebae197103df0680a032757edbbc4f69fa546fd56f2f6dade2da9f9"
     },
     {
       "id": "loop_evidence_artifacts_must_have_refresh_owners",
@@ -3820,7 +3820,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "34a82281d38ffc0a3d83283bbc2b0cb0d6b0fb7e732e1ec983e077f824604c96"
+      "semantic_hash": "aa9bff82f842eaa592a064b9ecf8488f4c5aa7fd518f0899a01e464e13575c86"
     },
     {
       "id": "evidence_graph_chain_changes_require_executable_surface",
