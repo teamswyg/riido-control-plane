@@ -29,7 +29,8 @@ func (s *DevelopmentAIAgentClientStore) appendThreadProgressLocked(event AgentTh
 		threads[i].AssignmentState = event.AssignmentState
 		threads[i].QueueDiagnostics = nil
 		threads[i].CommentKind = event.CommentKind
-		if len(event.Lines) > 0 {
+		// Keep the pending question visible while retaining progress in Lines.
+		if threads[i].ConfirmationReason == "" && len(event.Lines) > 0 {
 			threads[i].Message = event.Lines[len(event.Lines)-1].Message
 		}
 		threads[i].Lines = appendRetainedThreadProgressLines(threads[i].Lines, event.Lines)
