@@ -2088,7 +2088,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "e0c0a6931d918fc79f5a1e1332a226a355b8715267b28d82c27dd0e62a50cf56"
+      "semantic_hash": "dcdf8623a19ff8910c7caa07b8560ba84b79c5384bf61c4e9c8c834b4a2b1435"
     },
     {
       "id": "closed_loop_candidates_must_carry_adoption_plan",
