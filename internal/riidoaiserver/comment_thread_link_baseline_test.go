@@ -19,7 +19,7 @@ func TestCommentThreadLinkWriteKeepsOtherReplicaChanges(t *testing.T) {
 		t.Fatal(err)
 	}
 	evidence, request := commentThreadLinkFixture()
-	if err := linker.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-baseline", request); err != nil {
+	if _, _, err := linker.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-baseline", request); err != nil {
 		t.Fatal(err)
 	}
 	fresh, _ := newMembershipDynamoReplica(t, f)
@@ -39,7 +39,7 @@ func TestCommentThreadLinkExpiredLinkStillCompletesPublication(t *testing.T) {
 	store := NewDevelopmentAIAgentClientStore()
 	evidence, request := commentThreadLinkFixture()
 	request.AssignmentID = "asn-expired"
-	if err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, request.AssignmentID, request); err != nil {
+	if _, _, err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, request.AssignmentID, request); err != nil {
 		t.Fatal(err)
 	}
 	recordRunningEventThread(t, store, evidence.TaskID, evidence.AgentID, request.AssignmentID)

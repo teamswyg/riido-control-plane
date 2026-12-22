@@ -42,7 +42,7 @@ func (s Server) deliverCommentInvocationStages(ctx context.Context, principal Au
 			return AIAgentTaskActionResponse{}, withFailureStage("inherit_context", err)
 		}
 	}
-	linkID, err := s.registerCommentThreadLink(ctx, evidence.TaskID, composed.Request, request)
+	linkID, err := s.registerCommentThreadLink(ctx, evidence.TaskID, composed.Request, &request)
 	if err != nil {
 		return AIAgentTaskActionResponse{}, withFailureStage("thread_link", err)
 	}

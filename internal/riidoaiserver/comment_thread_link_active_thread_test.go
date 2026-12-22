@@ -10,7 +10,7 @@ func TestCommentThreadLinkDoesNotReuseAnotherActiveThread(t *testing.T) {
 			store := NewDevelopmentAIAgentClientStore()
 			evidence, request := commentThreadLinkFixture()
 			other := recordRunningEventThread(t, store, evidence.TaskID, evidence.AgentID, "asn-other")
-			if err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-linked", request); err != nil {
+			if _, _, err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-linked", request); err != nil {
 				t.Fatal(err)
 			}
 			if path == "event" {

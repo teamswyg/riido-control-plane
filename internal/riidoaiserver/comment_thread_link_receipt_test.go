@@ -10,7 +10,7 @@ func TestCommentThreadLinkClearedWhenReceiptReplays(t *testing.T) {
 	principal := AuthorizationResult{PrincipalID: "user-1", WorkspaceID: evidence.WorkspaceID}
 	request.AssignmentID = "asn-duplicate"
 	for range 2 {
-		if err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, request.AssignmentID, request); err != nil {
+		if _, _, err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, request.AssignmentID, request); err != nil {
 			t.Fatal(err)
 		}
 		if _, err := store.CreateAIAgentTaskAgentAssignment(t.Context(), principal, evidence.TaskID, request); err != nil {

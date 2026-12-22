@@ -20,7 +20,7 @@ func TestCommentThreadLinkStaleReplicaProgressFansOutOnce(t *testing.T) {
 	}
 	defer cancel()
 	evidence, request := commentThreadLinkFixture()
-	if err := registering.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-fanout", request); err != nil {
+	if _, _, err := registering.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-fanout", request); err != nil {
 		t.Fatal(err)
 	}
 	batch := AgentThreadProgressBatchRequest{AssignmentID: "asn-fanout", TaskID: evidence.TaskID, Lines: []AgentThreadProgressLine{{Seq: 1, Message: "reading"}}}
@@ -50,7 +50,7 @@ func TestCommentThreadLinkPartAbsentWithoutLinks(t *testing.T) {
 	f := newMembershipSharedDynamoFixture(t)
 	client, _ := newMembershipDynamoReplica(t, f)
 	evidence, request := commentThreadLinkFixture()
-	if err := client.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-absent", request); err != nil {
+	if _, _, err := client.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-absent", request); err != nil {
 		t.Fatal(err)
 	}
 	if err := client.ReleaseCommentThreadLink(t.Context(), "asn-absent"); err != nil {

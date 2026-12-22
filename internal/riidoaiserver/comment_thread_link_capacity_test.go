@@ -17,7 +17,7 @@ func TestCommentThreadLinkCapacityFallsBackToUnlinked(t *testing.T) {
 		store.pendingCommentThreadLinks[fmt.Sprintf("asn-full-%d", i)] = pendingCommentThreadLink{TaskID: evidence.TaskID, AgentID: evidence.AgentID, RegisteredAt: time.Now()}
 	}
 	store.mu.Unlock()
-	if err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-over-cap", request); err != nil {
+	if _, _, err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-over-cap", request); err != nil {
 		t.Fatal(err)
 	}
 	store.mu.Lock()

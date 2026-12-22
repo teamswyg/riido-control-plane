@@ -8,15 +8,20 @@ import (
 
 // registerCommentThreadLink records the comment conversation under the
 // execution's precomputed assignment ID before the execution can emit events.
-// It returns the registered ID, or "" when the request has no stable ID.
-func (s Server) registerCommentThreadLink(ctx context.Context, taskID string, assign AssignRequest, publication AssignAIAgentTaskRequest) (string, error) {
+// It returns the registered ID, or "" when the request has no stable ID. A
+// delivery that finds a link already registered adopts its parent.
+func (s Server) registerCommentThreadLink(ctx context.Context, taskID string, assign AssignRequest, publication *AssignAIAgentTaskRequest) (string, error) {
 	registry, ok := s.aiAgent.(commentThreadLinkRegistry)
 	assignmentID := commentRequestAssignmentID(taskID, assign)
 	if !ok || assignmentID == "" || !s.config.CommentThreadEarlyLink {
 		return "", nil
 	}
-	if err := registry.RegisterCommentThreadLink(ctx, taskID, assignmentID, publication); err != nil {
+	parent, registered, err := registry.RegisterCommentThreadLink(ctx, taskID, assignmentID, *publication)
+	if err != nil {
 		return "", err
+	}
+	if registered {
+		publication.parentThreadID = parent
 	}
 	return assignmentID, nil
 }

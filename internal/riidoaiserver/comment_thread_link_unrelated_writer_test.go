@@ -15,7 +15,7 @@ func TestCommentThreadLinkChangeKeepsUnrelatedWritesWorking(t *testing.T) {
 		t.Fatal(err)
 	}
 	evidence, request := commentThreadLinkFixture()
-	if err := linker.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-unrelated", request); err != nil {
+	if _, _, err := linker.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-unrelated", request); err != nil {
 		t.Fatal(err)
 	}
 	p := AuthorizationResult{PrincipalID: "user-1", WorkspaceID: defaultAIAgentClientWorkspaceID}

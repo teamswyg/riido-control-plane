@@ -16,8 +16,8 @@ func retryOnSnapshotConflict(step func() error) error {
 	}
 }
 
-// isSnapshotConflict reports a save that certainly did not commit. Any other
-// failure, such as a lost commit response, may have committed.
+// isSnapshotConflict reports a save another replica's write rejected, which a
+// reload and reapply can resolve.
 func isSnapshotConflict(err error) bool {
 	return errors.Is(err, errTaskAgentSnapshotChanged) || errors.Is(err, errAIAgentSnapshotConflict) || errors.Is(err, ErrAIAgentMembershipChanged)
 }

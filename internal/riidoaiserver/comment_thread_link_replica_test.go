@@ -1,7 +1,6 @@
 package riidoaiserver
 
 import (
-	"errors"
 	"testing"
 	"time"
 )
@@ -16,15 +15,12 @@ func TestCommentThreadLinkSurvivesStaleReplicaEvent(t *testing.T) {
 		t.Fatal(err)
 	}
 	evidence, request := commentThreadLinkFixture()
-	if err := registering.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-replica", request); err != nil {
+	if _, _, err := registering.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-replica", request); err != nil {
 		t.Fatal(err)
 	}
 	event := TaskEvent{TaskID: evidence.TaskID, AgentID: evidence.AgentID, AssignmentID: "asn-replica", State: AssignmentRunning, Type: EventAssignmentRunning, Message: "started"}
-	err := stale.RecordAIAgentAssignmentEvent(t.Context(), evidence.AgentID, AgentEventRequest{}, event)
-	if !errors.Is(err, errTaskAgentSnapshotChanged) {
-		t.Fatalf("stale replica committed over the registration: %v", err)
-	}
-	// The daemon retries the same event; the replica now reloads the link.
+	// The fence rejects the stale save; the replica reloads the link and reapplies
+	// the event itself, since a heartbeat-generated event is never retried.
 	if err := stale.RecordAIAgentAssignmentEvent(t.Context(), evidence.AgentID, AgentEventRequest{}, event); err != nil {
 		t.Fatal(err)
 	}

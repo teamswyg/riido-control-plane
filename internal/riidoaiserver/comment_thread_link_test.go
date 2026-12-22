@@ -26,7 +26,7 @@ func recordRunningEventThread(t *testing.T, store *DevelopmentAIAgentClientStore
 func TestCommentThreadLinkPlacesEarlyRuntimeEventInComment(t *testing.T) {
 	store := NewDevelopmentAIAgentClientStore()
 	evidence, request := commentThreadLinkFixture()
-	if err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-linked", request); err != nil {
+	if _, _, err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-linked", request); err != nil {
 		t.Fatal(err)
 	}
 	thread := recordRunningEventThread(t, store, evidence.TaskID, evidence.AgentID, "asn-linked")
@@ -40,7 +40,7 @@ func TestCommentThreadLinkReleaseAndScope(t *testing.T) {
 	store := NewDevelopmentAIAgentClientStore()
 	evidence, request := commentThreadLinkFixture()
 	for _, id := range []string{"asn-released", "asn-other-agent"} {
-		if err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, id, request); err != nil {
+		if _, _, err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, id, request); err != nil {
 			t.Fatal(err)
 		}
 	}

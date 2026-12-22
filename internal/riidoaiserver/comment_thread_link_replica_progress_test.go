@@ -16,7 +16,7 @@ func TestCommentThreadLinkStaleReplicaProgressRetriesServerSide(t *testing.T) {
 		t.Fatal(err)
 	}
 	evidence, request := commentThreadLinkFixture()
-	if err := registering.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-progress-replica", request); err != nil {
+	if _, _, err := registering.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-progress-replica", request); err != nil {
 		t.Fatal(err)
 	}
 	batch := AgentThreadProgressBatchRequest{AssignmentID: "asn-progress-replica", TaskID: evidence.TaskID, Lines: []AgentThreadProgressLine{{Seq: 1, Message: "reading"}}}
@@ -36,7 +36,7 @@ func TestCommentThreadLinkOrphanPartIgnoredAfterOldWriter(t *testing.T) {
 	f := newMembershipSharedDynamoFixture(t)
 	writer, _ := newMembershipDynamoReplica(t, f)
 	evidence, request := commentThreadLinkFixture()
-	if err := writer.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-orphan", request); err != nil {
+	if _, _, err := writer.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-orphan", request); err != nil {
 		t.Fatal(err)
 	}
 	f.mu.Lock()

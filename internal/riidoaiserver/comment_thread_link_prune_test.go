@@ -10,13 +10,13 @@ func TestCommentThreadLinkSkipsUnlinkableRequestsAndPrunesStaleLinks(t *testing.
 	evidence, request := commentThreadLinkFixture()
 	unlinkable := request
 	unlinkable.commentInvocation = nil
-	if err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-plain", unlinkable); err != nil {
+	if _, _, err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-plain", unlinkable); err != nil {
 		t.Fatal(err)
 	}
 	store.mu.Lock()
 	store.pendingCommentThreadLinks = map[string]pendingCommentThreadLink{"asn-stale": {TaskID: evidence.TaskID, AgentID: evidence.AgentID, RegisteredAt: time.Now().Add(-pendingCommentThreadLinkTTL - time.Minute)}}
 	store.mu.Unlock()
-	if err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-fresh", request); err != nil {
+	if _, _, err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-fresh", request); err != nil {
 		t.Fatal(err)
 	}
 	store.mu.Lock()
@@ -31,7 +31,7 @@ func TestCommentThreadLinkSkipsUnlinkableRequestsAndPrunesStaleLinks(t *testing.
 func TestCommentThreadLinkPruneKeepsConsumedLinks(t *testing.T) {
 	store := NewDevelopmentAIAgentClientStore()
 	evidence, request := commentThreadLinkFixture()
-	if err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-consumed", request); err != nil {
+	if _, _, err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-consumed", request); err != nil {
 		t.Fatal(err)
 	}
 	recordRunningEventThread(t, store, evidence.TaskID, evidence.AgentID, "asn-consumed")

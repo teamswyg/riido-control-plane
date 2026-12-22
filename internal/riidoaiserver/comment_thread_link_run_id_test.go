@@ -9,7 +9,7 @@ func TestCommentThreadLinkPublishesThreadWithDaemonRunID(t *testing.T) {
 	evidence, request := commentThreadLinkFixture()
 	request.AssignmentID = "asn-daemon-run"
 	principal := AuthorizationResult{PrincipalID: "user-1", WorkspaceID: evidence.WorkspaceID}
-	if err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, request.AssignmentID, request); err != nil {
+	if _, _, err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, request.AssignmentID, request); err != nil {
 		t.Fatal(err)
 	}
 	batch := AgentThreadProgressBatchRequest{AssignmentID: request.AssignmentID, TaskID: evidence.TaskID, RunID: "daemon-run-7", Lines: []AgentThreadProgressLine{{Seq: 1, Message: "reading"}}}

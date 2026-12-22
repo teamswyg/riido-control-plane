@@ -13,13 +13,15 @@ func (s *DynamoDBAIAgentClientSnapshot) waitLoadReply(ctx context.Context, reply
 	}
 }
 
+// waitErrorReply waits for a save the store goroutine already accepted, so a
+// wait cut short leaves its outcome unknown.
 func (s *DynamoDBAIAgentClientSnapshot) waitErrorReply(ctx context.Context, reply <-chan error) error {
 	select {
 	case err := <-reply:
 		return err
 	case <-s.done:
-		return errDynamoDBAIAgentClientSnapshotClosed()
+		return markSnapshotCommitUnknown(errDynamoDBAIAgentClientSnapshotClosed())
 	case <-ctx.Done():
-		return ctx.Err()
+		return markSnapshotCommitUnknown(ctx.Err())
 	}
 }

@@ -2,10 +2,15 @@ package riidoaiserver
 
 import "context"
 
-func (s *PersistentAIAgentClientStore) RegisterCommentThreadLink(ctx context.Context, taskID, assignmentID string, req AssignAIAgentTaskRequest) error {
-	return s.mutateCommentThreadLink(ctx, func() error {
-		return s.DevelopmentAIAgentClientStore.RegisterCommentThreadLink(ctx, taskID, assignmentID, req)
+func (s *PersistentAIAgentClientStore) RegisterCommentThreadLink(ctx context.Context, taskID, assignmentID string, req AssignAIAgentTaskRequest) (parent string, registered bool, err error) {
+	err = s.mutateCommentThreadLink(ctx, func() (mutateErr error) {
+		parent, registered, mutateErr = s.DevelopmentAIAgentClientStore.RegisterCommentThreadLink(ctx, taskID, assignmentID, req)
+		return mutateErr
 	})
+	if err != nil {
+		return "", false, err
+	}
+	return parent, registered, nil
 }
 
 func (s *PersistentAIAgentClientStore) ReleaseCommentThreadLink(ctx context.Context, assignmentID string) error {

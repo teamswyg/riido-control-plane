@@ -7,7 +7,7 @@ import "testing"
 func TestCommentThreadLinkPlacesProgressBatchThreadInComment(t *testing.T) {
 	store := NewDevelopmentAIAgentClientStore()
 	evidence, request := commentThreadLinkFixture()
-	if err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-progress", request); err != nil {
+	if _, _, err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, "asn-progress", request); err != nil {
 		t.Fatal(err)
 	}
 	store.mu.Lock()
@@ -25,7 +25,7 @@ func TestCommentThreadLinkPublicationKeepsParentAndHandoff(t *testing.T) {
 	store := NewDevelopmentAIAgentClientStore()
 	evidence, request := commentThreadLinkFixture()
 	request.AssignmentID = "asn-handoff"
-	if err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, request.AssignmentID, request); err != nil {
+	if _, _, err := store.RegisterCommentThreadLink(t.Context(), evidence.TaskID, request.AssignmentID, request); err != nil {
 		t.Fatal(err)
 	}
 	thread := recordRunningEventThread(t, store, evidence.TaskID, evidence.AgentID, request.AssignmentID)

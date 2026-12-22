@@ -21,7 +21,7 @@ type pendingCommentThreadLink struct {
 }
 
 type commentThreadLinkRegistry interface {
-	RegisterCommentThreadLink(ctx context.Context, taskID, assignmentID string, req AssignAIAgentTaskRequest) error
+	RegisterCommentThreadLink(ctx context.Context, taskID, assignmentID string, req AssignAIAgentTaskRequest) (string, bool, error)
 	ReleaseCommentThreadLink(ctx context.Context, assignmentID string) error
 }
 
@@ -43,21 +43,28 @@ func newPendingCommentThreadLink(taskID string, req AssignAIAgentTaskRequest, no
 	return link, ok
 }
 
-func (s *DevelopmentAIAgentClientStore) RegisterCommentThreadLink(ctx context.Context, taskID, assignmentID string, req AssignAIAgentTaskRequest) error {
+// RegisterCommentThreadLink keeps the first link registered for an assignment,
+// so a duplicate delivery cannot move the reply to another parent. It returns
+// the registered link's parent, which the caller adopts.
+func (s *DevelopmentAIAgentClientStore) RegisterCommentThreadLink(ctx context.Context, taskID, assignmentID string, req AssignAIAgentTaskRequest) (string, bool, error) {
 	if err := ctx.Err(); err != nil {
-		return err
+		return "", false, err
 	}
 	assignmentID = strings.TrimSpace(assignmentID)
 	link, ok := newPendingCommentThreadLink(taskID, req, time.Now())
 	if assignmentID == "" || !ok {
-		return nil
+		return "", false, nil
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.admitCommentThreadLinkLocked(assignmentID, link.RegisteredAt) {
-		s.pendingCommentThreadLinks[assignmentID] = link
+	if !s.admitCommentThreadLinkLocked(assignmentID, link.RegisteredAt) {
+		return "", false, nil
 	}
-	return nil
+	if existing, found := s.pendingCommentThreadLinks[assignmentID]; found {
+		return existing.ParentThreadID, true, nil
+	}
+	s.pendingCommentThreadLinks[assignmentID] = link
+	return link.ParentThreadID, true, nil
 }
 
 func (s *DevelopmentAIAgentClientStore) ReleaseCommentThreadLink(ctx context.Context, assignmentID string) error {
