@@ -915,7 +915,7 @@
       "generated_docs": [
         "docs/30-architecture/loop-registry.md"
       ],
-      "semantic_hash": "eda35d42fa5ba6fa275c707cc5878d01015b827ac8cb78849836fabf08f00e6b"
+      "semantic_hash": "430ee1db36333f2cf5a0c952471755b9522e41940038a8b45730ff17092843ac"
     },
     {
       "id": "same_provider_agents_must_keep_distinct_threads",
