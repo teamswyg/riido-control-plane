@@ -39,6 +39,8 @@ const (
 
 type RuntimeKind string
 
+const RuntimeKindMuse RuntimeKind = "muse"
+const RuntimeKindGoogleGemini RuntimeKind = "gemini_google"
 const RuntimeKindAntigravity RuntimeKind = "antigravity"
 
 const (
