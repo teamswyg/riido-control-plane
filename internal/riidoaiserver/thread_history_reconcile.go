@@ -9,7 +9,10 @@ type threadHistoryProjectionRepair struct {
 }
 
 func (s *PersistentAIAgentClientStore) reconcileThreadHistoryProjections(ctx context.Context, principal AuthorizationResult, taskID string, reader AssignmentProjectionReader, inactive *threadHistoryInactiveRead) (bool, error) {
-	for range 3 {
+	for range snapshotConflictAttempts {
+		if err := ctx.Err(); err != nil {
+			return false, err
+		}
 		candidates, version, view, err := s.threadHistoryReconcileCandidates(ctx, principal, taskID, inactive)
 		if inactive != nil && inactive.ready {
 			inactive.response, inactive.err = s.withExternalThreadMessages(ctx, principal.WorkspaceID, taskID, inactive.response, inactive.err)

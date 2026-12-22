@@ -1,7 +1,6 @@
 package riidoaiserver
 
 import (
-	"errors"
 	"net/http"
 	"strings"
 )
@@ -66,16 +65,7 @@ func (s Server) authorizeRequest(w http.ResponseWriter, r *http.Request, req Aut
 	result, err := s.config.Authorizer.Authorize(r.Context(), token, req)
 	if err != nil {
 		logRequestFailure(r, "authorization", err)
-		switch {
-		case errors.Is(err, ErrAuthorizationForbidden):
-			writeError(w, http.StatusForbidden, "forbidden")
-		case errors.Is(err, ErrAuthorizationUnauthenticated):
-			writeUnauthorized(w)
-		case errors.Is(err, ErrAuthorizationInvalidCredential):
-			writeUnauthorized(w)
-		default:
-			writeError(w, http.StatusServiceUnavailable, "authorization dependency unavailable")
-		}
+		writeAuthorizationFailure(w, r, err)
 		return AuthorizationResult{}, false
 	}
 	return result, true
