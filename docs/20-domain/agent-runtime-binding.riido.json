@@ -25,7 +25,7 @@
     {"id": "nil-registry-no-gate", "kind": "fallback", "rule": "nil registry imposes no binding gate"}
   ],
   "device_rules": [
-    {"id": "device-assignment-events", "rule": "GET /v1/daemon/assignment-events uses a device ID and secret. Recheck the device and current bindings at each snapshot. The assignments SSE event carries binding metadata and affected agent IDs only. Existing poll owns claims and leases."},
+    {"id": "device-assignment-events", "rule": "GET /v1/daemon/assignment-events uses a device ID and secret. Recheck the device and current bindings at each snapshot. The assignments SSE event carries binding metadata and affected agent IDs only. Existing poll owns claims and leases. A durable terminal state supersedes stale local execution even within the lease interval. Re-signal queued work without a live lease at bounded intervals until claimed."},
     {"id": "device-assignment-reconciliation", "rule": "On connection or reconnect, send every bound agent. Coalesce wakeups to one snapshot per second and reconcile every five seconds for missed signals or cross-instance changes. Use one queue query and one active-lease read per idle bound agent. Keepalives run every 15 seconds and streams rotate after five minutes."},
     {"id": "device-assignment-rollout", "rule": "Roll out the server before the daemon. Legacy clients keep polling. The new daemon uses legacy polling only on 404/405/501 and retries other failures. Publish updates to the safe CDN paths and adopt at idle. Keep WAF relief until adoption and actual traffic are verified."},
     {"id": "machine-device-id", "rule": "machine_id derives a stable physical-machine DeviceID"},
