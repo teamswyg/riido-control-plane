@@ -37,3 +37,16 @@ func (s *DevelopmentAIAgentClientStore) admitCommentThreadLinkLocked(assignmentI
 	}
 	return true
 }
+
+// commentThreadLinkFitsLocked reports whether the links part still fits one
+// snapshot item with link added; legacy conversation lists can fill the item
+// before the count cap. A request that does not fit runs unlinked.
+func (s *DevelopmentAIAgentClientStore) commentThreadLinkFitsLocked(assignmentID string, link pendingCommentThreadLink) bool {
+	links := clonePendingCommentThreadLinks(s.pendingCommentThreadLinks)
+	if links == nil {
+		links = map[string]pendingCommentThreadLink{}
+	}
+	links[assignmentID] = link
+	part, err := encodeDynamoDBAIAgentClientSnapshotPart(dynamoDBAIAgentClientSnapshotPartCommentThreadLinks, links)
+	return err == nil && len(part.gzip) <= snapshotItemBudget
+}

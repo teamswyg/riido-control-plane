@@ -38,19 +38,19 @@ func TestDynamoDBSnapshotWaitErrorReplyBranches(t *testing.T) {
 	store := &DynamoDBAIAgentClientSnapshot{done: make(chan struct{})}
 	reply := make(chan error, 1)
 	reply <- errors.New("save")
-	if err := store.waitErrorReply(context.Background(), reply); err == nil {
+	if err := store.waitErrorReply(context.Background(), reply, nil); err == nil {
 		t.Fatal("save reply error missing")
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	if err := store.waitErrorReply(ctx, make(chan error)); !errors.Is(err, context.Canceled) {
+	if err := store.waitErrorReply(ctx, make(chan error), nil); !errors.Is(err, context.Canceled) {
 		t.Fatalf("canceled save reply err = %v", err)
 	}
 
 	closed := &DynamoDBAIAgentClientSnapshot{done: make(chan struct{})}
 	close(closed.done)
-	if err := closed.waitErrorReply(context.Background(), make(chan error)); err.Error() != errDynamoDBAIAgentClientSnapshotClosed().Error() {
+	if err := closed.waitErrorReply(context.Background(), make(chan error), nil); err.Error() != errDynamoDBAIAgentClientSnapshotClosed().Error() {
 		t.Fatalf("closed save reply err = %v", err)
 	}
 }

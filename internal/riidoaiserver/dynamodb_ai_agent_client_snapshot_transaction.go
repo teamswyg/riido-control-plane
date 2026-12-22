@@ -35,6 +35,7 @@ func (s *DynamoDBAIAgentClientSnapshot) putSnapshotTransaction(ctx context.Conte
 	if err != nil {
 		return err
 	}
+	markSnapshotWriteSent(ctx)
 	_, err = doDynamoDBJSON(ctx, dynamoDBRequest{endpoint: s.endpoint, endpointHost: s.endpointHost, region: s.region, target: dynamoDBTransactWriteTarget, payload: payload, credentials: credentials, httpClient: s.httpClient, now: s.now, traceAttrs: []TraceAttribute{StringTraceAttribute(metadatakeys.RiidoStoreOperation.String(), AIAgentClientSnapshotSave.String())}})
 	if err != nil && isDynamoDBTransactionContention(err) {
 		s.partHashes = nil

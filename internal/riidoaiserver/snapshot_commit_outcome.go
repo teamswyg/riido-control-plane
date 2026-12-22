@@ -1,8 +1,10 @@
 package riidoaiserver
 
 import (
+	"context"
 	"errors"
 	"net/http"
+	"sync/atomic"
 )
 
 // snapshotCommitUnknownError marks a save whose write may have reached the
@@ -35,4 +37,20 @@ func markSentSnapshotWriteFailure(err error) error {
 func snapshotSaveMayHaveCommitted(err error) bool {
 	var unknown snapshotCommitUnknownError
 	return errors.As(err, &unknown)
+}
+
+type snapshotWriteSentKey struct{}
+
+// withSnapshotWriteTracking lets a save report whether it sent its write, so
+// a caller whose wait was cut short knows if the commit can have happened.
+func withSnapshotWriteTracking(ctx context.Context) (context.Context, *atomic.Bool) {
+	sent := &atomic.Bool{}
+	return context.WithValue(ctx, snapshotWriteSentKey{}, sent), sent
+}
+
+// markSnapshotWriteSent records that the save is about to send its write.
+func markSnapshotWriteSent(ctx context.Context) {
+	if sent, ok := ctx.Value(snapshotWriteSentKey{}).(*atomic.Bool); ok {
+		sent.Store(true)
+	}
 }

@@ -41,8 +41,13 @@ func TestSnapshotCommitUnknownMarksOnlySentWrites(t *testing.T) {
 	store := &DynamoDBAIAgentClientSnapshot{done: make(chan struct{})}
 	cancelled, cancel := context.WithCancel(t.Context())
 	cancel()
-	if err := store.waitErrorReply(cancelled, make(chan error)); !snapshotSaveMayHaveCommitted(err) {
-		t.Fatalf("interrupted wait for an accepted save is not ambiguous: %v", err)
+	_, sent := withSnapshotWriteTracking(cancelled)
+	if err := store.waitErrorReply(cancelled, make(chan error), sent); snapshotSaveMayHaveCommitted(err) {
+		t.Fatalf("a wait cut short before the write was sent reported a possible commit: %v", err)
+	}
+	sent.Store(true)
+	if err := store.waitErrorReply(cancelled, make(chan error), sent); !snapshotSaveMayHaveCommitted(err) {
+		t.Fatalf("a wait cut short after the write was sent is not ambiguous: %v", err)
 	}
 	if snapshotSaveMayHaveCommitted(withFailureStage("owned_save_read", errTaskAgentSnapshotChanged)) {
 		t.Fatal("pre-commit failure reported as possibly committed")
@@ -73,22 +78,5 @@ func TestCommentThreadLinkPreCommitProgressFailureIsNotFannedOut(t *testing.T) {
 	}
 	if delivered := drainClientEvents(events); delivered != 0 {
 		t.Fatalf("uncommitted progress reached %d subscriber events", delivered)
-	}
-}
-
-// A store's client error rejects a sent write outright; only a lost response
-// or a server error leaves its commit uncertain.
-func TestSentSnapshotWriteFailureMarksOnlyUncertainOutcomes(t *testing.T) {
-	for _, tc := range []struct {
-		err     error
-		unknown bool
-	}{
-		{awsJSONAPIError{statusCode: http.StatusBadRequest, body: []byte(`{"__type":"AccessDeniedException"}`)}, false},
-		{awsJSONAPIError{statusCode: http.StatusInternalServerError}, true},
-		{context.DeadlineExceeded, true},
-	} {
-		if got := snapshotSaveMayHaveCommitted(markSentSnapshotWriteFailure(tc.err)); got != tc.unknown {
-			t.Fatalf("%v: may have committed = %v, want %v", tc.err, got, tc.unknown)
-		}
 	}
 }

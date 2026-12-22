@@ -137,6 +137,7 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 		if err != nil {
 			return stats, encoded, err
 		}
+		markSnapshotWriteSent(ctx)
 		_, err = doDynamoDBJSON(ctx, dynamoDBRequest{endpoint: s.endpoint, endpointHost: s.endpointHost, region: s.region, target: dynamoDBTransactWriteTarget, payload: payload, credentials: credentials, httpClient: s.httpClient, now: s.now})
 		if err == nil {
 			s.partHashes = hashes
