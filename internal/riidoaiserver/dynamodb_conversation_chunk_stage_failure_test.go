@@ -6,8 +6,7 @@ import (
 )
 
 func TestChunkStageFailureDoesNotPublishManifest(t *testing.T) {
-	f := newSnapshotDynamoDBFixture(t, fixedSnapshotTestNow(), nil, nil)
-	defer f.close()
+	f := newConversationMemoryFixture(t)
 	f.failConversationChunk = true
 	if err := f.store.SaveAIAgentClientSnapshot(context.Background(), conversationSnapshotForTest(200)); err == nil {
 		t.Fatal("chunk failure accepted")

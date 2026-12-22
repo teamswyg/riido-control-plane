@@ -8,8 +8,7 @@ import (
 func TestConversationDynamoDBFailedPublicationKeepsPreviousHistory(t *testing.T) {
 	for _, failure := range []string{"chunk", "commit", "stale-version"} {
 		t.Run(failure, func(t *testing.T) {
-			f := newSnapshotDynamoDBFixture(t, fixedSnapshotTestNow(), nil, nil)
-			defer f.close()
+			f := newConversationMemoryFixture(t)
 			before := conversationSnapshotForTest(1)
 			if err := f.store.SaveAIAgentClientSnapshot(t.Context(), before); err != nil {
 				t.Fatal(err)

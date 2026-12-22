@@ -20,6 +20,73 @@
   ],
   "chains": [
     {
+      "id": "assignment_question_retention_and_chunk_failure_drain",
+      "observation": "Background runtime status and progress can replace the question of an assignment that is still waiting for an answer or approval. A failed immutable chunk upload also cancels sibling request bodies before their uploads finish.",
+      "hypothesis": "Only explicit waiting events should replace a pending confirmation question. Retain progress as separate lines. Stop queued chunk writes after an error while allowing in-flight uploads to finish under the caller context, and join all workers before returning the original failure.",
+      "claims": [
+        "thread_history_must_keep_user_followups",
+        "ambiguous_task_context_must_ask_before_work",
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_record_assignment_status.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_method_append_thread_progress_locked.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_conversation_chunk_workers.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/ai_agent_client_http_assignment_question_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/tool_approval_visibility_background_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/dynamodb_conversation_chunk_drain_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/dynamodb_conversation_chunk_stage_failure_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/dynamodb_conversation_chunk_stage_boundary_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/dynamodb_conversation_chunk_stage_parallel_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/dynamodb_conversation_failure_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/dynamodb_conversation_memory_transport_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Keep direct assignment execution and existing authorization, lease, approval and ownership checks. Preserve pending questions across background status, single progress events and progress batches without dropping progress history. Keep the two-worker bound and prohibit manifest publication after any chunk failure; caller cancellation must still stop in-flight requests. Separate regressions use in-memory handlers and a mock HTTP transport. Focused chunk staging and failed-publication tests also use an in-memory transport, preserving their assertions and the original shared snapshot fixture while allowing validation without listening sockets. These checks are ready for validation; they do not establish deployment, live provider behavior or performance improvements.",
+      "next_loop": "ai_thread_history"
+    },
+    {
       "id": "managed_provider_binding_on_wake",
       "observation": "A newly authenticated Muse Code or Google Gemini runtime is not selectable when the server or generated SDK does not recognize its provider identity.",
       "hypothesis": "Keeping the managed identities distinct from existing Gemini CLI and Antigravity bindings allows the desktop to select a ready runtime without changing existing agents.",

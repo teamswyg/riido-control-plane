@@ -1,5 +1,7 @@
 package riidoaiserver
 
+import assignmentcontract "github.com/teamswyg/riido-contracts/assignment"
+
 func (s *DevelopmentAIAgentClientStore) recordAssignmentStatusEventLocked(
 	input assignmentEventInput,
 	agent AgentClientRecord,
@@ -7,14 +9,19 @@ func (s *DevelopmentAIAgentClientStore) recordAssignmentStatusEventLocked(
 	previousThread AIAgentTaskThreadRecord,
 	thread AIAgentTaskThreadRecord,
 ) {
+	waitingForConfirmation := input.State == AssignmentRunning && input.Event.ConfirmationReason.Valid()
 	message := assignmentEventVisibleThreadMessage(input.State, input.Type, input.Message, previousThread.Message)
+	if waitingForConfirmation {
+		// Background events carry the pending reason, but their text is not a question.
+		message = previousThread.Message
+	}
 	if (assignmentMetadataNeedsInput(input.Metadata) ||
-		(input.State == AssignmentRunning && input.Event.ConfirmationReason.Valid())) && input.Message != "" {
+		(waitingForConfirmation && input.Type == assignmentcontract.EventAssignmentWaitingForUser)) && input.Message != "" {
 		message = input.Message
 	}
 	response := assignmentEventActionResponse(thread, input.State, message, input.Metadata)
 
-	if input.State == AssignmentRunning && input.Event.ConfirmationReason.Valid() {
+	if waitingForConfirmation {
 		response.WorkStatus = AgentWorkStatusWaitingForUser
 		response.ConfirmationReason = string(input.Event.ConfirmationReason)
 	}

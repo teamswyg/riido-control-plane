@@ -3,7 +3,6 @@ package riidoaiserver
 import (
 	"fmt"
 	"net/http"
-	"net/http/httptest"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -13,7 +12,7 @@ func TestChunkStageBoundsConcurrencyAndPublishesAfterAllChunks(t *testing.T) {
 	entered := make(chan struct{}, 8)
 	release := make(chan struct{})
 	var active, peak, chunks, manifests atomic.Int32
-	endpoint := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	store := newConversationMemoryStore(t, fixedSnapshotTestNow(), http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("X-Amz-Target") == dynamoDBPutItemTarget {
 			count := active.Add(1)
 			for old := peak.Load(); count > old; old = peak.Load() {
@@ -32,10 +31,7 @@ func TestChunkStageBoundsConcurrencyAndPublishesAfterAllChunks(t *testing.T) {
 			manifests.Add(1)
 		}
 		_, _ = w.Write([]byte("{}"))
-	}))
-	defer endpoint.Close()
-	store := newSnapshotDynamoDBStore(t, fixedSnapshotTestNow(), endpoint.URL, nil)
-	defer store.Close()
+	}), nil)
 	items := []map[string]map[string]string{}
 	for i := range 4 {
 		items = append(items, map[string]map[string]string{"pk": {"S": conversationChunkPK}, "sk": {"S": fmt.Sprint(i)}})

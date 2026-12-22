@@ -11,8 +11,8 @@ func (s *DynamoDBAIAgentClientSnapshot) putConversationChunks(ctx context.Contex
 	if len(items) == 0 {
 		return nil
 	}
-	ctx, cancel := context.WithCancelCause(ctx)
-	defer cancel(nil)
+	queueCtx, stopQueue := context.WithCancelCause(ctx)
+	defer stopQueue(nil)
 	jobs := make(chan map[string]map[string]string, len(items))
 	for _, item := range items {
 		jobs <- item
@@ -22,16 +22,18 @@ func (s *DynamoDBAIAgentClientSnapshot) putConversationChunks(ctx context.Contex
 	for range min(2, len(items)) {
 		workers.Go(func() {
 			for item := range jobs {
-				if ctx.Err() != nil {
+				if queueCtx.Err() != nil {
 					return
 				}
+				// A failed chunk stops queued work without truncating sibling uploads.
+				// The caller context still cancels every request already in flight.
 				if err := s.putSnapshotItem(ctx, item, credentials); err != nil {
-					cancel(err)
+					stopQueue(err)
 					return
 				}
 			}
 		})
 	}
 	workers.Wait()
-	return context.Cause(ctx)
+	return context.Cause(queueCtx)
 }

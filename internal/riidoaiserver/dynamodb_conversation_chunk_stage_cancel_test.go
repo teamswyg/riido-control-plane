@@ -6,31 +6,40 @@ import (
 	"fmt"
 	"io"
 	"net/http"
-	"net/http/httptest"
 	"sync/atomic"
 	"testing"
 	"time"
 )
 
+type chunkStageCancellationTransport func(*http.Request) (*http.Response, error)
+
+func (f chunkStageCancellationTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	defer r.Body.Close()
+	return f(r)
+}
+
 func TestChunkStageCancellationStopsAndJoinsWorkers(t *testing.T) {
 	entered := make(chan struct{}, 4)
 	exited := make(chan struct{}, 4)
-	abort := make(chan struct{})
 	var calls atomic.Int32
-	endpoint := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		_, _ = io.Copy(io.Discard, r.Body)
+	transport := chunkStageCancellationTransport(func(r *http.Request) (*http.Response, error) {
+		if _, err := io.Copy(io.Discard, r.Body); err != nil {
+			return nil, err
+		}
 		calls.Add(1)
 		entered <- struct{}{}
-		select {
-		case <-r.Context().Done():
-		case <-abort:
-		}
+		<-r.Context().Done()
 		exited <- struct{}{}
-	}))
-	defer endpoint.Close()
-	defer close(abort)
-	store := newSnapshotDynamoDBStore(t, fixedSnapshotTestNow(), endpoint.URL, nil)
-	defer store.Close()
+		return nil, r.Context().Err()
+	})
+	store := &DynamoDBAIAgentClientSnapshot{
+		endpoint:     "https://snapshot.example.invalid",
+		endpointHost: "snapshot.example.invalid",
+		region:       "us-east-1",
+		tableName:    "example-snapshots",
+		httpClient:   &http.Client{Transport: transport},
+		now:          fixedSnapshotTestNow,
+	}
 	items := []map[string]map[string]string{}
 	for i := range 4 {
 		items = append(items, map[string]map[string]string{"pk": {"S": conversationChunkPK}, "sk": {"S": fmt.Sprint(i)}})
@@ -39,7 +48,7 @@ func TestChunkStageCancellationStopsAndJoinsWorkers(t *testing.T) {
 	defer cancel()
 	done := make(chan error, 1)
 	go func() {
-		_, err := store.stageConversationChunks(ctx, items, AWSCredentials{AccessKeyID: "AKID", SecretAccessKey: "SECRET"})
+		_, err := store.stageConversationChunks(ctx, items, AWSCredentials{AccessKeyID: "example-key", SecretAccessKey: "example-secret"})
 		done <- err
 	}()
 	for range 2 {
