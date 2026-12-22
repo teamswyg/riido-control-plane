@@ -21,14 +21,29 @@ func (s *PersistentAIAgentClientStore) commitThreadHistoryRepairs(ctx context.Co
 	if version != s.version || !reflect.DeepEqual(candidates, s.reconcilableActiveTaskThreadProjectionCandidates(principal, taskID)) {
 		return false, true, nil
 	}
+	// A rejected repair will reload and recompute outside the writer lock.
+	// Publish its events only once the save has a known or possible commit.
+	staged := &stagedClientEvents{}
 	changed := false
 	for _, repair := range repairs {
-		if s.applyAssignmentProjectionToTaskThread(repair.thread, repair.projection, repair.diagnostics) {
+		if s.applyStagedAssignmentProjection(repair.thread, repair.projection, repair.diagnostics, staged) {
 			changed = true
 		}
 	}
 	if !changed {
 		return false, false, nil
 	}
-	return true, false, s.saveThreadHistorySnapshot(ctx)
+	err := s.saveThreadHistorySnapshot(ctx)
+	if err != nil {
+		s.requireSnapshotReload()
+	}
+	unknown := snapshotSaveMayHaveCommitted(err)
+	s.settleStagedClientEvents(staged, err == nil || unknown)
+	if err != nil && !unknown && isSnapshotConflict(err) {
+		if ctx.Err() != nil {
+			return false, false, ctx.Err()
+		}
+		return false, true, nil
+	}
+	return err == nil, false, err
 }

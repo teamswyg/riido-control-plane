@@ -5,9 +5,7 @@ import (
 	"time"
 )
 
-func (s *DevelopmentAIAgentClientStore) applyAssignmentProjectionToTaskThread(thread AIAgentTaskThreadRecord, projection AssignmentProjection, diagnostics *AIAgentTaskThreadQueueDiagnostics) bool {
-	s.mu.Lock()
-	defer s.mu.Unlock()
+func (s *DevelopmentAIAgentClientStore) applyAssignmentProjectionLocked(thread AIAgentTaskThreadRecord, projection AssignmentProjection, diagnostics *AIAgentTaskThreadQueueDiagnostics) bool {
 	threads := s.taskThreads[thread.TaskID]
 	for i := range threads {
 		if threads[i].ThreadID != thread.ThreadID ||

@@ -1,6 +1,7 @@
 package riidoaiserver
 
 import (
+	"context"
 	"errors"
 	"net/http"
 )
@@ -12,6 +13,10 @@ func (s Server) currentRunReadSources(w http.ResponseWriter, r *http.Request, wo
 	current, err := s.loadCurrentRunReadContext(r.Context(), token, workspaceID, taskID, assignmentID)
 	if errors.Is(err, ErrAuthorizationForbidden) {
 		writeError(w, http.StatusForbidden, "forbidden")
+		return nil, false
+	}
+	if errors.Is(err, context.Canceled) && r.Context().Err() == context.Canceled {
+		writeError(w, http.StatusRequestTimeout, "source access request cancelled")
 		return nil, false
 	}
 	if err != nil {

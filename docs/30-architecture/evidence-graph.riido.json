@@ -364,6 +364,81 @@
       "next_loop": "ai_thread_history"
     },
     {
+      "id": "agent_read_and_projection_failures_9539_9541",
+      "observation": "RIID-9539, RIID-9540 and RIID-9541: traces identified 13 cancelled reads, one rejected repair and nine failed client projection saves. Reproduced misclassification and failure to reload after a rejected save.",
+      "hypothesis": "Respect caller cancellation, recompute a rejected repair against the latest state, and record bounded projection failure categories without exposing request or storage data.",
+      "claims": [
+        "request_authorization_must_preserve_security_boundary",
+        "control_plane_performance_hot_paths_must_emit_evidence",
+        "server_route_handlers_must_stay_semantically_split"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_event_handler.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_method_apply_assignment_projection_to_task_thread.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_run_reads_visibility.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/authorization_error_response.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/request_failure_observation.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/server_authorization_http.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/thread_history_reconcile.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/thread_history_reconcile_commit.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/thread_history_stage_assignment.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_event_projection_conflict_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_read_cancellation_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_repair_conflict_store_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/thread_history_commit_conflict_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Keep dependency failures and denials closed. Retry only a rejected projection after revalidation within the existing attempt bound. Suppress delivery of rejected attempts and never replay the assignment journal.",
+      "next_loop": "closed_loop_candidate"
+    },
+    {
       "id": "cli_policy_snapshot_conflict_9530",
       "observation": "RIID-9530: the device policy and runtime snapshot paths both returned 503 after atomic membership reads failed. A single simulated transaction conflict reproduced the policy failure.",
       "hypothesis": "Retrying only confirmed transaction conflicts on the same atomic read can recover the current snapshot without repeating a write or weakening authorization.",

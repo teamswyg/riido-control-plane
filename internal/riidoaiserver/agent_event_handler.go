@@ -34,6 +34,7 @@ func (s Server) handleAgentEvent(w http.ResponseWriter, r *http.Request, agentID
 	committedAt := time.Now()
 	if recorder, ok := s.aiAgent.(AIAgentAssignmentEventRecorder); ok {
 		if err := recorder.RecordAIAgentAssignmentEvent(r.Context(), agentID, req, response.Event); err != nil {
+			logRequestFailure(r, "assignment_event_projection", err)
 			writeError(w, http.StatusServiceUnavailable, "assignment event committed but client projection is pending; retry the same event")
 			return
 		}
