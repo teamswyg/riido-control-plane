@@ -55,6 +55,7 @@ func (s *DevelopmentAIAgentClientStore) appendThreadProgressLocked(event AgentTh
 		StartedAt:       now,
 		Lines:           retainLatestThreadProgressLines(copyProgressLines(event.Lines)),
 	}
+	s.applyPendingCommentThreadLinkLocked(&thread)
 	s.ensureTaskThreadAgentSnapshotLocked(&thread, now)
 	s.taskThreads[event.TaskID] = append(threads, thread)
 }

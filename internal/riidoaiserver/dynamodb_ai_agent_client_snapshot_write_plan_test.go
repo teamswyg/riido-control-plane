@@ -27,7 +27,7 @@ func TestDynamoDBAIAgentClientSnapshotWritesManifestAfterParts(t *testing.T) {
 	if err := json.Unmarshal(last.body, &payload); err != nil {
 		t.Fatal(err)
 	}
-	if len(payload.TransactItems) != len(dynamoDBAIAgentClientSnapshotPartNames)+1 {
+	if len(payload.TransactItems) != len(snapshotPartsWrittenWithoutLinks)+1 {
 		t.Fatalf("commit actions = %d", len(payload.TransactItems))
 	}
 
@@ -40,7 +40,7 @@ func TestDynamoDBAIAgentClientSnapshotWritePressure(t *testing.T) {
 		{"sk": {"S": dynamoDBAIAgentClientSnapshotSK}},
 	}
 	stats := dynamoDBAIAgentClientSnapshotWritePressure(items)
-	if stats.itemsWritten != 2 || stats.partsWritten != 1 || stats.partsSkipped != len(dynamoDBAIAgentClientSnapshotPartNames)-1 {
+	if stats.itemsWritten != 2 || stats.partsWritten != 1 || stats.partsSkipped != len(snapshotPartsWrittenWithoutLinks)-1 {
 		t.Fatalf("stats = %+v", stats)
 	}
 }

@@ -54,7 +54,8 @@ type ServerConfig struct {
 	AgentCommentCount    bool
 	AgentCommentBackfill bool
 	// AgentTaskStart (RIID-9332) reports run starts to the monolith; the binary enables it.
-	AgentTaskStart bool
+	AgentTaskStart         bool
+	CommentThreadEarlyLink bool // RIID-9389: enable only once every replica runs this version.
 }
 
 type Server struct {

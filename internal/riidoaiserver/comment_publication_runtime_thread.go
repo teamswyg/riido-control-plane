@@ -9,20 +9,28 @@ func (s *DevelopmentAIAgentClientStore) restoreRuntimeThreadCommentPublicationLo
 	thread AIAgentTaskThreadRecord,
 	req AssignAIAgentTaskRequest,
 ) AIAgentTaskThreadRecord {
+	unlinked := thread.SourceCommentID == "" && thread.SourceMessageID == "" &&
+		(thread.ConversationID == "" || thread.ConversationID == thread.ThreadID)
+	// A matching pending link authorizes completion whatever run ID the daemon
+	// reported; an unlinked thread must carry the run derived from the request.
 	if req.commentInvocation == nil || req.conversationID == "" || req.SourceCommentID == "" ||
-		thread.RunID != "run-"+req.AssignmentID || thread.SourceCommentID != "" ||
-		thread.SourceMessageID != "" || (thread.ConversationID != "" && thread.ConversationID != thread.ThreadID) {
+		(!s.pendingCommentThreadLinkPublishesLocked(thread, req) && (!unlinked || thread.RunID != "run-"+req.AssignmentID)) {
 		return thread
 	}
+	// An early runtime event may have linked the thread already; the publication
+	// still owes its requester, source message and membership exactly once.
+	s.releasePendingCommentThreadLinkLocked(req.AssignmentID)
 	s.adoptLegacyCommentConversationsLocked(thread.TaskID, req)
-	thread.ConversationID = req.conversationID
-	thread.SourceCommentID = req.SourceCommentID
-	thread.SourceMessageID = req.SourceMessageID
-	if thread.SourceMessageID == "" {
-		thread.SourceMessageID = req.SourceCommentID
+	if unlinked { // A linked thread keeps its first parent and any handoff outcome.
+		thread.ConversationID = req.conversationID
+		thread.SourceCommentID = req.SourceCommentID
+		thread.SourceMessageID = req.SourceMessageID
+		if thread.SourceMessageID == "" {
+			thread.SourceMessageID = req.SourceCommentID
+		}
+		thread.ParentThreadID = req.parentThreadID
+		thread.CommentInvocation = copyCommentInvocation(req.commentInvocation)
 	}
-	thread.ParentThreadID = req.parentThreadID
-	thread.CommentInvocation = copyCommentInvocation(req.commentInvocation)
 	for i := range s.taskThreads[thread.TaskID] {
 		if s.taskThreads[thread.TaskID][i].ThreadID == thread.ThreadID {
 			s.taskThreads[thread.TaskID][i] = thread

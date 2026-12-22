@@ -17,6 +17,9 @@ func (s Server) prepareCommentConversation(ctx context.Context, principal Author
 	if err != nil {
 		return err
 	}
+	if reuseOwnCommentExecution(history.Threads, evidence.TaskID, publication, *req) {
+		return nil
+	}
 	var previous *AIAgentTaskThreadHistoryRecord
 	for i := range history.Threads {
 		row := &history.Threads[i]
@@ -41,11 +44,12 @@ func (s Server) prepareCommentConversation(ctx context.Context, principal Author
 			return errCommentConversationBusy
 		}
 		var resumeErr error
-		since, resumeErr = s.applyThreadNativeResume(ctx, principal, selected, req, owner)
+		var restart bool
+		since, restart, resumeErr = s.planThreadNativeResume(ctx, principal, selected, req, owner)
 		if resumeErr != nil {
 			return resumeErr
 		}
-		if nativeFollowupProvider(req.RuntimeProvider) && !isNonDurableAssignmentID(selected.AssignmentID) && req.ResumeSessionID == "" {
+		if !restart && nativeFollowupProvider(req.RuntimeProvider) && !isNonDurableAssignmentID(selected.AssignmentID) && req.ResumeSessionID == "" {
 			return ErrAIAgentTaskThreadConflict
 		}
 		publication.parentThreadID = previous.ThreadID

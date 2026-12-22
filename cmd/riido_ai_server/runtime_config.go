@@ -46,6 +46,8 @@ type runtimeConfig struct {
 	// RIID-5842: push Agent comment counts to the monolith; backfill all tasks once.
 	AgentCommentCount    bool
 	AgentCommentBackfill bool
+	// RIID-9389: place early Agent replies in their comment; off until all replicas update.
+	CommentThreadEarlyLink bool
 }
 
 func closeRuntimeConfig(config runtimeConfig) {

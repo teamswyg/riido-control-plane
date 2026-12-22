@@ -35,7 +35,7 @@ func TestDynamoDBAIAgentClientSnapshotSkipsUnchangedSplitParts(t *testing.T) {
 	}
 	assertDynamoDBString(t, payload.TransactItems[1].Put.Item, "sk", dynamoDBAIAgentClientSnapshotSK)
 	assertDynamoDBNumber(t, payload.TransactItems[1].Put.Item, "next_daemon_command", "3")
-	if len(fixture.items) != len(dynamoDBAIAgentClientSnapshotPartNames)+1 {
+	if len(fixture.items) != len(snapshotPartsWrittenWithoutLinks)+1 {
 		t.Fatalf("unexpected stored item count = %d", len(fixture.items))
 	}
 }

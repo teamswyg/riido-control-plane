@@ -37,6 +37,8 @@ func unmarshalDynamoDBAIAgentClientSnapshotPart(name string, raw []byte, snapsho
 		return json.Unmarshal(raw, &snapshot.OnboardingCompletions)
 	case dynamoDBAIAgentClientSnapshotPartOnboardingThreads:
 		return json.Unmarshal(raw, &snapshot.OnboardingCompletionThreads)
+	case dynamoDBAIAgentClientSnapshotPartCommentThreadLinks:
+		return json.Unmarshal(raw, &snapshot.PendingCommentThreadLinks)
 	default:
 		return fmt.Errorf("unknown AI Agent client snapshot part %s", name)
 	}

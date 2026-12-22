@@ -10,23 +10,23 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 - manual refresh: `gh workflow run evidence-graph.yml --ref main`
 - evidence artifact: `evidence-graph-evidence`
 - loop registry: `docs/30-architecture/loop-registry.riido.json`
-- chains: `325`
-- claim refs: `550`
-- change refs: `3358`
-- verifier refs: `2055`
-- evidence refs: `903`
+- chains: `326`
+- claim refs: `554`
+- change refs: `3404`
+- verifier refs: `2088`
+- evidence refs: `904`
 
 ## Compiled Chain Summary
 
-- complete chains: `325` / `325`
-- claim-bound chains: `325`
+- complete chains: `326` / `326`
+- claim-bound chains: `326`
 - unclaimed chains: `0`
 - next-loop targets: `10`
 
 | Next Loop | Chains | Claims | Changes | Verifiers | Evidence |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `closed_loop_candidate` | `208` | `335` | `2150` | `1239` | `563` |
-| `ai_thread_history` | `36` | `74` | `485` | `273` | `90` |
+| `ai_thread_history` | `37` | `78` | `531` | `306` | `91` |
 | `control_plane_performance_harness` | `32` | `37` | `248` | `263` | `81` |
 | `operational_readiness_release_harness` | `22` | `40` | `179` | `107` | `69` |
 | `closed_loop_candidate_decision` | `10` | `35` | `191` | `95` | `52` |
@@ -109,7 +109,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | `generated_endpoint_smoke_matrix_exclusion_loop` | `1` | `16` | `8` | `6` | `closed_loop_candidate` |
 | `ai_agent_device_daemon_list_surface_loop` | `3` | `26` | `14` | `9` | `closed_loop_candidate` |
 | `deleted_agent_thread_retention_loop` | `1` | `7` | `5` | `1` | `ai_thread_history` |
-| `thread_history_user_followup_retention_loop` | `1` | `86` | `50` | `1` | `ai_thread_history` |
+| `thread_history_user_followup_retention_loop` | `1` | `88` | `57` | `1` | `ai_thread_history` |
 | `control_plane_helper_package_coverage_loop` | `1` | `8` | `5` | `1` | `control_plane_performance_harness` |
 | `control_plane_helper_package_coverage_loop_2` | `1` | `11` | `12` | `1` | `control_plane_performance_harness` |
 | `control_plane_helper_package_coverage_loop_3` | `1` | `12` | `14` | `1` | `control_plane_performance_harness` |
@@ -365,6 +365,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | `personal_cli_agent_execution_9119` | `3` | `11` | `5` | `1` | `ai_thread_history` |
 | `shared_agent_reply_notice_9195` | `2` | `1` | `1` | `1` | `ai_thread_history` |
 | `cli_installation_origin_9197` | `2` | `2` | `2` | `1` | `closed_loop_candidate` |
+| `comment_thread_link_before_start_9389` | `4` | `44` | `26` | `1` | `ai_thread_history` |
 
 ## Loop
 

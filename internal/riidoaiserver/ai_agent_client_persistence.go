@@ -26,6 +26,7 @@ type AIAgentClientSnapshotStore interface {
 type AIAgentClientSnapshot struct {
 	OnboardingAgentCreates      map[string]onboardingAgentCreateReceipt      `json:"onboarding_agent_creates,omitempty"`
 	TaskRequestReceipts         map[string]taskRequestReceipt                `json:"task_request_receipts,omitempty"`
+	PendingCommentThreadLinks   map[string]pendingCommentThreadLink          `json:"pending_comment_thread_links,omitempty"`
 	Version                     int64                                        `json:"version,omitempty"`
 	ExpectedVersion             int64                                        `json:"-"`
 	SchemaVersion               string                                       `json:"schema_version"`
@@ -88,7 +89,7 @@ func OpenPersistentAIAgentClientStore(ctx context.Context, base *DevelopmentAIAg
 		snapshotHeartbeatSaveInterval: defaultAIAgentClientHeartbeatSnapshotSaveInterval,
 		snapshotClock:                 time.Now,
 	}
-	if snapshot, ok, err := snapshotStore.LoadAIAgentClientSnapshot(ctx); err != nil {
+	if snapshot, ok, err := snapshotStore.LoadAIAgentClientSnapshot(withClientCacheRestore(ctx)); err != nil {
 		return nil, err
 	} else if ok {
 		if err := base.restoreSnapshot(snapshot); err != nil {
@@ -140,7 +141,7 @@ func (s *PersistentAIAgentClientStore) reloadSnapshot(ctx context.Context) error
 		return nil
 	}
 	loadStarted := time.Now()
-	snapshot, ok, err := s.snapshotStore.LoadAIAgentClientSnapshot(ctx)
+	snapshot, ok, err := s.snapshotStore.LoadAIAgentClientSnapshot(withClientCacheRestore(ctx))
 	recordWorkspaceProfileSnapshotStage(ctx, "snapshot_load", time.Since(loadStarted))
 	if err != nil || !ok {
 		if err == nil && s.snapshotReloadRequired {
@@ -320,6 +321,7 @@ func (s *DevelopmentAIAgentClientStore) snapshot(savedAt time.Time) (AIAgentClie
 		Fixtures:                    copyAgentOnboardingFixtures(s.fixtures),
 		TaskThreads:                 taskThreads,
 		TaskRequestReceipts:         cloneTaskRequestReceipts(s.taskRequestReceipts),
+		PendingCommentThreadLinks:   clonePendingCommentThreadLinks(s.pendingCommentThreadLinks),
 		OnboardingAgentCreates:      cloneOnboardingAgentCreates(s.onboardingAgentCreates),
 		OnboardingCreatedIDs:        onboardingCreatedAgentIDsSnapshot(s.onboardingCreated),
 		OnboardingCompletions:       cloneOnboardingCompletedTasks(s.onboardingCompletions),
@@ -481,6 +483,7 @@ func (s *DevelopmentAIAgentClientStore) restoreSnapshotWithSubscriberMode(snapsh
 	s.ensureOnboardingFixtureColorsLocked()
 	s.taskThreads = taskThreads
 	s.taskRequestReceipts = cloneTaskRequestReceipts(snapshot.TaskRequestReceipts)
+	s.pendingCommentThreadLinks = clonePendingCommentThreadLinks(snapshot.PendingCommentThreadLinks)
 	s.onboardingAgentCreates = cloneOnboardingAgentCreates(snapshot.OnboardingAgentCreates)
 	s.onboardingCreated = onboardingCreatedAgentsFromSnapshot(snapshot.OnboardingCreatedIDs)
 	backfillOnboardingCreatedFromFixtureTmpColor(s.onboardingCreated, agents)
