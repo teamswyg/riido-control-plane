@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-const evidenceGraphBehaviorGoldenSHA256 = "92f3849ac7de26b530354c651544c33037ad5d45f99c6d8c0c1ac65aba99ac75"
+const evidenceGraphBehaviorGoldenSHA256 = "a2f67124be110b3f27911395b43f3779fdfc704ef91ea5492ce09b099c6e0bb0"
 
 func TestEvidenceGraphBehaviorGolden(t *testing.T) {
 	t.Setenv("RIIDO_EVIDENCE_NOW", "2026-06-25T00:00:00Z")

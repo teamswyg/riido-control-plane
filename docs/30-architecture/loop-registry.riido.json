@@ -2088,7 +2088,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "dcdf8623a19ff8910c7caa07b8560ba84b79c5384bf61c4e9c8c834b4a2b1435"
+      "semantic_hash": "6061e910c43e7242d93977c13995ab7af99ac07a16ffa9cd7f5963cb14832e6b"
     },
     {
       "id": "closed_loop_candidates_must_carry_adoption_plan",
@@ -2426,7 +2426,7 @@
         "docs/30-architecture/syntax-hash.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "5f0131f51ebae197103df0680a032757edbbc4f69fa546fd56f2f6dade2da9f9"
+      "semantic_hash": "45af5c77432b253336122d714faf13515ce34841f0f1da830d56dc7e3be46f5a"
     },
     {
       "id": "loop_evidence_artifacts_must_have_refresh_owners",
@@ -3820,7 +3820,7 @@
         "docs/30-architecture/loop-registry.md",
         "docs/30-architecture/evidence-graph.md"
       ],
-      "semantic_hash": "6bbb2714757b12f956ebedc09044d39180dc10eb5371bff23f5da8ac7ec318e6"
+      "semantic_hash": "a51232a63d6f04a7f933e87d540de5549a439fd37598202068ac0e6f56e10d6d"
     },
     {
       "id": "evidence_graph_chain_changes_require_executable_surface",
