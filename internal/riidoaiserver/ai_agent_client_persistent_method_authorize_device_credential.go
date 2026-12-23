@@ -8,6 +8,13 @@ func (s *PersistentAIAgentClientStore) AuthorizeDeviceCredential(ctx context.Con
 			return authorizeDeviceHeartbeat(ctx, reader, deviceID, deviceSecret, req)
 		}
 	}
+	if req.Resource == AuthorizationResourceAgent && req.Action == AuthorizationActionPoll && req.AgentID != "" && deviceID != "" && req.DeviceID == deviceID {
+		if native, ok := s.snapshotStore.(*DynamoDBAIAgentClientSnapshot); ok && native != nil {
+			if auth, handled, err := s.authorizeMatchingPoll(ctx, native, deviceID, deviceSecret, req); handled {
+				return auth, err
+			}
+		}
+	}
 	// An event needs current credentials and coverage generations, never the
 	// mutable writer snapshot. Preserve the event-specific authorization checks.
 	binding := req.Action == AuthorizationActionRead && req.DeviceID == deviceID && deviceID != ""

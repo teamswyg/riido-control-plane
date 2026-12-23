@@ -17,6 +17,11 @@ func (idx *runtimePartIndex) decodeDeviceParts(current map[string]map[string]str
 	snapshot := dynamoDBAIAgentClientSnapshotFromManifest(current)
 	parts := dynamoDBAIAgentClientSnapshotItemsByPart(items)
 	for _, name := range selected {
+		// Connections were optional on earlier commits. Ignore an uncommitted
+		// leftover, but reject missing or invalid data advertised by CURRENT.
+		if _, advertised := hashes[name]; !advertised && name == dynamoDBAIAgentClientSnapshotPartDeviceConnections {
+			continue
+		}
 		item := parts[name]
 		if dynamoDBStringValue(item, "pk") != dynamoDBAIAgentClientSnapshotPK ||
 			dynamoDBStringValue(item, "sk") != dynamoDBAIAgentClientSnapshotPartSK(name) ||
