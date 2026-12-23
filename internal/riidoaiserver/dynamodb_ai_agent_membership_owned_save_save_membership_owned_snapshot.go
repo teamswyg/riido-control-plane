@@ -77,7 +77,7 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 				return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, err
 			}
 		}
-		items, hashes, encoded, err := encodeSplitDynamoDBAIAgentClientSnapshot(snapshot, committedHashes)
+		items, hashes, encoded, err := s.history.encodeSplit(snapshot, committedHashes)
 		if err != nil {
 			return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, withFailureStage("owned_save_encode", err)
 		}

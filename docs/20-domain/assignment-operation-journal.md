@@ -45,7 +45,7 @@ Executable SSOT: [`assignment-operation-journal.riido.json`](assignment-operatio
 | Rule | Kind | Statement |
 | --- | --- | --- |
 | `validate-before-apply` | replay | validate every operation record before applying it |
-| `stable-replay-order` | replay | order by last event sequence, recorded_at, then operation_id |
+| `stable-replay-order` | replay | order by last event sequence, recorded_at, then operation_id. Startup reads every event envelope. It fetches the exact immutable assignment image for the last record in that order and for each execution claim, sharing the final image across superseded non-claim records only during reconstruction. Validate the original claim against its own lease and fail on incomplete or reordered image batches. Public journal reads remain complete. |
 | `dedupe-task-events` | replay | dedupe events by task_id and sequence |
 | `cross-task-same-seq` | replay | keep same sequence events when task_id differs |
 | `track-next-sequences` | replay | rebuild next_event_seq and next_assignment_seq |

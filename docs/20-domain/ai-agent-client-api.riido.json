@@ -71,6 +71,7 @@
   "deployment_evidence": [
     "not from a manual",
     "The workflow masks both values",
+    "RIID-9581: task threads and per-thread messages use independent gzip members under the same ordered hash manifest. Stage verified immutable bodies before committing CURRENT. Keep legacy single-entry and oversized-manifest encoding readable. Only unchanged bodies may skip PUT. The release gate exercises 1600 tasks with 35 lines each and 32 concurrent readers before publication.",
     "RIID-5891 rollout requires a storage-compatible baseline before comment/native-history producers. Once format-1 conversation manifests are committed, rollback must retain format-aware readers/writers and durable chunks; old binaries cannot read the fenced manifest. No SQL migration or snapshot-table replacement is required."
   ],
   "device_client_guidance": {

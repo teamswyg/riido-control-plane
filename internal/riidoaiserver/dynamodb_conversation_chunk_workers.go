@@ -29,6 +29,7 @@ func (s *DynamoDBAIAgentClientSnapshot) putConversationChunks(ctx context.Contex
 					cancel(err)
 					return
 				}
+				s.history.remember(dynamoDBStringValue(item, "sk"))
 			}
 		})
 	}

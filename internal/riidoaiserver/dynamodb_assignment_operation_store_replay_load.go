@@ -8,11 +8,16 @@ import (
 )
 
 func (s *DynamoDBAssignmentOperationStore) load(ctx context.Context, credentials AWSCredentials) ([]AssignmentOperationRecord, error) {
+	compact, _ := ctx.Value(startupReplayKey{}).(bool)
+	decode := assignmentOperationRecordFromDynamoDBItem
+	if compact {
+		decode = startupReplayRecord
+	}
 	var records []AssignmentOperationRecord
 	last := make(map[string]int)
 	var startKey map[string]map[string]string
 	for {
-		payload, err := s.queryPayload(startKey)
+		payload, err := s.queryPayload(startKey, compact)
 		if err != nil {
 			return nil, err
 		}
@@ -40,7 +45,7 @@ func (s *DynamoDBAssignmentOperationStore) load(ctx context.Context, credentials
 			return nil, fmt.Errorf("decode DynamoDB assignment operation query response: %w", err)
 		}
 		for _, item := range response.Items {
-			record, err := assignmentOperationRecordFromDynamoDBItem(item)
+			record, err := decode(item)
 			if err != nil {
 				return nil, err
 			}
@@ -48,6 +53,11 @@ func (s *DynamoDBAssignmentOperationStore) load(ctx context.Context, credentials
 			records = append(records, record)
 		}
 		if len(response.LastEvaluatedKey) == 0 {
+			if compact {
+				if err := s.hydrateStartup(ctx, credentials, records); err != nil {
+					return nil, err
+				}
+			}
 			return records, nil
 		}
 		startKey = response.LastEvaluatedKey
@@ -55,19 +65,4 @@ func (s *DynamoDBAssignmentOperationStore) load(ctx context.Context, credentials
 			return nil, err
 		}
 	}
-}
-
-// Each event can repeat the full prompt and instructions. Share only equal,
-// immutable strings within this load. The index survives slice reallocations.
-func shareReplayText(records []AssignmentOperationRecord, last map[string]int, a *Assignment) {
-	if i, ok := last[a.ID]; ok {
-		prior := &records[i].Assignment
-		if a.Prompt == prior.Prompt {
-			a.Prompt = prior.Prompt
-		}
-		if a.AgentInstruction == prior.AgentInstruction {
-			a.AgentInstruction = prior.AgentInstruction
-		}
-	}
-	last[a.ID] = len(records)
 }

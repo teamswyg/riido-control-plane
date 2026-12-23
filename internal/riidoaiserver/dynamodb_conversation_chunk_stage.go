@@ -12,7 +12,7 @@ func (s *DynamoDBAIAgentClientSnapshot) stageConversationChunks(ctx context.Cont
 			continue
 		}
 		hash := dynamoDBStringValue(item, "sk")
-		if !seen[hash] {
+		if !seen[hash] && !s.history.known(hash) {
 			chunks = append(chunks, item)
 			seen[hash] = true
 		}

@@ -2,8 +2,9 @@ package riidoaiserver
 
 import "encoding/json"
 
-func (s *DynamoDBAssignmentOperationStore) queryPayload(exclusiveStartKey map[string]map[string]string) ([]byte, error) {
+func (s *DynamoDBAssignmentOperationStore) queryPayload(exclusiveStartKey map[string]map[string]string, compact bool) ([]byte, error) {
 	payload := struct {
+		ProjectionExpression      string                       `json:"ProjectionExpression,omitempty"`
 		TableName                 string                       `json:"TableName"`
 		ConsistentRead            bool                         `json:"ConsistentRead"`
 		KeyConditionExpression    string                       `json:"KeyConditionExpression"`
@@ -21,6 +22,9 @@ func (s *DynamoDBAssignmentOperationStore) queryPayload(exclusiveStartKey map[st
 		ExclusiveStartKey: exclusiveStartKey,
 		ScanIndexForward:  true,
 		Limit:             dynamoDBAssignmentQueryLimit,
+	}
+	if compact {
+		payload.ProjectionExpression = replayFields
 	}
 	return json.Marshal(payload)
 }

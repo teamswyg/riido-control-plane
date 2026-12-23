@@ -12,15 +12,7 @@ func stateFromAssignmentOperations(records []AssignmentOperationRecord) (storeSt
 		ordered[i] = &records[i]
 	}
 	sort.SliceStable(ordered, func(i, j int) bool {
-		leftSeq := assignmentOperationLastEventSeq(*ordered[i])
-		rightSeq := assignmentOperationLastEventSeq(*ordered[j])
-		if leftSeq != rightSeq {
-			return leftSeq < rightSeq
-		}
-		if !ordered[i].RecordedAt.Equal(ordered[j].RecordedAt) {
-			return ordered[i].RecordedAt.Before(ordered[j].RecordedAt)
-		}
-		return ordered[i].OperationID < ordered[j].OperationID
+		return replayBefore(ordered[i], ordered[j])
 	})
 
 	state := newStoreState()
