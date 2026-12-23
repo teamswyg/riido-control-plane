@@ -12,8 +12,8 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 - loop registry: `docs/30-architecture/loop-registry.riido.json`
 - chains: `329`
 - claim refs: `564`
-- change refs: `3428`
-- verifier refs: `2100`
+- change refs: `3430`
+- verifier refs: `2103`
 - evidence refs: `907`
 
 ## Compiled Chain Summary
@@ -30,7 +30,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | `control_plane_performance_harness` | `32` | `37` | `248` | `263` | `81` |
 | `operational_readiness_release_harness` | `22` | `40` | `179` | `107` | `69` |
 | `closed_loop_candidate_decision` | `10` | `35` | `191` | `95` | `52` |
-| `ai_agent_load_harness` | `6` | `16` | `33` | `32` | `6` |
+| `ai_agent_load_harness` | `6` | `16` | `35` | `35` | `6` |
 | `provider_acceptance_harness` | `5` | `7` | `23` | `16` | `13` |
 | `closed_loop_candidate_intake` | `4` | `5` | `23` | `19` | `20` |
 | `loop_closure_audit` | `2` | `4` | `24` | `12` | `8` |
@@ -40,7 +40,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 
 | Chain | Claims | Changes | Verifiers | Evidence | Next Loop |
 | --- | ---: | ---: | ---: | ---: | --- |
-| `runtime_presence_and_comment_receipts` | `4` | `5` | `5` | `1` | `ai_agent_load_harness` |
+| `runtime_presence_and_comment_receipts` | `4` | `7` | `8` | `1` | `ai_agent_load_harness` |
 | `remote_terminal_queue_recovery` | `2` | `3` | `1` | `1` | `ai_agent_load_harness` |
 | `managed_provider_binding_on_wake` | `2` | `2` | `2` | `1` | `ai_agent_load_harness` |
 | `agent_roster_cross_replica_reconnect` | `4` | `13` | `13` | `1` | `ai_agent_load_harness` |

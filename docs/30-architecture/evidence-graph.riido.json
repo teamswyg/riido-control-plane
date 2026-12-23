@@ -21,8 +21,8 @@
   "chains": [
     {
       "id": "runtime_presence_and_comment_receipts",
-      "observation": "Runtime registration read conversation history and a new comment waited behind unrelated snapshot writes. A dashboard could keep an expired cancellation as the current run.",
-      "hypothesis": "Reading committed credentials and receipts independently and reusing verified conversation rows should leave the writer available for actual changes. An expired lease must not be counted as a live cancellation.",
+      "observation": "Runtime registration read conversation history and a new comment waited behind unrelated snapshot writes. A dashboard could keep an expired cancellation as the current run. A queued execution completed while the original comment delivery exhausted retries. Device refreshes also copied unchanged conversation history for each stream.",
+      "hypothesis": "Reading committed credentials and receipts independently and reusing verified conversation rows should leave the writer available for actual changes. An expired lease must not be counted as a live cancellation. Validate the exact assignment and source before projecting its first event. Reuse a private stream view only when the same committed history, membership and visibility inputs are verified.",
       "claims": [
         "agent_runtime_binding_must_preserve_identity_and_visibility_contract",
         "desktop_presence_must_observe_committed_account_connections",
@@ -49,6 +49,14 @@
         {
           "kind": "code",
           "path": "internal/riidoaiserver/dynamodb_ai_agent_read_projection.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_event_publication.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_snapshot_sync_history.go"
         }
       ],
       "verifiers": [
@@ -71,6 +79,18 @@
         {
           "kind": "test",
           "path": "internal/riidoaiserver/dashboard_stop_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_publication_durable_retry_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_snapshot_sync_history_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/large_history_first_delivery_test.go"
         }
       ],
       "evidence": [
@@ -80,7 +100,7 @@
           "redacted": true
         }
       ],
-      "decision": "Keep process changes and durable state transitions on the writer. Require current access on every read and recheck the task when recovering a recorded comment. Preserve the original cancellation state without inferring completion.",
+      "decision": "Keep process changes and durable state transitions on the writer. Require current access on every read and recheck the task when recovering a recorded comment. Preserve the original cancellation state without inferring completion. Recover publication without enqueueing a new execution. Recompute the thread cursor when its inputs change. Test terminal replies, retry idempotency, device-only changes and invalidation independently.",
       "next_loop": "ai_agent_load_harness"
     },
     {
