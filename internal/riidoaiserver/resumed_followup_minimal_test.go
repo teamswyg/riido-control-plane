@@ -20,12 +20,10 @@ func TestHTTPResumedFollowupWithoutNewContextIsOnlyUserInput(t *testing.T) {
 }
 
 func TestResumedCommentPromptDoesNotRepeatDirectory(t *testing.T) {
-	f := newNativeResumeHTTPFixture(t)
-	s := NewServer(ServerConfig{AIAgentClient: f.client})
 	req := AssignRequest{AgentID: "agent-owned-codex", ResumeSessionID: "native-http-session", Prompt: "codex 세션 id 알려줘"}
-	err := s.appendCommentInvocationPrompt(t.Context(), AuthorizationResult{PrincipalID: "user-1", WorkspaceID: defaultAIAgentClientWorkspaceID}, "task-new", &req)
-	if err != nil || req.Prompt != "codex 세션 id 알려줘"+humanCommentMentionInstructions {
-		t.Fatalf("resumed request repeated directory and delegation instructions: %q err=%v", req.Prompt, err)
+	appendMentionCatalog(&req, []AgentClientRecord{{AgentID: "other", Name: "Other"}})
+	if req.Prompt != "codex 세션 id 알려줘"+humanCommentMentionInstructions {
+		t.Fatalf("resumed request repeated directory and delegation instructions: %q", req.Prompt)
 	}
 }
 

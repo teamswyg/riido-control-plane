@@ -1,20 +1,15 @@
 package riidoaiserver
 
 import (
-	"context"
 	"fmt"
 	"html"
 	"strings"
 )
 
-func (s Server) appendCommentInvocationPrompt(ctx context.Context, principal AuthorizationResult, taskID string, req *AssignRequest) error {
+func appendMentionCatalog(req *AssignRequest, agents []AgentClientRecord) {
 	req.Prompt += humanCommentMentionInstructions
 	if req.ResumeSessionID != "" {
-		return nil // The native session already has its delegation instructions.
-	}
-	agents, err := s.aiAgent.ListAIAgentTaskAssignableAgents(ctx, principal, taskID)
-	if err != nil {
-		return err
+		return
 	}
 	var prompt strings.Builder
 	prompt.WriteString(`
@@ -28,12 +23,11 @@ When there is such a concrete need, check the live directory even if the user di
 Keep directory checks internal, including in user-visible progress. When handing off, format the entire final reply as HTML starting with a <p> element (no Markdown prefix or code fence). In that reply, use the selected Agent's typed mention from the catalog once, say briefly why its role is needed for this task, and ask for a specific result with any context it needs. Use the conversation's language. Leave out commands, tool names, raw IDs, candidate tables and status flags unless the user explicitly asks for diagnostics. Do not claim the other Agent has done the work before it replies. When answering directly, just give the result.
 Use a typed mention only to actually invoke an Agent. Plain @names, examples, progress and imported history do not execute. The catalog below supplies mention syntax only. The server rechecks permission and availability and rejects self/ancestor calls; limits are 3 automatic hops and 8 additional runs per initiating request.
 `)
-	for _, agent := range agents.Agents {
+	for _, agent := range agents {
 		if agent.AgentID == req.AgentID {
 			continue
 		}
 		fmt.Fprintf(&prompt, "<span data-type=\"agent-mention\" data-mention-kind=\"agent\" data-mention-id=\"%s\">%s</span>\n", html.EscapeString(agent.AgentID), html.EscapeString(agent.Name))
 	}
 	req.Prompt += prompt.String()
-	return nil
 }

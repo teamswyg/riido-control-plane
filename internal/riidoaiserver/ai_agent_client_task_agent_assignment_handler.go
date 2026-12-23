@@ -61,9 +61,7 @@ func (s Server) publishTaskAssignment(ctx context.Context, principal Authorizati
 		req.intentGateRequired = true
 		return s.aiAgent.CreateAIAgentTaskAgentAssignment(ctx, principal, taskID, req)
 	}
-	if err := s.prepareDirectAssignment(ctx, principal, taskID, &req, &composedReq); err != nil {
-		return AIAgentTaskActionResponse{}, err
-	}
+	s.prepareDirectAssignment(&req, &composedReq)
 	assignmentReq := composedReq.Request
 	creationContext, creationReceipt := withTaskAgentCreationReceipt(ctx)
 	assignment, err := s.assignment.AssignTaskAdditive(creationContext, taskID, assignmentReq)
