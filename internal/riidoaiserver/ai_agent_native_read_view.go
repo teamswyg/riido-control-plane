@@ -4,6 +4,10 @@ import "context"
 
 // A request-owned projection; nil view on a native store means recovery is needed.
 func (s *PersistentAIAgentClientStore) nativeAgentReadView(ctx context.Context, kind aiAgentReadProjection, principal AuthorizationResult) (*DevelopmentAIAgentClientStore, int64, bool, error) {
+	return s.nativeReadViewWithPresence(ctx, kind, principal, "")
+}
+
+func (s *PersistentAIAgentClientStore) nativeReadViewWithPresence(ctx context.Context, kind aiAgentReadProjection, principal AuthorizationResult, bindingDeviceID string) (*DevelopmentAIAgentClientStore, int64, bool, error) {
 	native, ok := s.snapshotStore.(*DynamoDBAIAgentClientSnapshot)
 	if !ok || native == nil {
 		return nil, 0, false, nil
@@ -24,7 +28,7 @@ func (s *PersistentAIAgentClientStore) nativeAgentReadView(ctx context.Context, 
 	}
 	if kind == agentReadRuntime || kind == agentReadBootstrap || kind == agentReadSync {
 		if kind != agentReadSync {
-			native.mergeRuntimePresence(ctx, view, principal, s.snapshotNow().UTC())
+			native.mergeSelectedPresence(ctx, view, principal, s.snapshotNow().UTC(), bindingDeviceID)
 		}
 		// Preserve only identity-fenced heartbeat timestamps, never durable authority.
 		s.mu.Lock()

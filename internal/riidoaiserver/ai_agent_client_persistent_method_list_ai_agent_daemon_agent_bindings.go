@@ -1,9 +1,12 @@
 package riidoaiserver
 
-import "context"
+import (
+	"context"
+	"strings"
+)
 
 func (s *PersistentAIAgentClientStore) ListAIAgentDaemonAgentBindings(ctx context.Context, principal AuthorizationResult, deviceID string) (AgentRuntimeBindingListResponse, error) {
-	view, _, _, err := s.nativeAgentReadView(ctx, agentReadRuntime, principal)
+	view, _, _, err := s.nativeReadViewWithPresence(ctx, agentReadRuntime, principal, strings.TrimSpace(deviceID))
 	if err != nil {
 		return AgentRuntimeBindingListResponse{}, err
 	}

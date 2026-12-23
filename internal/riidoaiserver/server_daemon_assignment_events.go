@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"reflect"
+	"slices"
 	"strings"
 	"time"
 )
@@ -107,7 +108,9 @@ func (s Server) handleDaemonAssignmentEvents(w http.ResponseWriter, r *http.Requ
 		if err != nil {
 			return
 		} // Reconnect reauthenticates; never continue with stale access.
-		if !reflect.DeepEqual(subscribed, next.AgentIDs) {
+		// A device with no agents still checks for new bindings. Its nil
+		// subscription and empty result are the same set.
+		if !slices.Equal(subscribed, next.AgentIDs) {
 			newWake, newRelease, err := signals.WatchAssignmentChanges(ctx, next.AgentIDs)
 			if err != nil {
 				return
