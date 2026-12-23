@@ -14,6 +14,10 @@ func logAgentResponseDelivery(req AgentEventRequest, response AgentEventResponse
 	switch {
 	case req.Metadata[metadatakeys.ProgressMessageKey.String()] == "assistant.partial":
 		phase = "partial_projected"
+	case req.State == AssignmentReady && req.EventType == EventAssignmentReady:
+		phase = "ready_projected"
+	case req.State == AssignmentRunning && req.EventType == EventAssignmentRunning:
+		phase = "running_projected"
 	case isTerminal(req.State):
 		phase = "terminal_projected"
 	}

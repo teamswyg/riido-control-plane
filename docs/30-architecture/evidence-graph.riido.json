@@ -20,6 +20,115 @@
   ],
   "chains": [
     {
+      "id": "daemon_sse_presence_9579",
+      "observation": "Idle daemon runtime snapshots accounted for 1629 of 2115 HTTP requests in a production sample. One device claimed work 380 ms after enqueue, yet the running state came much later.",
+      "hypothesis": "A process-only liveness report on a negotiated stream and a shared bounded cross-replica reader can avoid re-registering unchanged runtimes. Measure Ready and Running response costs separately from queue latency.",
+      "claims": [
+        "agent_runtime_binding_must_preserve_identity_and_visibility_contract",
+        "control_plane_performance_hot_paths_must_emit_evidence",
+        "server_route_handlers_must_stay_semantically_split",
+        "request_authorization_must_preserve_security_boundary",
+        "assignment_operation_journal_must_preserve_replay_and_claim_ports"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/server_daemon_assignment_events.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/daemon_stream_clock.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/assignment_change_hub.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/assignment_wake_loop.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/assignment_wake_reader.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/daemon_binding_revision.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/server_daemon_presence.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/runtime_presence_renewal.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_agent_runtime_presence.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_runtime_presence_batch.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_runtime_presence.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_response_timing.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/server_route_registry.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/http_route.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/server_daemon_presence_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/assignment_wake_reader_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/assignment_wake_loop_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/daemon_binding_revision_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_response_timing_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/server_daemon_assignment_events_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_runtime_presence_authority_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Only renew an authenticated process against its matching, unexpired presence record. A failed or truncated hint read restores ordinary reconciliation. All claims, cancellations and leases remain with the authorized store.",
+      "next_loop": "ai_agent_load_harness"
+    },
+    {
       "id": "daemon_credential_and_binding_cpu",
       "observation": "Connecting a daemon decoded every device and agent just to check one credential. Presence processing computed client status for every device and each agent searched all runtimes.",
       "hypothesis": "Reading only CURRENT and committed credentials during authentication and skipping unrelated runtime lookups reduces CPU work as the number of registered devices grows.",

@@ -9,7 +9,7 @@ import (
 )
 
 const (
-	riidoAIServerRouteGoldenHash  = "c7d95dd2d597a72e7ea04133793873f2c5f203236f553f81e64ebcb18233b0d0"
+	riidoAIServerRouteGoldenHash  = "b74cfcd795d1a191b733c4e2d3f1035b210377cdce37279afd70ce3644acede9"
 	riidoAIServerStatusGoldenHash = "7191fa30926ca05804763741bfb752231ea4ead921f9a58640b875001038437f"
 )
 
@@ -39,8 +39,8 @@ func riidoAIServerRouteGoldenPayload(t *testing.T) string {
 		patterns = append(patterns, route.pattern)
 	}
 	sort.Strings(patterns)
-	if len(patterns) != 45 {
-		t.Fatalf("route count = %d, want 45\n%s", len(patterns), strings.Join(patterns, "\n"))
+	if len(patterns) != 46 {
+		t.Fatalf("route count = %d, want 46\n%s", len(patterns), strings.Join(patterns, "\n"))
 	}
 	return strings.Join(patterns, "\n") + "\n"
 }
