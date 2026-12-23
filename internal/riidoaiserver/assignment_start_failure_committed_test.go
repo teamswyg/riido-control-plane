@@ -2,9 +2,10 @@ package riidoaiserver
 
 import (
 	"context"
-	"github.com/teamswyg/riido-contracts/metadatakeys"
 	"testing"
 	"time"
+
+	"github.com/teamswyg/riido-contracts/metadatakeys"
 )
 
 func TestReadyStartFailureObservesOnlyCommittedEventOnce(t *testing.T) {
@@ -14,9 +15,11 @@ func TestReadyStartFailureObservesOnlyCommittedEventOnce(t *testing.T) {
 		store := NewStoreWithConfig(StoreConfig{OperationStore: ops})
 		recorder := &recordingTraceRecorder{}
 		ctx := WithTraceRecorder(context.Background(), recorder)
-		req := AgentEventRequest{AssignmentID: a.ID, TaskID: a.TaskID, State: AssignmentCancelled, EventType: EventAssignmentCancelled,
+		req := AgentEventRequest{
+			AssignmentID: a.ID, TaskID: a.TaskID, State: AssignmentCancelled, EventType: EventAssignmentCancelled,
 			Message:  readyStartFailurePrefix + "phase=unknown cause=cancelled last_report={phase=ready_report cause=cancelled} attempts=1",
-			Metadata: map[string]string{metadatakeys.AssignmentEventKey.String(): "ready-failure-key", metadatakeys.AssignmentResultStatus.String(): "cancelled"}}
+			Metadata: map[string]string{metadatakeys.AssignmentEventKey.String(): "ready-failure-key", metadatakeys.AssignmentResultStatus.String(): "cancelled"},
+		}
 		_, err := store.RecordAgentEvent(ctx, a.AgentID, req)
 		if err == nil {
 			_, err = store.RecordAgentEvent(ctx, a.AgentID, req)

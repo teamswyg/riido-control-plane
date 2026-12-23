@@ -15,8 +15,10 @@ func TestReadyStartCancellationRemainsAnObservableError(t *testing.T) {
 	t.Cleanup(func() { log.SetOutput(previous) })
 	recorder := &recordingTraceRecorder{}
 	ctx := WithTraceRecorder(context.Background(), recorder)
-	event := TaskEvent{AssignmentID: "private-assignment", Type: EventAssignmentCancelled, State: AssignmentCancelled,
-		Message: readyStartFailurePrefix + "phase=unknown cause=cancelled last_report={phase=ready_report cause=cancelled} attempts=1 bearer-private"}
+	event := TaskEvent{
+		AssignmentID: "private-assignment", Type: EventAssignmentCancelled, State: AssignmentCancelled,
+		Message: readyStartFailurePrefix + "phase=unknown cause=cancelled last_report={phase=ready_report cause=cancelled} attempts=1 bearer-private",
+	}
 	state := &storeState{assignments: map[string]Assignment{event.AssignmentID: {RuntimeProvider: "claude"}}}
 	observeCommittedAssignmentEvent(ctx, state, event)
 	for _, want := range []string{"event=assignment_start_failed", `failure_phase="ready_report"`, `failure_cause="cancelled"`, "execution_started=false"} {
