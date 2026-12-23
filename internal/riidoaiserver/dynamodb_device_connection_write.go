@@ -13,6 +13,14 @@ const deviceConnectionCondition = "version = :expected AND part_hashes_json = :s
 // Keep CURRENT's unknown fields and conversation format guard verbatim.
 // A version check alone cannot fence a writer with a stale local version.
 func (s *DynamoDBAIAgentClientSnapshot) writeDeviceConnection(ctx context.Context, creds AWSCredentials, d *deviceConnectionDelta) error {
+	changes := map[string]any{dynamoDBAIAgentClientSnapshotPartDeviceConnections: d.snapshot.DeviceConnectionGrants}
+	if d.devicesChanged {
+		changes[dynamoDBAIAgentClientSnapshotPartDevices] = d.snapshot.Devices
+	}
+	return s.writeDeviceParts(ctx, creds, d, changes)
+}
+
+func (s *DynamoDBAIAgentClientSnapshot) writeDeviceParts(ctx context.Context, creds AWSCredentials, d *deviceConnectionDelta, changes map[string]any) error {
 	old := dynamoDBStringValue(d.current, "part_hashes_json")
 	var hashes map[string]json.RawMessage
 	if err := json.Unmarshal([]byte(old), &hashes); err != nil {
@@ -20,10 +28,6 @@ func (s *DynamoDBAIAgentClientSnapshot) writeDeviceConnection(ctx context.Contex
 	}
 	if hashes == nil {
 		return errAIAgentSnapshotConflict
-	}
-	changes := map[string]any{dynamoDBAIAgentClientSnapshotPartDeviceConnections: d.snapshot.DeviceConnectionGrants}
-	if d.devicesChanged {
-		changes[dynamoDBAIAgentClientSnapshotPartDevices] = d.snapshot.Devices
 	}
 	d.snapshot.SavedAt = s.now().UTC()
 	writes := make([]dynamoDBTransactWriteItem, 0, len(changes)+1)
@@ -34,6 +38,10 @@ func (s *DynamoDBAIAgentClientSnapshot) writeDeviceConnection(ctx context.Contex
 		}
 		hashes[name] = json.RawMessage(strconv.Quote(part.hash))
 		items, err := conversationPartItems(d.snapshot, part)
+		if err != nil {
+			return err
+		}
+		items, err = s.stageConversationChunks(ctx, items, creds)
 		if err != nil {
 			return err
 		}

@@ -23,6 +23,11 @@ func (s *PersistentAIAgentClientStore) syncRuntimeSnapshotAndCapturePresence(ctx
 		return DeviceRuntimeSnapshotSyncResponse{}, nil, err
 	}
 	defer s.operationMu.Unlock()
+	if native, ok := s.snapshotStore.(*DynamoDBAIAgentClientSnapshot); ok && native != nil {
+		if response, presence, handled, err := s.syncRuntimeDelta(ctx, native, principal, req); handled {
+			return response, presence, err
+		}
+	}
 	if err := s.reloadSnapshot(ctx); err != nil {
 		return DeviceRuntimeSnapshotSyncResponse{}, nil, err
 	}

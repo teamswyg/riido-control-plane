@@ -23,6 +23,7 @@ type DynamoDBAIAgentClientSnapshotConfig struct {
 
 type DynamoDBAIAgentClientSnapshot struct {
 	rosterThreads       rosterThreadCache
+	projectionIndex     taskReadIndex
 	taskIndex           taskReadIndex
 	commands            chan dynamoDBAIAgentClientSnapshotCommand
 	done                chan struct{}
