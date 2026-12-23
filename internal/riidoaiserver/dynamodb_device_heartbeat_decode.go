@@ -1,10 +1,10 @@
 package riidoaiserver
 
 func decodeDeviceHeartbeatSnapshot(current map[string]map[string]string, items []map[string]map[string]string) (AIAgentClientSnapshot, error) {
-	return decodeDeviceParts(current, items, deviceHeartbeatSnapshotParts)
+	return (*runtimePartIndex)(nil).decodeDeviceParts(current, items, deviceHeartbeatSnapshotParts)
 }
 
-func decodeDeviceParts(current map[string]map[string]string, items []map[string]map[string]string, selected []string) (AIAgentClientSnapshot, error) {
+func (idx *runtimePartIndex) decodeDeviceParts(current map[string]map[string]string, items []map[string]map[string]string, selected []string) (AIAgentClientSnapshot, error) {
 	if dynamoDBStringValue(current, "pk") != dynamoDBAIAgentClientSnapshotPK ||
 		dynamoDBStringValue(current, "schema_version") != AIAgentClientPersistenceSchemaVersion ||
 		dynamoDBStringValue(current, "storage_version") != dynamoDBAIAgentClientSnapshotSplitStorageVersion {
@@ -25,6 +25,12 @@ func decodeDeviceParts(current map[string]map[string]string, items []map[string]
 			dynamoDBStringValue(item, "storage_version") != dynamoDBAIAgentClientSnapshotSplitStorageVersion ||
 			dynamoDBStringValue(item, "chunk_hashes_json") != "" {
 			return AIAgentClientSnapshot{}, errAIAgentSnapshotConflict
+		}
+		if used, err := idx.read(name, hashes[name], item, &snapshot); used {
+			if err != nil {
+				return AIAgentClientSnapshot{}, err
+			}
+			continue
 		}
 		raw, err := snapshotPartRaw(item, nil)
 		if err != nil || hashes[name] == "" || sha256Hex(raw) != hashes[name] || hashes[name] != dynamoDBStringValue(item, "part_hash") {

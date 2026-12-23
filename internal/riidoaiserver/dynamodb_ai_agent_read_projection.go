@@ -52,7 +52,7 @@ func (s *DynamoDBAIAgentClientSnapshot) loadReadProjection(ctx context.Context, 
 	if isRosterRead(kind) {
 		cache = &s.rosterThreads
 	}
-	snapshot, bytes, err = decodeAgentReadProjection(ctx, items, parts, cache)
+	snapshot, bytes, err = s.runtimeIndex.decodeAgentReadProjection(ctx, items, parts, cache)
 	recordWorkspaceProfileSnapshotStage(ctx, "snapshot_decode", time.Since(decodeStarted))
 	return snapshot, err == nil, err
 }

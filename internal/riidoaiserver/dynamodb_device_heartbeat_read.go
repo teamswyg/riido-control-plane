@@ -45,6 +45,6 @@ func (s *DynamoDBAIAgentClientSnapshot) loadDeviceParts(ctx context.Context, par
 		snapshot, _, err := decodeLegacyDynamoDBAIAgentClientSnapshot(current)
 		return snapshot, err == nil, err
 	}
-	snapshot, err := decodeDeviceParts(current, items, parts)
+	snapshot, err := s.runtimeIndex.decodeDeviceParts(current, items, parts)
 	return snapshot, err == nil, err
 }

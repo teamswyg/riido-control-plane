@@ -7,6 +7,10 @@ import (
 )
 
 func decodeAgentReadProjection(ctx context.Context, items []map[string]map[string]string, selected []string, cache *rosterThreadCache) (AIAgentClientSnapshot, int64, error) {
+	return (*runtimePartIndex)(nil).decodeAgentReadProjection(ctx, items, selected, cache)
+}
+
+func (idx *runtimePartIndex) decodeAgentReadProjection(ctx context.Context, items []map[string]map[string]string, selected []string, cache *rosterThreadCache) (AIAgentClientSnapshot, int64, error) {
 	current := dynamoDBAIAgentClientSnapshotCurrentItem(items)
 	if dynamoDBStringValue(current, "storage_version") != dynamoDBAIAgentClientSnapshotSplitStorageVersion {
 		return AIAgentClientSnapshot{}, 0, fmt.Errorf("unsupported snapshot read storage version")
@@ -43,6 +47,13 @@ func decodeAgentReadProjection(ctx context.Context, items []map[string]map[strin
 		}
 		if read, _ := ctx.Value(taskReadKey{}).(*taskReadRequest); read != nil && advertised && read.slot(name) != nil {
 			if err := read.decode(name, expected, item, items, &snapshot); err != nil {
+				return snapshot, bytes, err
+			}
+			bytes += int64(len(dynamoDBStringValue(item, "part_gzip")))
+			continue
+		}
+		if used, err := idx.read(name, expected, item, &snapshot); used {
+			if err != nil {
 				return snapshot, bytes, err
 			}
 			bytes += int64(len(dynamoDBStringValue(item, "part_gzip")))
