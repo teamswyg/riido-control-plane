@@ -51,7 +51,8 @@ var dynamoDBAIAgentClientSnapshotPartNames = append(
 )
 
 type dynamoDBAIAgentClientSnapshotPart struct {
-	name string
-	gzip string
-	hash string
+	name   string
+	gzip   string
+	chunks []string
+	hash   string
 }

@@ -29,6 +29,15 @@ func (s *DynamoDBAIAgentClientSnapshot) loadConversationChunks(ctx context.Conte
 			}
 		}
 	}
+	for _, item := range items {
+		if dynamoDBStringValue(item, "task_members") == "v1" {
+			return s.readHistoryBodies(ctx, items, credentials, missing)
+		}
+	}
+	return s.fetchHistoryBodies(ctx, items, credentials, missing)
+}
+
+func (s *DynamoDBAIAgentClientSnapshot) fetchHistoryBodies(ctx context.Context, items []map[string]map[string]string, credentials AWSCredentials, missing []string) ([]map[string]map[string]string, error) {
 	// Ten chunks stay below TransactGet's 4 MiB response budget.
 	for offset := 0; offset < len(missing); offset += 10 {
 		batch := missing[offset:min(offset+10, len(missing))]
@@ -54,6 +63,10 @@ func (s *DynamoDBAIAgentClientSnapshot) loadConversationChunks(ctx context.Conte
 			if dynamoDBStringValue(response.Item, "pk") != conversationChunkPK || dynamoDBStringValue(response.Item, "sk") != batch[i] {
 				return nil, errors.New("conversation chunk identity mismatch")
 			}
+			if sha256Hex([]byte(dynamoDBStringValue(response.Item, "body"))) != batch[i] {
+				return nil, errors.New("corrupt history body")
+			}
+			s.history.remember(batch[i])
 			items = append(items, response.Item)
 		}
 	}

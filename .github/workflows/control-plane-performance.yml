@@ -71,6 +71,9 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
+      - name: Gate concurrent history, startup replay and comment admission
+        run: bash tools/controlplanepressure/release-gate.sh
+
       - name: Verify control-plane performance evidence loop
         run: |
           mkdir -p out

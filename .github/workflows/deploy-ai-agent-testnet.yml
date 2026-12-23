@@ -103,6 +103,9 @@ jobs:
             exit 1
           fi
 
+      - name: Gate concurrent history, startup replay and comment admission
+        run: bash tools/controlplanepressure/release-gate.sh
+
       - name: Verify Go dependency allowlist
         run: go run ./tools/dependencyallowlist -contract dependency_allowlist.riido.json
 

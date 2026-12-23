@@ -60,7 +60,7 @@
     {
       "id": "stable-replay-order",
       "kind": "replay",
-      "rule": "order by last event sequence, recorded_at, then operation_id"
+      "rule": "order by last event sequence, recorded_at, then operation_id. Startup reads every event envelope. It fetches the exact immutable assignment image for the last record in that order and for each execution claim, sharing the final image across superseded non-claim records only during reconstruction. Validate the original claim against its own lease and fail on incomplete or reordered image batches. Public journal reads remain complete."
     },
     {
       "id": "dedupe-task-events",
