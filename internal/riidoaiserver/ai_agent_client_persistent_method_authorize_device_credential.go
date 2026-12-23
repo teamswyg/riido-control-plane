@@ -15,7 +15,13 @@ func (s *PersistentAIAgentClientStore) AuthorizeDeviceCredential(ctx context.Con
 	runtime := req.Action == AuthorizationActionProviderStatusWrite && req.AgentID == "" && req.DeviceID == deviceID && deviceID != ""
 	if req.Resource == AuthorizationResourceAgent && (event || runtime || binding) {
 		if reader, ok := s.snapshotStore.(deviceHeartbeatSnapshotReader); ok {
-			view, err := committedDeviceView(ctx, reader)
+			var view *DevelopmentAIAgentClientStore
+			var err error
+			if native, ok := reader.(*DynamoDBAIAgentClientSnapshot); ok {
+				view, err = restoreDeviceView(native.loadDeviceParts(ctx, []string{dynamoDBAIAgentClientSnapshotPartDeviceCredentials}))
+			} else {
+				view, err = committedDeviceView(ctx, reader)
+			}
 			if err != nil {
 				return AuthorizationResult{}, err
 			}
@@ -33,7 +39,10 @@ func (s *PersistentAIAgentClientStore) AuthorizeDeviceCredential(ctx context.Con
 }
 
 func committedDeviceView(ctx context.Context, reader deviceHeartbeatSnapshotReader) (*DevelopmentAIAgentClientStore, error) {
-	snapshot, found, err := reader.loadDeviceHeartbeatSnapshot(ctx)
+	return restoreDeviceView(reader.loadDeviceHeartbeatSnapshot(ctx))
+}
+
+func restoreDeviceView(snapshot AIAgentClientSnapshot, found bool, err error) (*DevelopmentAIAgentClientStore, error) {
 	if err != nil {
 		return nil, err
 	}

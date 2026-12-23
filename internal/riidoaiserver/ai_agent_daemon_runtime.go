@@ -252,7 +252,16 @@ func (s *DevelopmentAIAgentClientStore) ListAIAgentDaemonAgentBindings(ctx conte
 	}
 	s.repairStaleActiveTaskThreadsLocked(time.Now().UTC())
 	bindings := []AgentRuntimeBinding{}
+	// Filter candidates before the global lookup. The lookup remains authoritative
+	// even when two devices advertise the same runtime ID.
+	localIDs := make(map[string]bool, len(device.Runtimes))
+	for _, runtime := range device.Runtimes {
+		localIDs[runtime.RuntimeID] = true
+	}
 	for _, agent := range s.agents {
+		if !localIDs[strings.TrimSpace(agent.RuntimeID)] {
+			continue
+		}
 		// The runtime binding is authoritative for daemon execution. Agent creation
 		// already verifies that the caller can select the runtime, including an
 		// owner using the same physical runtime from another workspace. Requiring

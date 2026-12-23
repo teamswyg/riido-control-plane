@@ -8,7 +8,7 @@ import (
 func (s *DynamoDBAIAgentClientSnapshot) mergeRuntimePresence(ctx context.Context, view *DevelopmentAIAgentClientStore, principal AuthorizationResult, now time.Time) bool {
 	view.mu.Lock()
 	visible := map[string]bool{}
-	for _, device := range view.visibleDevicesLocked(principal) {
+	for _, device := range view.visibleRuntimeDevicesLocked(principal, now) {
 		visible[device.DeviceID] = true
 	}
 	expected := map[string]agentRuntimePresence{}
