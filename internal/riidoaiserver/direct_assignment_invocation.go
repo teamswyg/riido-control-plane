@@ -26,15 +26,12 @@ func (c *CommentInvocation) matchesConversation(t AIAgentTaskThreadRecord) bool 
 	return c.RootCommentID != "" && t.ConversationID == "comment:"+c.RootCommentID
 }
 
-func (s Server) prepareDirectAssignment(ctx context.Context, p AuthorizationResult, task string, req *AssignAIAgentTaskRequest, composed *composedAssignRequest) error {
+func (s Server) prepareDirectAssignment(req *AssignAIAgentTaskRequest, composed *composedAssignRequest) {
 	if s.config.CommentDelivery.Key == "" || composed.TaskContext == nil || composed.Request.TeamID == "" || req.SourceCommentID != "" {
-		return nil
+		return
 	}
-	if err := s.appendCommentInvocationPrompt(ctx, p, task, &composed.Request); err != nil {
-		return err
-	}
+	appendMentionCatalog(&composed.Request, composed.mentionAgents)
 	req.directRootTeamID = composed.Request.TeamID
-	return nil
 }
 
 func (s Server) readInvocationEvidence(ctx context.Context, task string, c *CommentInvocation) (verifiedCommentDelivery, error) {

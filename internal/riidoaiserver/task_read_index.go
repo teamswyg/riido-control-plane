@@ -28,6 +28,13 @@ type (
 	}
 )
 
+// A fresh hit set per transaction. Only restore (which deep copies the
+// verified rows) and the read-only side of the onboarding merge may use it.
+// Always re-read CURRENT, membership, authorization and generation fences.
+func (s *DynamoDBAIAgentClientSnapshot) writerHistory() *taskReadRequest {
+	return &taskReadRequest{full: true, index: &s.projectionIndex, hits: make(map[string]*taskPartIndex)}
+}
+
 func withTaskRead(ctx context.Context, task string) context.Context {
 	if task == "" {
 		return ctx

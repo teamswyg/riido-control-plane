@@ -22,7 +22,7 @@ func (t credentialBenchTransport) RoundTrip(req *http.Request) (*http.Response, 
 	if bytes.Count(body, []byte("PART#")) == 1 {
 		data = t.small
 	}
-	return &http.Response{StatusCode: 200, Header: make(http.Header), Body: io.NopCloser(bytes.NewReader(data)), Request: req}, nil
+	return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Body: io.NopCloser(bytes.NewReader(data)), Request: req}, nil
 }
 
 func BenchmarkDaemonDeviceAuthorization(b *testing.B) {

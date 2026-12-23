@@ -2,9 +2,10 @@ package riidoaiserver
 
 import (
 	"fmt"
-	"github.com/teamswyg/riido-contracts/assignment"
 	"reflect"
 	"testing"
+
+	"github.com/teamswyg/riido-contracts/assignment"
 )
 
 func TestRuntimePartIndexIsolationAndInvalidation(t *testing.T) {

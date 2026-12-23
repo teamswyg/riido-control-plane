@@ -6,11 +6,12 @@ import (
 
 func (s *DevelopmentAIAgentClientStore) visibleAgents(principal AuthorizationResult) []AgentClientRecord {
 	agents := make([]AgentClientRecord, 0, len(s.agents))
+	active := s.activeThreadsByAgentLocked()
 	for _, agent := range s.agents {
 		if !s.aiAgentVisibleTo(principal, agent) {
 			continue
 		}
-		agent = s.projectAgentWorkStatusFromThreadsLocked(agent)
+		agent = active[agent.AgentID].project(agent)
 		s.agents[agent.AgentID] = agent
 		agents = append(agents, s.agentForPrincipal(agent, principal))
 	}

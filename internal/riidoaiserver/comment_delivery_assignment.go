@@ -21,9 +21,7 @@ func (s Server) deliverCommentInvocationStages(ctx context.Context, principal Au
 	if err := s.prepareCommentConversation(ctx, principal, evidence, &request, &composed.Request, composed.AgentOwnerPrincipalID); err != nil {
 		return AIAgentTaskActionResponse{}, withFailureStage("conversation", err)
 	}
-	if err := s.appendCommentInvocationPrompt(ctx, principal, evidence.TaskID, &composed.Request); err != nil {
-		return AIAgentTaskActionResponse{}, withFailureStage("prompt", err)
-	}
+	appendMentionCatalog(&composed.Request, composed.mentionAgents)
 	if call := request.commentInvocation; call != nil && call.OriginAssignmentID != "" && !call.HumanFollowup && composed.Request.ResumeSessionID == "" {
 		composed.Request.Prompt += "\n\nYou are the recipient of this handoff. Carry out the request addressed to you in " + assignmentInstructionHeading +
 			". Earlier instructions to select a recipient were for the caller. Consult the directory only if your assigned work requires another Agent."
