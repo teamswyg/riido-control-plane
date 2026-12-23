@@ -12,6 +12,12 @@ var deviceHeartbeatSnapshotParts = []string{
 }
 
 func (s *DynamoDBAIAgentClientSnapshot) loadDeviceHeartbeatSnapshot(ctx context.Context) (AIAgentClientSnapshot, bool, error) {
+	return s.loadDeviceParts(ctx, deviceHeartbeatSnapshotParts)
+}
+
+// The auth-only path checks the current credential and coverage generations.
+// Binding validation and runtime mutation still read all their own parts.
+func (s *DynamoDBAIAgentClientSnapshot) loadDeviceParts(ctx context.Context, parts []string) (AIAgentClientSnapshot, bool, error) {
 	if err := ctx.Err(); err != nil {
 		return AIAgentClientSnapshot{}, false, err
 	}
@@ -26,6 +32,7 @@ func (s *DynamoDBAIAgentClientSnapshot) loadDeviceHeartbeatSnapshot(ctx context.
 		return AIAgentClientSnapshot{}, false, err
 	}
 	ctx = context.WithValue(ctx, deviceHeartbeatSnapshotContextKey{}, true)
+	ctx = context.WithValue(ctx, aiAgentReadPartsContextKey{}, parts)
 	items, err := s.readMembershipCommit(ctx, nil, credentials)
 	if err != nil {
 		return AIAgentClientSnapshot{}, false, err
@@ -38,6 +45,6 @@ func (s *DynamoDBAIAgentClientSnapshot) loadDeviceHeartbeatSnapshot(ctx context.
 		snapshot, _, err := decodeLegacyDynamoDBAIAgentClientSnapshot(current)
 		return snapshot, err == nil, err
 	}
-	snapshot, err := decodeDeviceHeartbeatSnapshot(current, items)
+	snapshot, err := decodeDeviceParts(current, items, parts)
 	return snapshot, err == nil, err
 }

@@ -1,6 +1,10 @@
 package riidoaiserver
 
 func decodeDeviceHeartbeatSnapshot(current map[string]map[string]string, items []map[string]map[string]string) (AIAgentClientSnapshot, error) {
+	return decodeDeviceParts(current, items, deviceHeartbeatSnapshotParts)
+}
+
+func decodeDeviceParts(current map[string]map[string]string, items []map[string]map[string]string, selected []string) (AIAgentClientSnapshot, error) {
 	if dynamoDBStringValue(current, "pk") != dynamoDBAIAgentClientSnapshotPK ||
 		dynamoDBStringValue(current, "schema_version") != AIAgentClientPersistenceSchemaVersion ||
 		dynamoDBStringValue(current, "storage_version") != dynamoDBAIAgentClientSnapshotSplitStorageVersion {
@@ -12,7 +16,12 @@ func decodeDeviceHeartbeatSnapshot(current map[string]map[string]string, items [
 	}
 	snapshot := dynamoDBAIAgentClientSnapshotFromManifest(current)
 	parts := dynamoDBAIAgentClientSnapshotItemsByPart(items)
-	for _, name := range deviceHeartbeatSnapshotParts {
+	for _, name := range selected {
+		// Connections were optional on earlier commits. Ignore an uncommitted
+		// leftover, but reject missing or invalid data advertised by CURRENT.
+		if _, advertised := hashes[name]; !advertised && name == dynamoDBAIAgentClientSnapshotPartDeviceConnections {
+			continue
+		}
 		item := parts[name]
 		if dynamoDBStringValue(item, "pk") != dynamoDBAIAgentClientSnapshotPK ||
 			dynamoDBStringValue(item, "sk") != dynamoDBAIAgentClientSnapshotPartSK(name) ||

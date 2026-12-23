@@ -20,6 +20,77 @@
   ],
   "chains": [
     {
+      "id": "daemon_credential_and_binding_cpu",
+      "observation": "Connecting a daemon decoded every device and agent just to check one credential. Presence processing computed client status for every device and each agent searched all runtimes.",
+      "hypothesis": "Reading only CURRENT and committed credentials during authentication and skipping unrelated runtime lookups reduces CPU work as the number of registered devices grows.",
+      "claims": [
+        "agent_runtime_binding_must_preserve_identity_and_visibility_contract",
+        "device_client_status_must_distinguish_install_update_and_ready",
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistent_method_authorize_device_credential.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_device_heartbeat_read.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_device_heartbeat_decode.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_runtime_presence_merge.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_development_device_list.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_daemon_runtime.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/runtime_snapshot_liveness.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/runtime_credential_projection_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/runtime_credential_benchmark_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/runtime_binding_cost_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/runtime_snapshot_liveness_authority_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/device_daemon_binding_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Verify fresh credentials on every request. Keep heartbeat binding, visibility and process identity checks. Project client status only for display and resolve runtime ownership after candidate filtering.",
+      "next_loop": "ai_agent_load_harness"
+    },
+    {
       "id": "runtime_presence_and_comment_receipts",
       "observation": "Runtime registration read conversation history and a new comment waited behind unrelated snapshot writes. A dashboard could keep an expired cancellation as the current run.",
       "hypothesis": "Reading committed credentials and receipts independently and reusing verified conversation rows should leave the writer available for actual changes. An expired lease must not be counted as a live cancellation.",

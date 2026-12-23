@@ -4,6 +4,15 @@ package riidoaiserver
 // the throttled durable snapshot yet. It merges timestamps, never registrations,
 // credentials, commands, provider health, or account/workspace grants.
 func (s *DevelopmentAIAgentClientStore) preserveRuntimeSnapshotLivenessLocked(devices []DeviceRecord, daemons map[string]DeviceDaemonRecord, credentials map[string]deviceCredentialRecord) {
+	// Index once while the caller holds the lock. Match the first device,
+	// just like deviceByIDLocked, without cloning all of its runtime models.
+	previousByID := make(map[string]*DeviceRecord, len(s.devices))
+	for i := range s.devices {
+		d := &s.devices[i]
+		if previousByID[d.DeviceID] == nil {
+			previousByID[d.DeviceID] = d
+		}
+	}
 	for i := range devices {
 		device := &devices[i]
 		previousCredential, hadCredential := s.deviceCredentials[device.DeviceID]
@@ -12,7 +21,7 @@ func (s *DevelopmentAIAgentClientStore) preserveRuntimeSnapshotLivenessLocked(de
 			previousCredential.ownerPrincipalID != credential.ownerPrincipalID || previousCredential.machineID != credential.machineID {
 			continue
 		}
-		previous, ok := s.deviceByIDLocked(device.DeviceID)
+		previous, ok := previousByID[device.DeviceID]
 		if !ok || previous.OwnerPrincipalID != device.OwnerPrincipalID {
 			continue
 		}

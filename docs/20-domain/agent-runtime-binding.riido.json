@@ -46,7 +46,7 @@
     {"name": "registry-core", "file": "internal/riidoaiserver/agent_registry.go", "contains": ["NewStaticAgentRegistry", "validateAssignmentBinding", "validateDaemonBinding"]},
     {"name": "heartbeat-auth-isolation", "file": "internal/riidoaiserver/device_heartbeat_authorization_lock_test.go", "contains": ["TestDeviceHeartbeatAuthorizationDoesNotWaitForUnrelatedSnapshotWrite", "operationMu.Lock", "heartbeatReads"]},
     {"name": "heartbeat-auth-scope", "file": "internal/riidoaiserver/device_heartbeat_authorization.go", "contains": ["authorizeDeviceHeartbeat", "AuthorizeDeviceCredential", "LookupDaemonBinding", "validateHeartbeatAuthorization"]},
-    {"name": "heartbeat-auth-atomic-read", "file": "internal/riidoaiserver/dynamodb_device_heartbeat_read.go", "contains": ["loadDeviceHeartbeatSnapshot", "readMembershipCommit", "decodeDeviceHeartbeatSnapshot"]},
+    {"name": "heartbeat-auth-atomic-read", "file": "internal/riidoaiserver/dynamodb_device_heartbeat_read.go", "contains": ["loadDeviceHeartbeatSnapshot", "loadDeviceParts(ctx, deviceHeartbeatSnapshotParts)", "readMembershipCommit", "decodeDeviceParts(current, items, parts)"]},
     {"name": "registry-tests", "file": "internal/riidoaiserver/agent_registry_test.go", "contains": ["TestStaticAgentRegistryRejectsInvalidBindings", "TestValidateAssignmentBinding", "TestValidateDaemonBinding"]},
     {"name": "device-identity", "file": "internal/riidoaiserver/device_credential_identity.go", "contains": ["deviceIDForMachine"]},
     {"name": "connected-workspaces", "file": "internal/riidoaiserver/device_credential_device_upsert.go", "contains": ["ConnectedWorkspaceIDs", "addConnectedWorkspace"]},

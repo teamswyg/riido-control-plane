@@ -8,6 +8,13 @@ func (s *PersistentAIAgentClientStore) AuthorizeDeviceCredential(ctx context.Con
 			return authorizeDeviceHeartbeat(ctx, reader, deviceID, deviceSecret, req)
 		}
 	}
+	if req.Resource == AuthorizationResourceAgent && req.Action == AuthorizationActionPoll && req.AgentID != "" && deviceID != "" && req.DeviceID == deviceID {
+		if native, ok := s.snapshotStore.(*DynamoDBAIAgentClientSnapshot); ok && native != nil {
+			if auth, handled, err := s.authorizeMatchingPoll(ctx, native, deviceID, deviceSecret, req); handled {
+				return auth, err
+			}
+		}
+	}
 	// An event needs current credentials and coverage generations, never the
 	// mutable writer snapshot. Preserve the event-specific authorization checks.
 	binding := req.Action == AuthorizationActionRead && req.DeviceID == deviceID && deviceID != ""
@@ -15,7 +22,13 @@ func (s *PersistentAIAgentClientStore) AuthorizeDeviceCredential(ctx context.Con
 	runtime := req.Action == AuthorizationActionProviderStatusWrite && req.AgentID == "" && req.DeviceID == deviceID && deviceID != ""
 	if req.Resource == AuthorizationResourceAgent && (event || runtime || binding) {
 		if reader, ok := s.snapshotStore.(deviceHeartbeatSnapshotReader); ok {
-			view, err := committedDeviceView(ctx, reader)
+			var view *DevelopmentAIAgentClientStore
+			var err error
+			if native, ok := reader.(*DynamoDBAIAgentClientSnapshot); ok {
+				view, err = restoreDeviceView(native.loadDeviceParts(ctx, []string{dynamoDBAIAgentClientSnapshotPartDeviceCredentials}))
+			} else {
+				view, err = committedDeviceView(ctx, reader)
+			}
 			if err != nil {
 				return AuthorizationResult{}, err
 			}
@@ -33,7 +46,10 @@ func (s *PersistentAIAgentClientStore) AuthorizeDeviceCredential(ctx context.Con
 }
 
 func committedDeviceView(ctx context.Context, reader deviceHeartbeatSnapshotReader) (*DevelopmentAIAgentClientStore, error) {
-	snapshot, found, err := reader.loadDeviceHeartbeatSnapshot(ctx)
+	return restoreDeviceView(reader.loadDeviceHeartbeatSnapshot(ctx))
+}
+
+func restoreDeviceView(snapshot AIAgentClientSnapshot, found bool, err error) (*DevelopmentAIAgentClientStore, error) {
 	if err != nil {
 		return nil, err
 	}
