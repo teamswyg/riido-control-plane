@@ -46,9 +46,14 @@ func buildAgentDashboard(agent AgentClientRecord, history AgentDashboardHistory,
 			}
 		default:
 			if history.UsesActiveLease && history.ActiveAssignmentID != assignment.ID {
+				// Lease loss ends occupancy, but does not prove that the daemon
+				// acknowledged a stop. Keep the request visible without inventing an end time.
+				if assignment.State == AssignmentCancelling && !history.activeOnly {
+					out.History = append(out.History, item)
+				}
 				continue
 			}
-			if run.Waiting {
+			if run.Waiting && assignment.State != AssignmentCancelling {
 				item.State = "waiting_for_user"
 			}
 			if out.Current == nil || item.QueuedAt.Before(out.Current.QueuedAt) {
@@ -72,8 +77,15 @@ func buildAgentDashboard(agent AgentClientRecord, history AgentDashboardHistory,
 	}
 	sort.Slice(out.History, func(i, j int) bool {
 		left, right := out.History[i], out.History[j]
-		if left.EndedAt != nil && right.EndedAt != nil && !left.EndedAt.Equal(*right.EndedAt) {
-			return left.EndedAt.After(*right.EndedAt)
+		leftTime, rightTime := left.QueuedAt, right.QueuedAt
+		if left.EndedAt != nil {
+			leftTime = *left.EndedAt
+		}
+		if right.EndedAt != nil {
+			rightTime = *right.EndedAt
+		}
+		if !leftTime.Equal(rightTime) {
+			return leftTime.After(rightTime)
 		}
 		return left.AssignmentID > right.AssignmentID
 	})

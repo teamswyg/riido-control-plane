@@ -23,7 +23,7 @@ func (s *DynamoDBAIAgentClientSnapshot) loadReadProjection(ctx context.Context, 
 	if err != nil {
 		return snapshot, false, err
 	}
-	if task, ok := ctx.Value(taskReadKey{}).(string); ok && (kind == agentReadHistory || kind == agentReadReceipt) {
+	if task, ok := ctx.Value(taskReadKey{}).(string); ok && (kind == agentReadHistory || kind == agentReadReceiptThread) {
 		ctx = context.WithValue(ctx, taskReadKey{}, &taskReadRequest{task: task, index: &s.taskIndex, hits: make(map[string]*taskPartIndex)})
 	}
 	// A fresh transaction always supplies CURRENT, permissions and descriptors.
