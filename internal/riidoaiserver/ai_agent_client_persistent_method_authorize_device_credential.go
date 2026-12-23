@@ -10,7 +10,10 @@ func (s *PersistentAIAgentClientStore) AuthorizeDeviceCredential(ctx context.Con
 	}
 	// An event needs current credentials and coverage generations, never the
 	// mutable writer snapshot. Preserve the event-specific authorization checks.
-	if req.Resource == AuthorizationResourceAgent && req.Action == AuthorizationActionEventsWrite && req.AgentID != "" {
+	binding := req.Action == AuthorizationActionRead && req.DeviceID == deviceID && deviceID != ""
+	event := req.Action == AuthorizationActionEventsWrite && req.AgentID != ""
+	runtime := req.Action == AuthorizationActionProviderStatusWrite && req.AgentID == "" && req.DeviceID == deviceID && deviceID != ""
+	if req.Resource == AuthorizationResourceAgent && (event || runtime || binding) {
 		if reader, ok := s.snapshotStore.(deviceHeartbeatSnapshotReader); ok {
 			view, err := committedDeviceView(ctx, reader)
 			if err != nil {

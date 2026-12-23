@@ -19,11 +19,11 @@ func (s *PersistentAIAgentClientStore) nativeAgentReadView(ctx context.Context, 
 	if err := view.restoreAgentReadSnapshot(snapshot, kind); err != nil {
 		return nil, 0, true, err
 	}
-	if view.repairStaleActiveTaskThreads(s.snapshotNow().UTC()) {
+	if kind != agentReadRuntime && view.repairStaleActiveTaskThreads(s.snapshotNow().UTC()) {
 		return nil, snapshot.Version, true, nil
 	}
-	if kind == agentReadBootstrap || kind == agentReadSync {
-		if kind == agentReadBootstrap {
+	if kind == agentReadRuntime || kind == agentReadBootstrap || kind == agentReadSync {
+		if kind != agentReadSync {
 			native.mergeRuntimePresence(ctx, view, principal, s.snapshotNow().UTC())
 		}
 		// Preserve only identity-fenced heartbeat timestamps, never durable authority.

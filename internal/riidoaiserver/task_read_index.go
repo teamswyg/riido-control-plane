@@ -15,11 +15,14 @@ type taskReadIndex struct {
 type taskPartIndex struct {
 	hash, chunks, inline string
 	rows                 map[string]json.RawMessage
+	threads              map[string][]AIAgentTaskThreadRecord
+	messages             map[string][]AIAgentTaskThreadHistoryMessage
 }
 type (
 	taskReadKey     struct{}
 	taskReadRequest struct {
 		task  string
+		full  bool
 		index *taskReadIndex
 		hits  map[string]*taskPartIndex
 	}

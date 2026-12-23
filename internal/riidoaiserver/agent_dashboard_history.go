@@ -23,6 +23,7 @@ func (s *Store) loadAgentDashboard(ctx context.Context, agentID string, activeOn
 	}
 	activeID := ""
 	usesActiveLease := false
+	leaseExpired := false
 	if reader, ok := s.operationStore.(AssignmentActiveLeaseStore); ok {
 		lease, found, err := reader.LoadAgentActiveAssignment(ctx, agentID)
 		if err != nil {
@@ -31,6 +32,7 @@ func (s *Store) loadAgentDashboard(ctx context.Context, agentID string, activeOn
 		usesActiveLease = true
 		if found {
 			activeID = lease.ActiveAssignmentID
+			leaseExpired = lease.Expired(s.now())
 		}
 	}
 	detailReader, projected := s.operationStore.(agentDashboardProjectionReader)
@@ -51,7 +53,11 @@ func (s *Store) loadAgentDashboard(ctx context.Context, agentID string, activeOn
 
 	result := dashboardHistoryFromSnapshot(snapshot, agentID)
 	result.UsesActiveLease = usesActiveLease
-	result.ActiveAssignmentID = activeID
+	// Still load the expired lease's projection above. It may carry the
+	// only record of a stop requested on another replica.
+	if !leaseExpired {
+		result.ActiveAssignmentID = activeID
+	}
 	if activeOnly {
 		active := result.Runs[:0]
 		for _, run := range result.Runs {
