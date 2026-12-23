@@ -14,7 +14,7 @@ func (s *PersistentAIAgentClientStore) ListAIAgentDevices(ctx context.Context, p
 		return DeviceRuntimeListResponse{}, err
 	}
 	defer s.operationMu.Unlock()
-	if err := s.reloadAgentReadRecovery(ctx, native); err != nil {
+	if err := s.recoverAgentRoster(ctx, native, principal); err != nil {
 		return DeviceRuntimeListResponse{}, err
 	}
 	return s.DevelopmentAIAgentClientStore.ListAIAgentDevices(ctx, principal)

@@ -20,6 +20,70 @@
   ],
   "chains": [
     {
+      "id": "runtime_presence_and_comment_receipts",
+      "observation": "Runtime registration read conversation history and a new comment waited behind unrelated snapshot writes. A dashboard could keep an expired cancellation as the current run.",
+      "hypothesis": "Reading committed credentials and receipts independently and reusing verified conversation rows should leave the writer available for actual changes. An expired lease must not be counted as a live cancellation.",
+      "claims": [
+        "agent_runtime_binding_must_preserve_identity_and_visibility_contract",
+        "desktop_presence_must_observe_committed_account_connections",
+        "control_plane_performance_hot_paths_must_emit_evidence",
+        "thread_history_must_keep_user_followups"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/runtime_snapshot_delta.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/runtime_heartbeat_presence.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_receipt_projection.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_dashboard_query.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_read_projection.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/runtime_cost_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/runtime_read_authorization_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/runtime_reader_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_receipt_projection_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/dashboard_stop_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Keep process changes and durable state transitions on the writer. Require current access on every read and recheck the task when recovering a recorded comment. Preserve the original cancellation state without inferring completion.",
+      "next_loop": "ai_agent_load_harness"
+    },
+    {
       "id": "remote_terminal_queue_recovery",
       "observation": "A daemon consumed the queue hint while a stale replica still returned an active assignment that had already failed on another replica.",
       "hypothesis": "Confirming the durable terminal state before returning a local active assignment lets the same poll claim the next task. A periodic hint for queued agents without live leases recovers a missed poll without waking idle devices.",

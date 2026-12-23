@@ -19,10 +19,18 @@ func (s *PersistentAIAgentClientStore) SyncAIAgentDaemonRuntimeSnapshot(ctx cont
 }
 
 func (s *PersistentAIAgentClientStore) syncRuntimeSnapshotAndCapturePresence(ctx context.Context, principal AuthorizationResult, req DeviceRuntimeSnapshotSyncRequest) (DeviceRuntimeSnapshotSyncResponse, *agentRuntimePresence, error) {
+	if response, presence, err := s.refreshUnchangedRuntime(ctx, principal, req); presence != nil || err != nil {
+		return response, presence, err
+	}
 	if err := s.lockOperationContext(ctx); err != nil {
 		return DeviceRuntimeSnapshotSyncResponse{}, nil, err
 	}
 	defer s.operationMu.Unlock()
+	if native, ok := s.snapshotStore.(*DynamoDBAIAgentClientSnapshot); ok && native != nil {
+		if response, presence, handled, err := s.syncRuntimeDelta(ctx, native, principal, req); handled {
+			return response, presence, err
+		}
+	}
 	if err := s.reloadSnapshot(ctx); err != nil {
 		return DeviceRuntimeSnapshotSyncResponse{}, nil, err
 	}

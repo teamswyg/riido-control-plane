@@ -45,6 +45,10 @@ func (s *DevelopmentAIAgentClientStore) FindTaskRequestReceipt(ctx context.Conte
 }
 
 func (s *PersistentAIAgentClientStore) FindTaskRequestReceipt(ctx context.Context, principal AuthorizationResult, taskID string, req AssignAIAgentTaskRequest) (AIAgentTaskActionResponse, bool, error) {
+	// Legacy CLI receipts may need message history for content verification.
+	if db, ok := s.snapshotStore.(*DynamoDBAIAgentClientSnapshot); ok && db != nil && req.cliExecution == nil && taskID != "" {
+		return db.findProjectedReceipt(ctx, principal, taskID, req)
+	}
 	if err := s.operationMu.lockContext(ctx); err != nil {
 		return AIAgentTaskActionResponse{}, false, err
 	}

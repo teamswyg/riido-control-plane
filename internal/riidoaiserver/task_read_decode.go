@@ -19,7 +19,13 @@ func (r *taskReadRequest) decode(name, expected string, item map[string]map[stri
 		return errAIAgentSnapshotConflict
 	}
 	entry := &taskPartIndex{hash: expected, chunks: dynamoDBStringValue(item, "chunk_hashes_json"), inline: dynamoDBStringValue(item, "part_gzip")}
-	if err = json.Unmarshal(raw, &entry.rows); err != nil {
+	if r.full {
+		var decoded AIAgentClientSnapshot
+		if err = unmarshalDynamoDBAIAgentClientSnapshotPart(name, raw, &decoded); err != nil {
+			return err
+		}
+		entry.threads, entry.messages = decoded.TaskThreads, decoded.TaskThreadMessages
+	} else if err = json.Unmarshal(raw, &entry.rows); err != nil {
 		return err
 	}
 	if err = r.selectRows(name, entry, snapshot); err != nil {
@@ -30,6 +36,14 @@ func (r *taskReadRequest) decode(name, expected string, item map[string]map[stri
 }
 
 func (r *taskReadRequest) selectRows(name string, entry *taskPartIndex, s *AIAgentClientSnapshot) error {
+	if r.full {
+		if name == dynamoDBAIAgentClientSnapshotPartTaskThreads {
+			s.TaskThreads = entry.threads
+		} else {
+			s.TaskThreadMessages = entry.messages
+		}
+		return nil
+	}
 	if name == dynamoDBAIAgentClientSnapshotPartTaskThreads {
 		if raw := entry.rows[r.task]; raw != nil {
 			var rows []AIAgentTaskThreadRecord
