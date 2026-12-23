@@ -20,15 +20,15 @@ func decodeSplitDynamoDBAIAgentClientSnapshot(items []map[string]map[string]stri
 		return AIAgentClientSnapshot{}, 0, err
 	}
 	parts := dynamoDBAIAgentClientSnapshotItemsByPart(items)
-	verifiedChunks := make(map[string][]byte, 3)
+	verifiedParts := make(map[string][]byte, 3)
 	for name, hash := range hashes {
 		item := parts[name]
 		raw, err := snapshotPartRaw(item, items)
 		if err != nil || hash != sha256Hex(raw) {
 			return AIAgentClientSnapshot{}, 0, errAIAgentSnapshotConflict
 		}
-		if dynamoDBStringValue(item, "chunk_hashes_json") != "" {
-			verifiedChunks[name] = raw
+		if name != dynamoDBAIAgentClientSnapshotPartTaskAgentMemberships {
+			verifiedParts[name] = raw
 		}
 	}
 	snapshot := dynamoDBAIAgentClientSnapshotFromManifest(current)
@@ -39,7 +39,7 @@ func decodeSplitDynamoDBAIAgentClientSnapshot(items []map[string]map[string]stri
 			return AIAgentClientSnapshot{}, 0, fmt.Errorf("decode DynamoDB AI Agent client split snapshot: part %s is required", name)
 		}
 		encodedBytes += int64(len(dynamoDBStringValue(item, "part_gzip")))
-		if err := decodeVerifiedSnapshotPart(name, item, &snapshot, items, verifiedChunks); err != nil {
+		if err := decodeVerifiedSnapshotPart(name, item, &snapshot, items, verifiedParts); err != nil {
 			return AIAgentClientSnapshot{}, 0, err
 		}
 	}
@@ -58,7 +58,7 @@ func decodeSplitDynamoDBAIAgentClientSnapshot(items []map[string]map[string]stri
 			continue
 		}
 		encodedBytes += int64(len(dynamoDBStringValue(item, "part_gzip")))
-		if err := decodeVerifiedSnapshotPart(name, item, &snapshot, items, verifiedChunks); err != nil {
+		if err := decodeVerifiedSnapshotPart(name, item, &snapshot, items, verifiedParts); err != nil {
 			return AIAgentClientSnapshot{}, 0, err
 		}
 	}
