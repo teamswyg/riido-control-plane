@@ -3,6 +3,7 @@ package riidoaiserver
 import (
 	"context"
 	"encoding/json"
+	"sync"
 	"sync/atomic"
 )
 
@@ -10,7 +11,8 @@ import (
 // mutable store rows, or the CURRENT item. Inline payloads and ordered chunk
 // manifests must match the previously verified bytes even on a hash hit.
 type taskReadIndex struct {
-	threads, messages atomic.Pointer[taskPartIndex]
+	threads, messages           atomic.Pointer[taskPartIndex]
+	threadDecode, messageDecode sync.Mutex
 }
 type taskPartIndex struct {
 	hash, chunks, inline string
