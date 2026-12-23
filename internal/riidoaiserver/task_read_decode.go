@@ -12,6 +12,17 @@ func (r *taskReadRequest) decode(name, expected string, item map[string]map[stri
 		cached.chunks == dynamoDBStringValue(item, "chunk_hashes_json") && cached.inline == dynamoDBStringValue(item, "part_gzip") {
 		return r.selectRows(name, cached, snapshot)
 	}
+	// Subscribers can all miss the same new manifest before the first decode
+	// finishes. Coordinate only CPU work per immutable part, never network reads.
+	gate := &r.index.threadDecode
+	if name == dynamoDBAIAgentClientSnapshotPartTaskThreadMessages {
+		gate = &r.index.messageDecode
+	}
+	gate.Lock()
+	defer gate.Unlock()
+	if r.hit(item) {
+		return r.selectRows(name, r.hits[name], snapshot)
+	}
 	raw, err := snapshotPartRaw(item, items)
 	if err != nil {
 		return err

@@ -250,6 +250,10 @@
         },
         {
           "kind": "test",
+          "path": "internal/riidoaiserver/task_read_concurrent_test.go"
+        },
+        {
+          "kind": "test",
           "path": "internal/riidoaiserver/task_read_benchmark_test.go"
         },
         {
@@ -498,6 +502,10 @@
         {
           "kind": "test",
           "path": "internal/riidoaiserver/agent_event_projection_conflict_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/task_read_concurrent_test.go"
         },
         {
           "kind": "test",

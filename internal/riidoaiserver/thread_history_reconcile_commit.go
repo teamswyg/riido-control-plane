@@ -12,6 +12,11 @@ func (s *PersistentAIAgentClientStore) commitThreadHistoryRepairs(ctx context.Co
 	}
 	defer s.operationMu.Unlock()
 	_, native := s.snapshotStore.(*DynamoDBAIAgentClientSnapshot)
+	// Another writer advanced the local generation while we were reading
+	// projections. Restart the authorized read before any full reload or save.
+	if native && version < s.version {
+		return false, true, nil
+	}
 	if err := s.reloadAgentReadRecovery(ctx, native); err != nil {
 		return false, false, err
 	}
