@@ -28,6 +28,10 @@ func (d *deviceConnectionDelta) addWorkspace(device DeviceRecord, workspace stri
 
 func (s *DynamoDBAIAgentClientSnapshot) readDeviceConnection(ctx context.Context, creds AWSCredentials) (*deviceConnectionDelta, error) {
 	parts := []string{dynamoDBAIAgentClientSnapshotPartDeviceCredentials, dynamoDBAIAgentClientSnapshotPartDevices, dynamoDBAIAgentClientSnapshotPartDeviceConnections}
+	return s.readDeviceParts(ctx, creds, parts)
+}
+
+func (s *DynamoDBAIAgentClientSnapshot) readDeviceParts(ctx context.Context, creds AWSCredentials, parts []string) (*deviceConnectionDelta, error) {
 	ctx = context.WithValue(ctx, aiAgentReadPartsContextKey{}, parts)
 	items, err := s.readMembershipCommit(ctx, nil, creds)
 	if err != nil {
@@ -41,8 +45,10 @@ func (s *DynamoDBAIAgentClientSnapshot) readDeviceConnection(ctx context.Context
 	if err := decodeConversationManifestHashes([]byte(dynamoDBStringValue(current, "part_hashes_json")), &hashes); err != nil {
 		return nil, err
 	}
-	if hashes[dynamoDBAIAgentClientSnapshotPartDevices] == "" || hashes[dynamoDBAIAgentClientSnapshotPartDeviceCredentials] == "" {
-		return nil, errAIAgentSnapshotConflict
+	for _, name := range parts {
+		if name != dynamoDBAIAgentClientSnapshotPartDeviceConnections && hashes[name] == "" {
+			return nil, errAIAgentSnapshotConflict
+		}
 	}
 	snapshot, _, err := decodeAgentReadProjection(ctx, items, parts, nil)
 	if err != nil {

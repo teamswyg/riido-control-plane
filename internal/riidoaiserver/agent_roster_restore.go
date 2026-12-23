@@ -20,6 +20,10 @@ func compactRosterThread(thread *AIAgentTaskThreadRecord) {
 // Never mutate the verified source. The same rows can back several readers.
 func copyRosterThread(thread AIAgentTaskThreadRecord) AIAgentTaskThreadRecord {
 	compactRosterThread(&thread) // also covers legacy snapshots
+	return copyReadThread(thread)
+}
+
+func copyReadThread(thread AIAgentTaskThreadRecord) AIAgentTaskThreadRecord {
 	thread = copyTaskThread(thread)
 	if thread.ReactionSourceMessageID != nil {
 		id := *thread.ReactionSourceMessageID
@@ -34,6 +38,9 @@ func copyRosterThread(thread AIAgentTaskThreadRecord) AIAgentTaskThreadRecord {
 func (s *DevelopmentAIAgentClientStore) restoreAgentReadSnapshot(snapshot AIAgentClientSnapshot, kind aiAgentReadProjection) error {
 	if isRosterRead(kind) {
 		return s.restoreSnapshotWithSubscriberMode(snapshot, false, copyRosterThread)
+	}
+	if kind == agentReadSync {
+		return s.restoreSnapshotWithSubscriberMode(snapshot, false, copyReadThread)
 	}
 	return s.restoreSnapshot(snapshot)
 }

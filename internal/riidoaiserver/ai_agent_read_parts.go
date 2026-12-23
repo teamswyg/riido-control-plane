@@ -9,12 +9,16 @@ const (
 	agentReadHistory
 	agentReadReconcile
 	agentReadSync
+	agentReadReceipt
 )
 
 type aiAgentReadPartsContextKey struct{}
 
 func agentReadParts(kind aiAgentReadProjection) []string {
 	parts := []string{dynamoDBAIAgentClientSnapshotPartAgents, dynamoDBAIAgentClientSnapshotPartTaskThreads}
+	if kind == agentReadReceipt {
+		return append(parts, dynamoDBAIAgentClientSnapshotPartTaskRequestReceipts)
+	}
 	if kind != agentReadReconcile {
 		parts = append(parts, dynamoDBAIAgentClientSnapshotPartTaskAgentMemberships)
 	}
