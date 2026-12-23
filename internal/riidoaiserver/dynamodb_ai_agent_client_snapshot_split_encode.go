@@ -6,7 +6,7 @@ import (
 )
 
 func encodeSplitDynamoDBAIAgentClientSnapshot(snapshot AIAgentClientSnapshot, previousHashes map[string]string) ([]map[string]map[string]string, map[string]string, int64, error) {
-	parts, err := encodeDynamoDBAIAgentClientSnapshotParts(snapshot)
+	parts, err := encodeDynamoDBAIAgentClientSnapshotParts(snapshot, previousHashes)
 	if err != nil {
 		return nil, nil, 0, err
 	}
@@ -31,7 +31,7 @@ func encodeSplitDynamoDBAIAgentClientSnapshot(snapshot AIAgentClientSnapshot, pr
 	return items, hashes, encodedBytes, nil
 }
 
-func encodeDynamoDBAIAgentClientSnapshotParts(snapshot AIAgentClientSnapshot) ([]dynamoDBAIAgentClientSnapshotPart, error) {
+func encodeDynamoDBAIAgentClientSnapshotParts(snapshot AIAgentClientSnapshot, previousHashes map[string]string) ([]dynamoDBAIAgentClientSnapshotPart, error) {
 	values := []struct {
 		name  string
 		value any
@@ -55,7 +55,11 @@ func encodeDynamoDBAIAgentClientSnapshotParts(snapshot AIAgentClientSnapshot) ([
 	values = withCommentThreadLinksPart(values, snapshot.PendingCommentThreadLinks)
 	parts := make([]dynamoDBAIAgentClientSnapshotPart, 0, len(values))
 	for _, value := range values {
-		part, err := encodeDynamoDBAIAgentClientSnapshotPart(value.name, value.value)
+		previous := previousHashes[value.name]
+		if value.name == dynamoDBAIAgentClientSnapshotPartTaskAgentMemberships {
+			previous = ""
+		}
+		part, err := encodeChangedSnapshotPart(value.name, value.value, previous)
 		if err != nil {
 			return nil, err
 		}
@@ -65,9 +69,19 @@ func encodeDynamoDBAIAgentClientSnapshotParts(snapshot AIAgentClientSnapshot) ([
 }
 
 func encodeDynamoDBAIAgentClientSnapshotPart(name string, value any) (dynamoDBAIAgentClientSnapshotPart, error) {
+	return encodeChangedSnapshotPart(name, value, "")
+}
+
+// Compute the canonical hash before compression. A committed, unchanged
+// part needs only its hash in CURRENT. Membership is always written.
+func encodeChangedSnapshotPart(name string, value any, previous string) (dynamoDBAIAgentClientSnapshotPart, error) {
 	jsonBytes, err := json.Marshal(value)
 	if err != nil {
 		return dynamoDBAIAgentClientSnapshotPart{}, fmt.Errorf("encode AI Agent client snapshot part %s: %w", name, err)
+	}
+	hash := sha256Hex(jsonBytes)
+	if hash == previous {
+		return dynamoDBAIAgentClientSnapshotPart{name: name, hash: hash}, nil
 	}
 	gzipped, err := gzipBase64(jsonBytes)
 	if err != nil {
@@ -76,6 +90,6 @@ func encodeDynamoDBAIAgentClientSnapshotPart(name string, value any) (dynamoDBAI
 	return dynamoDBAIAgentClientSnapshotPart{
 		name: name,
 		gzip: gzipped,
-		hash: sha256Hex(jsonBytes),
+		hash: hash,
 	}, nil
 }

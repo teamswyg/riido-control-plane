@@ -9,6 +9,10 @@ func decodeCommittedTaskAgentMemberships(current, item map[string]map[string]str
 }
 
 func decodeCommittedAIAgentClientPart(name string, current, item map[string]map[string]string, items []map[string]map[string]string, snapshot *AIAgentClientSnapshot) error {
+	return decodeCommittedWithHistory(name, current, item, items, snapshot, nil)
+}
+
+func decodeCommittedWithHistory(name string, current, item map[string]map[string]string, items []map[string]map[string]string, snapshot *AIAgentClientSnapshot, history *taskReadRequest) error {
 	var hashes map[string]string
 	manifest := dynamoDBStringValue(current, "part_hashes_json")
 	if manifest == "" {
@@ -23,6 +27,9 @@ func decodeCommittedAIAgentClientPart(name string, current, item map[string]map[
 	}
 	if expected == "" || item == nil || dynamoDBStringValue(item, "part_hash") != expected {
 		return fmt.Errorf("decode DynamoDB AI Agent client snapshot part %s: committed hash mismatch or missing part", name)
+	}
+	if history != nil && history.slot(name) != nil {
+		return history.decode(name, expected, item, items, snapshot)
 	}
 	raw, err := snapshotPartRaw(item, items)
 	if err != nil {

@@ -10,10 +10,13 @@ func clientVisibleTaskThreadText(message string) string {
 		return message
 	}
 	message = stripRiidoLogBlocks(message)
-	message = clientVisibleMarkdownLocalLinkPattern.ReplaceAllString(message, "$1")
-	message = clientVisibleAngleLocalPathPattern.ReplaceAllString(message, "로컬 파일")
-	message = clientVisibleApplicationSupportLocalPathPattern.ReplaceAllString(message, "로컬 파일")
-	message = clientVisibleLocalPathPattern.ReplaceAllString(message, "로컬 파일")
+	// Check after stripping logs, which can join path fragments.
+	if strings.Contains(message, "/Users/") || strings.Contains(message, "/private/var/") || strings.Contains(message, "/var/folders/") || strings.Contains(message, "/tmp/") {
+		message = clientVisibleMarkdownLocalLinkPattern.ReplaceAllString(message, "$1")
+		message = clientVisibleAngleLocalPathPattern.ReplaceAllString(message, "로컬 파일")
+		message = clientVisibleApplicationSupportLocalPathPattern.ReplaceAllString(message, "로컬 파일")
+		message = clientVisibleLocalPathPattern.ReplaceAllString(message, "로컬 파일")
+	}
 	message = restoreClientVisibleInlineCode(message)
 	message = clientVisibleLocalizedTaskThreadText(message)
 	if confirmationMessage, ok := clientVisibleLocalApprovalMessage(message); ok {

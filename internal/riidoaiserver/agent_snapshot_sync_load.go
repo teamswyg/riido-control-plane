@@ -3,7 +3,8 @@ package riidoaiserver
 import "context"
 
 func (s *agentSnapshotSyncState) loadCommittedView(ctx context.Context) error {
-	view, version, _, err := s.client.nativeAgentReadView(ctx, agentReadSync, s.principal)
+	read := &streamRead{previous: s.view, last: s.history}
+	view, version, _, err := s.client.nativeAgentReadView(context.WithValue(ctx, streamReadKey{}, read), agentReadSync, s.principal)
 	if err != nil {
 		return err
 	}
@@ -12,7 +13,8 @@ func (s *agentSnapshotSyncState) loadCommittedView(ctx context.Context) error {
 		if _, err := s.client.ListWorkspaceAssignedAgentProfiles(ctx, s.principal); err != nil {
 			return err
 		}
-		view, version, _, err = s.client.nativeAgentReadView(ctx, agentReadSync, s.principal)
+		read = &streamRead{}
+		view, version, _, err = s.client.nativeAgentReadView(context.WithValue(ctx, streamReadKey{}, read), agentReadSync, s.principal)
 		if err != nil {
 			return err
 		}
@@ -20,6 +22,10 @@ func (s *agentSnapshotSyncState) loadCommittedView(ctx context.Context) error {
 			return errAIAgentSnapshotConflict
 		}
 	}
+	if !read.reused {
+		s.threadCursor = ""
+	}
+	s.history = read.current
 	s.view, s.version = view, version
 	return nil
 }

@@ -28,12 +28,12 @@ func onboardingReceipts(receipts map[string]taskRequestReceipt) map[string]taskR
 // Apply only changes made since this adapter last observed onboarding state.
 // CURRENT and these parts are read atomically; the existing CURRENT condition
 // fences a competing commit between this read and the transaction write.
-func (s *DynamoDBAIAgentClientSnapshot) mergeCommittedOnboardingSnapshot(items []map[string]map[string]string, requested *AIAgentClientSnapshot) error {
+func (s *DynamoDBAIAgentClientSnapshot) mergeCommittedOnboardingSnapshot(items []map[string]map[string]string, requested *AIAgentClientSnapshot, history *taskReadRequest) error {
 	current := dynamoDBAIAgentClientSnapshotCurrentItem(items)
 	parts := dynamoDBAIAgentClientSnapshotItemsByPart(items)
 	var committed AIAgentClientSnapshot
 	for _, name := range onboardingOwnedPartNames {
-		if err := decodeCommittedAIAgentClientPart(name, current, parts[name], items, &committed); err != nil {
+		if err := decodeCommittedWithHistory(name, current, parts[name], items, &committed, history); err != nil {
 			return err
 		}
 	}

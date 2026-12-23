@@ -65,5 +65,8 @@ func decodeAgentReadProjection(ctx context.Context, items []map[string]map[strin
 		}
 		bytes += int64(len(dynamoDBStringValue(item, "part_gzip")))
 	}
+	if read, _ := ctx.Value(streamReadKey{}).(*streamRead); read != nil {
+		read.observe(snapshot.WorkspaceID, hashes)
+	}
 	return snapshot, bytes, nil
 }

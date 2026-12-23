@@ -3,6 +3,8 @@ package riidoaiserver
 import "strings"
 
 type composedAssignRequest struct {
+	// Only for formatting mentions within this request. Handoffs recheck access.
+	mentionAgents         []AgentClientRecord
 	Request               AssignRequest
 	IntentGateRequired    bool
 	AgentOwnerPrincipalID string

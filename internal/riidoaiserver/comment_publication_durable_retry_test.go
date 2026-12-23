@@ -20,6 +20,11 @@ func (s *commentHistoryUnavailableClient) ListAIAgentTaskThreadHistory(context.C
 // A runtime event can be published after assignment creation timed out. Retrying
 // that request must restore the source comment without preparing a second run.
 func TestCommentPublicationDurableRetryDoesNotRecomposeConversation(t *testing.T) {
+	checkMissingCommentPublication(t, false, "running")
+}
+
+func checkMissingCommentPublication(t *testing.T, early bool, state string) {
+	t.Helper()
 	f := newMembershipSharedDynamoFixture(t)
 	client, assignments := newMembershipDynamoReplica(t, f)
 	publisher := &timeoutCommentPublisher{PersistentAIAgentClientStore: client}
@@ -63,9 +68,27 @@ func TestCommentPublicationDurableRetryDoesNotRecomposeConversation(t *testing.T
 	if err != nil || !found {
 		t.Fatalf("durable assignment missing: found=%v err=%v", found, err)
 	}
-	advanceFailedPublicationExecution(t, assignments, projection.Assignment, "running")
-	runtimeThread := projectCommentPublicationRuntimeEvent(t, client, evidence, publisher.assignmentID, "running", false)
+	advanceFailedPublicationExecution(t, assignments, projection.Assignment, state)
+	if early {
+		other, journal := newMembershipDynamoReplica(t, f)
+		eventServer := server(other, journal)
+		event := TaskEvent{TaskID: evidence.TaskID, AgentID: evidence.AgentID, AssignmentID: publisher.assignmentID}
+		if err := eventServer.ensureEventCommentPublication(t.Context(), event); err != nil {
+			t.Fatal(err)
+		}
+		if err := eventServer.ensureEventCommentPublication(t.Context(), event); err != nil {
+			t.Fatal(err)
+		}
+		client = other
+	}
+	runtimeThread := projectCommentPublicationRuntimeEvent(t, client, evidence, publisher.assignmentID, state, early)
+	if early && state == "completed" && runtimeThread.ResultMessage != "runtime result before publication retry" {
+		t.Fatalf("lost terminal reply: %q", runtimeThread.ResultMessage)
+	}
 	restartedClient, restartedAssignments := newMembershipDynamoReplica(t, f)
+	if early {
+		assertCommentPublicationRetryThreads(t, restartedClient, evidence, true, runtimeThread)
+	}
 	restarted := server(&commentHistoryUnavailableClient{restartedClient}, restartedAssignments)
 	for range 2 {
 		if w := submit(restarted); w.Code != http.StatusAccepted {

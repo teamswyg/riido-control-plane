@@ -34,7 +34,8 @@ func (s *DynamoDBAIAgentClientSnapshot) load(ctx context.Context, credentials AW
 		return AIAgentClientSnapshot{}, false, err
 	}
 	decodeStarted := time.Now()
-	snapshot, snapshotBytes, err = decodeSplitDynamoDBAIAgentClientSnapshot(items)
+	history, _ := ctx.Value(taskReadKey{}).(*taskReadRequest)
+	snapshot, snapshotBytes, err = decodeSnapshotWithHistory(items, history)
 	recordWorkspaceProfileSnapshotStage(ctx, "snapshot_decode", time.Since(decodeStarted))
 	if err != nil {
 		return AIAgentClientSnapshot{}, false, err

@@ -6,6 +6,10 @@ import (
 )
 
 func decodeSplitDynamoDBAIAgentClientSnapshot(items []map[string]map[string]string) (AIAgentClientSnapshot, int64, error) {
+	return decodeSnapshotWithHistory(items, nil)
+}
+
+func decodeSnapshotWithHistory(items []map[string]map[string]string, history *taskReadRequest) (AIAgentClientSnapshot, int64, error) {
 	current := dynamoDBAIAgentClientSnapshotCurrentItem(items)
 	if current == nil {
 		return AIAgentClientSnapshot{}, 0, errors.New("decode DynamoDB AI Agent client split snapshot: CURRENT item is required")
@@ -20,18 +24,24 @@ func decodeSplitDynamoDBAIAgentClientSnapshot(items []map[string]map[string]stri
 		return AIAgentClientSnapshot{}, 0, err
 	}
 	parts := dynamoDBAIAgentClientSnapshotItemsByPart(items)
-	verifiedChunks := make(map[string][]byte, 3)
+	snapshot := dynamoDBAIAgentClientSnapshotFromManifest(current)
+	verifiedParts := make(map[string][]byte, 3)
 	for name, hash := range hashes {
 		item := parts[name]
+		if history != nil && history.full && history.slot(name) != nil {
+			if err := history.decode(name, hash, item, items, &snapshot); err != nil {
+				return AIAgentClientSnapshot{}, 0, err
+			}
+			continue
+		}
 		raw, err := snapshotPartRaw(item, items)
 		if err != nil || hash != sha256Hex(raw) {
 			return AIAgentClientSnapshot{}, 0, errAIAgentSnapshotConflict
 		}
-		if dynamoDBStringValue(item, "chunk_hashes_json") != "" {
-			verifiedChunks[name] = raw
+		if name != dynamoDBAIAgentClientSnapshotPartTaskAgentMemberships {
+			verifiedParts[name] = raw
 		}
 	}
-	snapshot := dynamoDBAIAgentClientSnapshotFromManifest(current)
 	var encodedBytes int64
 	for _, name := range dynamoDBAIAgentClientSnapshotRequiredPartNames {
 		item := parts[name]
@@ -39,7 +49,10 @@ func decodeSplitDynamoDBAIAgentClientSnapshot(items []map[string]map[string]stri
 			return AIAgentClientSnapshot{}, 0, fmt.Errorf("decode DynamoDB AI Agent client split snapshot: part %s is required", name)
 		}
 		encodedBytes += int64(len(dynamoDBStringValue(item, "part_gzip")))
-		if err := decodeVerifiedSnapshotPart(name, item, &snapshot, items, verifiedChunks); err != nil {
+		if history != nil && history.full && history.slot(name) != nil && hashes[name] != "" {
+			continue
+		}
+		if err := decodeVerifiedSnapshotPart(name, item, &snapshot, items, verifiedParts); err != nil {
 			return AIAgentClientSnapshot{}, 0, err
 		}
 	}
@@ -58,7 +71,10 @@ func decodeSplitDynamoDBAIAgentClientSnapshot(items []map[string]map[string]stri
 			continue
 		}
 		encodedBytes += int64(len(dynamoDBStringValue(item, "part_gzip")))
-		if err := decodeVerifiedSnapshotPart(name, item, &snapshot, items, verifiedChunks); err != nil {
+		if history != nil && history.full && history.slot(name) != nil && hashes[name] != "" {
+			continue
+		}
+		if err := decodeVerifiedSnapshotPart(name, item, &snapshot, items, verifiedParts); err != nil {
 			return AIAgentClientSnapshot{}, 0, err
 		}
 	}

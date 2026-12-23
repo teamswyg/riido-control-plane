@@ -8,6 +8,10 @@ import (
 )
 
 func (s *DevelopmentAIAgentClientStore) snapshotSyncCursors(ctx context.Context, principal AuthorizationResult) (agentSnapshotSyncCursors, error) {
+	return s.syncCursors(ctx, principal, "")
+}
+
+func (s *DevelopmentAIAgentClientStore) syncCursors(ctx context.Context, principal AuthorizationResult, threadCursor string) (agentSnapshotSyncCursors, error) {
 	bootstrap, err := s.BootstrapAIAgentClient(ctx, principal, ClientKindWeb)
 	if err != nil {
 		return agentSnapshotSyncCursors{}, err
@@ -19,6 +23,35 @@ func (s *DevelopmentAIAgentClientStore) snapshotSyncCursors(ctx context.Context,
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if threadCursor == "" {
+		threadCursor = s.threadCursorLocked(principal)
+	}
+	daemons := map[string]DeviceDaemonRecord{}
+	// Scope daemon cursor to visible devices; never hash hidden device state.
+	for _, device := range bootstrap.Devices {
+		for key, daemon := range s.daemons {
+			if daemon.DeviceID != device.DeviceID {
+				continue
+			}
+			daemon.LastSeenAt, daemon.UptimeSeconds = time.Time{}, 0
+			daemons[key] = daemon
+		}
+	}
+	return agentSnapshotSyncCursors{
+		Threads: threadCursor, Membership: snapshotSyncHash(profiles),
+		Bootstrap: snapshotSyncHash(bootstrap), Presence: snapshotSyncHash([]any{bootstrap.Devices, daemons}),
+	}, nil
+}
+
+func snapshotSyncHash(value any) string {
+	data, err := json.Marshal(value)
+	if err != nil {
+		panic(err)
+	} // All inputs are owned JSON records, no arbitrary values.
+	return sha256Hex(data)
+}
+
+func (s *DevelopmentAIAgentClientStore) threadCursorLocked(principal AuthorizationResult) string {
 	taskIDs := make([]string, 0, len(s.taskThreads))
 	for id := range s.taskThreads {
 		taskIDs = append(taskIDs, id)
@@ -40,27 +73,5 @@ func (s *DevelopmentAIAgentClientStore) snapshotSyncCursors(ctx context.Context,
 			}
 		}
 	}
-	daemons := map[string]DeviceDaemonRecord{}
-	// Scope daemon cursor to visible devices; never hash hidden device state.
-	for _, device := range bootstrap.Devices {
-		for key, daemon := range s.daemons {
-			if daemon.DeviceID != device.DeviceID {
-				continue
-			}
-			daemon.LastSeenAt, daemon.UptimeSeconds = time.Time{}, 0
-			daemons[key] = daemon
-		}
-	}
-	return agentSnapshotSyncCursors{
-		Threads: snapshotSyncHash([]any{threads, messages}), Membership: snapshotSyncHash(profiles),
-		Bootstrap: snapshotSyncHash(bootstrap), Presence: snapshotSyncHash([]any{bootstrap.Devices, daemons}),
-	}, nil
-}
-
-func snapshotSyncHash(value any) string {
-	data, err := json.Marshal(value)
-	if err != nil {
-		panic(err)
-	} // All inputs are owned JSON records, no arbitrary values.
-	return sha256Hex(data)
+	return snapshotSyncHash([]any{threads, messages})
 }

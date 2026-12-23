@@ -44,12 +44,12 @@ func (s Server) prepareThreadMessage(ctx context.Context, principal Authorizatio
 	if target.AgentID != selected.AgentID && target.ThreadID != "" && !taskThreadMessageStartsNewExecution(target) {
 		return preparedThreadMessage{}, ErrAIAgentTaskThreadConflict
 	}
-	request, taskContext, err := s.assignRequestFromAIAgentTaskThreadMessage(ctx, principal, bearer, taskID, threadID, req, selected, history)
-	prepared := preparedThreadMessage{Selected: selected, Request: request, TaskContext: taskContext, StartsNewExecution: target.AgentID != selected.AgentID || taskThreadMessageStartsNewExecution(selected)}
+	composed, err := s.assignRequestFromAIAgentTaskThreadMessage(ctx, principal, bearer, taskID, threadID, req, selected, history)
+	prepared := preparedThreadMessage{Selected: selected, Request: composed.Request, TaskContext: composed.TaskContext, StartsNewExecution: target.AgentID != selected.AgentID || taskThreadMessageStartsNewExecution(selected)}
 	if err == nil && prepared.StartsNewExecution {
 		prepared.CommentInvocation, err = s.prepareCommentFollowup(ctx, principal, selected, target.AgentID)
 		if err == nil && prepared.CommentInvocation != nil {
-			err = s.appendCommentInvocationPrompt(ctx, principal, taskID, &prepared.Request)
+			appendMentionCatalog(&prepared.Request, composed.mentionAgents)
 		}
 	}
 	return prepared, err

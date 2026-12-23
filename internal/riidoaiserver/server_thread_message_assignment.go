@@ -22,7 +22,7 @@ func (s Server) readTaskThreadMessageContext(ctx context.Context, principal Auth
 	return selected, history, err
 }
 
-func (s Server) assignRequestFromAIAgentTaskThreadMessage(ctx context.Context, principal AuthorizationResult, bearerToken, taskID, threadID string, req CreateAIAgentTaskThreadMessageRequest, selectedThread AIAgentTaskThreadRecord, history AIAgentTaskThreadHistoryCollectionResponse) (AssignRequest, *AIAgentTaskContext, error) {
+func (s Server) assignRequestFromAIAgentTaskThreadMessage(ctx context.Context, principal AuthorizationResult, bearerToken, taskID, threadID string, req CreateAIAgentTaskThreadMessageRequest, selectedThread AIAgentTaskThreadRecord, history AIAgentTaskThreadHistoryCollectionResponse) (composedAssignRequest, error) {
 	target := threadMessageExecutionThread(selectedThread, history, req.targetAgentID)
 	composed, err := s.assignRequestFromAIAgentClientTaskResult(ctx, principal, bearerToken, taskID, AssignAIAgentTaskRequest{
 		AgentID:             target.AgentID,
@@ -31,28 +31,28 @@ func (s Server) assignRequestFromAIAgentTaskThreadMessage(ctx context.Context, p
 		VerifiedTaskContext: req.verifiedTaskContext,
 	})
 	if err != nil {
-		return AssignRequest{}, nil, err
+		return composedAssignRequest{}, err
 	}
-	assignmentReq := composed.Request
-	since, err := s.applyThreadNativeResume(ctx, principal, target, &assignmentReq, composed.AgentOwnerPrincipalID)
+	assignmentReq := &composed.Request
+	since, err := s.applyThreadNativeResume(ctx, principal, target, assignmentReq, composed.AgentOwnerPrincipalID)
 	if errors.Is(err, errNativeSessionUnavailable) {
-		recovered, recoveryErr := s.preparePreStartRetry(ctx, principal, target, history, &assignmentReq, composed.TaskContext, req.Body)
+		recovered, recoveryErr := s.preparePreStartRetry(ctx, principal, target, history, assignmentReq, composed.TaskContext, req.Body)
 		if recoveryErr != nil {
-			return AssignRequest{}, nil, recoveryErr
+			return composedAssignRequest{}, recoveryErr
 		}
 		if recovered {
-			return assignmentReq, composed.TaskContext, nil
+			return composed, nil
 		}
 	}
 	if err != nil {
-		return AssignRequest{}, nil, err
+		return composedAssignRequest{}, err
 	}
 	if assignmentReq.ResumeSessionID != "" {
 		assignmentReq.Prompt = resumedFollowupPrompt(req.Body, target, req, history.Threads, since)
 	} else {
 		assignmentReq.Prompt = appendAIAgentTaskThreadMessagePrompt(assignmentReq.Prompt, selectedThread, req, history.Threads...)
 	}
-	return assignmentReq, composed.TaskContext, nil
+	return composed, nil
 }
 
 func selectAIAgentThreadForFollowup(threads AIAgentTaskThreadCollectionResponse, threadID string) (AIAgentTaskThreadRecord, error) {

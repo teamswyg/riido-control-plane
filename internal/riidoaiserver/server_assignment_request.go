@@ -73,5 +73,6 @@ func (s Server) assignRequestFromAIAgentClientTaskResult(
 	}
 	// Profile ownership is distinct from the connected physical runtime ownership.
 	composed.AgentOwnerPrincipalID = selected.OwnerPrincipalID
+	composed.mentionAgents = agents.Agents
 	return composed, err
 }
