@@ -50,6 +50,7 @@ func (s Server) handleCommentDelivery(w http.ResponseWriter, r *http.Request) {
 		writeCommentDeliveryError(w, err)
 		return
 	}
+	logCommentAdmission(response.AssignmentID, started)
 	writeJSON(w, http.StatusAccepted, response)
 }
 
