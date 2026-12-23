@@ -20,6 +20,44 @@
   ],
   "chains": [
     {
+      "id": "ready_start_cancellation_error_observation",
+      "observation": "An unconfirmed Ready acknowledgement can end as cancelled before provider execution starts, while the existing failure observer only records assignment_failed events.",
+      "hypothesis": "A separate error observation for the explicit Ready start-failure diagnostic preserves the cancellation outcome while making this unsuccessful admission visible to monitoring.",
+      "claims": [
+        "assignment_operation_journal_must_preserve_replay_and_claim_ports",
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/assignment_start_failure_observation.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/committed_event_observation.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/assignment_start_failure_observation_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/assignment_start_failure_committed_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Observe only committed failed or cancelled events with the explicit Ready diagnostic. Keep ordinary cancellation and completed runs unchanged, emit only bounded categories, and deduplicate through the existing committed-event boundary.",
+      "next_loop": "ai_agent_load_harness"
+    },
+    {
       "id": "runtime_presence_and_comment_receipts",
       "observation": "Runtime registration read conversation history and a new comment waited behind unrelated snapshot writes. A dashboard could keep an expired cancellation as the current run.",
       "hypothesis": "Reading committed credentials and receipts independently and reusing verified conversation rows should leave the writer available for actual changes. An expired lease must not be counted as a live cancellation.",
