@@ -16,6 +16,7 @@ const (
 
 type agentRuntimePresence struct {
 	Key               string               `json:"-"`
+	Session           string               `json:"session,omitempty"`
 	Fingerprint       string               `json:"fingerprint"`
 	ObservedAt        time.Time            `json:"observed_at"`
 	UptimeSeconds     int                  `json:"uptime_seconds"`
@@ -55,5 +56,6 @@ func (s *DevelopmentAIAgentClientStore) runtimePresenceLocked(daemon DeviceDaemo
 	if err != nil {
 		return agentRuntimePresence{}, false
 	}
-	return agentRuntimePresence{Key: runtimePresencePKPrefix + sha256Hex(key), Fingerprint: sha256Hex(encoded), ObservedAt: daemon.LastSeenAt, UptimeSeconds: daemon.UptimeSeconds, RuntimeDetectedAt: observed}, true
+	process := daemonPresenceRequest{DaemonID: daemon.DaemonID, PID: daemon.PID, StartedAt: daemon.StartedAt, AppVersion: daemon.AppVersion, Profile: daemon.Profile}
+	return agentRuntimePresence{Session: process.session(credential.ownerPrincipalID, hex.EncodeToString(credential.secretHash[:])), Key: runtimePresencePKPrefix + sha256Hex(key), Fingerprint: sha256Hex(encoded), ObservedAt: daemon.LastSeenAt, UptimeSeconds: daemon.UptimeSeconds, RuntimeDetectedAt: observed}, true
 }

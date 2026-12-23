@@ -11,7 +11,7 @@ func TestUnchangedSnapshotPartSkipsCompression(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	parts, err := encodeDynamoDBAIAgentClientSnapshotParts(s, hashes)
+	parts, err := new(taskHistoryCache).encodeParts(s, hashes)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -21,7 +21,7 @@ func TestUnchangedSnapshotPartSkipsCompression(t *testing.T) {
 		}
 	}
 	s.TaskThreads["task"][0].Message += "x"
-	changed, err := encodeDynamoDBAIAgentClientSnapshotParts(s, hashes)
+	changed, err := new(taskHistoryCache).encodeParts(s, hashes)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -20,6 +20,336 @@
   ],
   "chains": [
     {
+      "id": "comment_admission_9580",
+      "observation": "RIID-9580: a comment took 21.71 s to reach Running, including 18.94 s after Ready was persisted. Reading the same task twice also delays admission.",
+      "hypothesis": "Use one authorized task view for messages and legacy sources. The stable lease-bound daemon handshake is already durable, so it can leave the comment pending until the first visible event.",
+      "claims": [
+        "sse_reconnect_must_resume_after_last_event_id",
+        "server_route_handlers_must_stay_semantically_split",
+        "assignment_operation_journal_must_preserve_replay_and_claim_ports",
+        "cli_installation_link_must_preserve_key_and_policy_fences",
+        "execution_coverage_must_fence_installation_permission"
+      ],
+      "changes": [
+        {
+          "kind": "manifest",
+          "path": "docs/20-domain/assignment-operation-journal.riido.json"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_event_handler.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/ai_agent_client_persistent_method_list_ai_agent_task_thread_history.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_conversation_legacy.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_delivery_handler.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/comment_start_ack.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_start_ack_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_start_budget_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/comment_start_history_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "assignment-operation-journal-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Acknowledge only committed comment Ready and its internal preflight without a thread save. Keep installation, lease, stop and idempotency checks ahead of ACK. Running and terminal delivery still repair publication and retry projection failures. Compare redacted intake and journal times against three seconds.",
+      "next_loop": "closed_loop_candidate"
+    },
+    {
+      "id": "history_replay_release_9581",
+      "observation": "RIID-9581: a single comment mutation rewrote unrelated compressed history, replicas decoded every copy of a prompt, and the deploy workflow did not check accumulated data under concurrent reads.",
+      "hypothesis": "Preserve the canonical history digest and the rolling reader format with independently compressed task and thread members. Reconstruct only the final and claim images, retaining the full ordered event stream.",
+      "claims": [
+        "thread_history_must_keep_user_followups",
+        "sse_reconnect_must_resume_after_last_event_id",
+        "thread_history_v3_must_expose_stable_conversation_grouping",
+        "control_plane_performance_hot_paths_must_emit_evidence",
+        "ambiguous_task_context_must_ask_before_work",
+        "server_route_handlers_must_stay_semantically_split",
+        "assignment_operation_journal_must_preserve_replay_and_claim_ports",
+        "device_client_status_must_distinguish_install_update_and_ready",
+        "onboarding_completion_must_be_durable_and_idempotent",
+        "desktop_presence_must_observe_committed_account_connections",
+        "cli_installation_link_must_preserve_key_and_policy_fences",
+        "execution_coverage_must_fence_installation_permission"
+      ],
+      "changes": [
+        {
+          "kind": "workflow",
+          "path": ".github/workflows/control-plane-performance.yml"
+        },
+        {
+          "kind": "workflow",
+          "path": ".github/workflows/deploy-ai-agent-testnet.yml"
+        },
+        {
+          "kind": "manifest",
+          "path": "docs/20-domain/ai-agent-client-api.riido.json"
+        },
+        {
+          "kind": "manifest",
+          "path": "docs/20-domain/assignment-operation-journal.riido.json"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/assignment_operation_replay.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot_save.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot_split.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot_split_encode.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_membership_owned_save_save_membership_owned_snapshot.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_assignment_operation_decode.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_assignment_operation_store_replay_load.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_assignment_query_payload.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_conversation_chunk_io.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_conversation_chunk_stage.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_conversation_chunk_workers.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_conversation_chunks.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/replay_text.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/startup_replay.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/startup_replay_images.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/store_open_retry.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/task_history_cache.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/task_history_encode.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/task_history_member.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/task_history_read.go"
+        },
+        {
+          "kind": "script",
+          "path": "tools/controlplanepressure/release-gate.sh"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/history_release_gate_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/snapshot_encode_skip_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/startup_replay_fixture_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/startup_replay_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/task_history_storage_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/task_read_index_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "assignment-operation-journal-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Keep authorization, transaction and immutable lease fences. Test isolated writes, failed replay images, cold and changed history with 32 concurrent readers, and comment admission. Require positive results on PR and before deployment. Local workloads do not establish production capacity.",
+      "next_loop": "closed_loop_candidate"
+    },
+    {
+      "id": "daemon_sse_presence_9579",
+      "observation": "Idle daemon runtime snapshots accounted for 1629 of 2115 HTTP requests in a production sample. One device claimed work 380 ms after enqueue, yet the running state came much later.",
+      "hypothesis": "A process-only liveness report on a negotiated stream and a shared bounded cross-replica reader can avoid re-registering unchanged runtimes. Measure Ready and Running response costs separately from queue latency.",
+      "claims": [
+        "agent_runtime_binding_must_preserve_identity_and_visibility_contract",
+        "control_plane_performance_hot_paths_must_emit_evidence",
+        "server_route_handlers_must_stay_semantically_split",
+        "request_authorization_must_preserve_security_boundary",
+        "assignment_operation_journal_must_preserve_replay_and_claim_ports"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/server_daemon_assignment_events.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/daemon_stream_clock.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/assignment_change_hub.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/assignment_wake_loop.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/assignment_wake_reader.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/daemon_binding_revision.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/server_daemon_presence.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/runtime_presence_renewal.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_agent_runtime_presence.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_runtime_presence_batch.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_runtime_presence.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/agent_response_timing.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/server_route_registry.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/http_route.go"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/server_daemon_presence_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/assignment_wake_reader_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/assignment_wake_loop_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/daemon_binding_revision_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_response_timing_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/server_daemon_assignment_events_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/agent_runtime_presence_authority_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "go-ci-baseline-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Only renew an authenticated process against its matching, unexpired presence record. A failed or truncated hint read restores ordinary reconciliation. All claims, cancellations and leases remain with the authorized store.",
+      "next_loop": "ai_agent_load_harness"
+    },
+    {
       "id": "remote_terminal_queue_recovery",
       "observation": "A daemon consumed the queue hint while a stale replica still returned an active assignment that had already failed on another replica.",
       "hypothesis": "Confirming the durable terminal state before returning a local active assignment lets the same poll claim the next task. A periodic hint for queued agents without live leases recovers a missed poll without waking idle devices.",

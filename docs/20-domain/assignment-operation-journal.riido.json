@@ -60,7 +60,7 @@
     {
       "id": "stable-replay-order",
       "kind": "replay",
-      "rule": "order by last event sequence, recorded_at, then operation_id"
+      "rule": "order by last event sequence, recorded_at, then operation_id. Startup reads every event envelope. It fetches the exact immutable assignment image for the last record in that order and for each execution claim, sharing the final image across superseded non-claim records only during reconstruction. Validate the original claim against its own lease and fail on incomplete or reordered image batches. Public journal reads remain complete."
     },
     {
       "id": "dedupe-task-events",
@@ -100,7 +100,7 @@
     {
       "id": "durable-daemon-event-ack",
       "kind": "replay",
-      "rule": "For stable-key Ready and terminal events, atomically persist at most eight private hashed payload receipts with the operation and projection. Identical retries across replicas or restart restore the original event ACK and assignment acknowledgement fields without another event, outbox, log or span; reject semantic payload reuse and fail closed at the bound without evicting a receipt. A Ready ACK can authorize dispatch only while the current execution is still leased/ready with the same unexpired lease; Running, cancelling and terminal executions refuse it. The private receipt JSON is bounded to 16 KiB and validated before any durable write; the cap never evicts an original receipt."
+      "rule": "For stable-key Ready and terminal events, atomically persist at most eight private hashed payload receipts with the operation and projection. Identical retries across replicas or restart restore the original event ACK and assignment acknowledgement fields without another event, outbox, log or span; reject semantic payload reuse and fail closed at the bound without evicting a receipt. A Ready ACK can authorize dispatch only while the current execution is still leased/ready with the same unexpired lease; Running, cancelling and terminal executions refuse it. The private receipt JSON is bounded to 16 KiB and validated before any durable write; the cap never evicts an original receipt. On comment runs, the daemon's lease-bound, stable-key plain Ready and journal-only preflight recovery are internal start signals. Acknowledge them after durable assignment commit without writing conversation history. The first visible event, including failure before Running, still repairs comment publication and requires synchronous client projection."
     },
     {
       "id": "candidate-preflight-outside-actor",

@@ -6,7 +6,11 @@ import (
 )
 
 func encodeSplitDynamoDBAIAgentClientSnapshot(snapshot AIAgentClientSnapshot, previousHashes map[string]string) ([]map[string]map[string]string, map[string]string, int64, error) {
-	parts, err := encodeDynamoDBAIAgentClientSnapshotParts(snapshot, previousHashes)
+	return new(taskHistoryCache).encodeSplit(snapshot, previousHashes)
+}
+
+func (c *taskHistoryCache) encodeSplit(snapshot AIAgentClientSnapshot, previousHashes map[string]string) ([]map[string]map[string]string, map[string]string, int64, error) {
+	parts, err := c.encodeParts(snapshot, previousHashes)
 	if err != nil {
 		return nil, nil, 0, err
 	}
@@ -16,6 +20,9 @@ func encodeSplitDynamoDBAIAgentClientSnapshot(snapshot AIAgentClientSnapshot, pr
 	for _, part := range parts {
 		hashes[part.name] = part.hash
 		encodedBytes += int64(len(part.gzip))
+		for _, chunk := range part.chunks {
+			encodedBytes += int64(len(chunk))
+		}
 		// Always couple membership to CURRENT, including unchanged membership.
 		// A different writer may have replaced the physical part since our load.
 		if part.name != dynamoDBAIAgentClientSnapshotPartTaskAgentMemberships && previousHashes != nil && previousHashes[part.name] == part.hash {
@@ -31,7 +38,7 @@ func encodeSplitDynamoDBAIAgentClientSnapshot(snapshot AIAgentClientSnapshot, pr
 	return items, hashes, encodedBytes, nil
 }
 
-func encodeDynamoDBAIAgentClientSnapshotParts(snapshot AIAgentClientSnapshot, previousHashes map[string]string) ([]dynamoDBAIAgentClientSnapshotPart, error) {
+func (c *taskHistoryCache) encodeParts(snapshot AIAgentClientSnapshot, previousHashes map[string]string) ([]dynamoDBAIAgentClientSnapshotPart, error) {
 	values := []struct {
 		name  string
 		value any
@@ -58,7 +65,7 @@ func encodeDynamoDBAIAgentClientSnapshotParts(snapshot AIAgentClientSnapshot, pr
 		if value.name == dynamoDBAIAgentClientSnapshotPartTaskAgentMemberships {
 			previous = ""
 		}
-		part, err := encodeChangedSnapshotPart(value.name, value.value, previous)
+		part, err := c.encode(value.name, value.value, previous)
 		if err != nil {
 			return nil, err
 		}

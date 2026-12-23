@@ -19,7 +19,7 @@ func conversationPartItems(snapshot AIAgentClientSnapshot, part dynamoDBAIAgentC
 	item := dynamoDBAIAgentClientSnapshotPartItem(snapshot, part)
 	history := part.name == dynamoDBAIAgentClientSnapshotPartTaskThreadMessages || part.name == dynamoDBAIAgentClientSnapshotPartTaskThreads
 	splitHistory := history && snapshotHasConversationHistory(snapshot) && len(part.gzip) > conversationChunkBytes
-	if !splitHistory {
+	if !splitHistory && len(part.chunks) == 0 {
 		encoded, err := json.Marshal(item)
 		if err != nil {
 			return nil, err
@@ -33,15 +33,19 @@ func conversationPartItems(snapshot AIAgentClientSnapshot, part dynamoDBAIAgentC
 			return nil, errSnapshotItemBudget
 		}
 	}
+	if len(part.chunks) > 0 {
+		item["task_members"] = map[string]string{"S": "v1"}
+	}
 	items := []map[string]map[string]string{}
 	hashes := []string{}
 	for offset := 0; offset < len(part.gzip); offset += conversationChunkBytes {
 		body := part.gzip[offset:min(offset+conversationChunkBytes, len(part.gzip))]
+		part.chunks = append(part.chunks, body)
+	}
+	for _, body := range part.chunks {
 		hash := sha256Hex([]byte(body))
 		hashes = append(hashes, hash)
-		items = append(items, map[string]map[string]string{
-			"pk": {"S": conversationChunkPK}, "sk": {"S": hash}, "body": {"S": body},
-		})
+		items = append(items, historyBodyItem(hash, body))
 	}
 	manifest, err := json.Marshal(hashes)
 	if err != nil {

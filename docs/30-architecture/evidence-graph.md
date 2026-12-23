@@ -10,27 +10,27 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 - manual refresh: `gh workflow run evidence-graph.yml --ref main`
 - evidence artifact: `evidence-graph-evidence`
 - loop registry: `docs/30-architecture/loop-registry.riido.json`
-- chains: `327`
-- claim refs: `556`
-- change refs: `3379`
-- verifier refs: `2069`
-- evidence refs: `905`
+- chains: `330`
+- claim refs: `578`
+- change refs: `3425`
+- verifier refs: `2085`
+- evidence refs: `908`
 
 ## Compiled Chain Summary
 
-- complete chains: `327` / `327`
-- claim-bound chains: `327`
+- complete chains: `330` / `330`
+- claim-bound chains: `330`
 - unclaimed chains: `0`
 - next-loop targets: `10`
 
 | Next Loop | Chains | Claims | Changes | Verifiers | Evidence |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `closed_loop_candidate` | `210` | `341` | `2169` | `1246` | `565` |
+| `closed_loop_candidate` | `212` | `358` | `2201` | `1255` | `567` |
 | `ai_thread_history` | `36` | `74` | `487` | `280` | `90` |
 | `control_plane_performance_harness` | `32` | `37` | `248` | `263` | `81` |
 | `operational_readiness_release_harness` | `22` | `40` | `179` | `107` | `69` |
 | `closed_loop_candidate_decision` | `10` | `35` | `191` | `95` | `52` |
-| `ai_agent_load_harness` | `5` | `12` | `28` | `27` | `5` |
+| `ai_agent_load_harness` | `6` | `17` | `42` | `34` | `6` |
 | `provider_acceptance_harness` | `5` | `7` | `23` | `16` | `13` |
 | `closed_loop_candidate_intake` | `4` | `5` | `23` | `19` | `20` |
 | `loop_closure_audit` | `2` | `4` | `24` | `12` | `8` |
@@ -40,6 +40,9 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 
 | Chain | Claims | Changes | Verifiers | Evidence | Next Loop |
 | --- | ---: | ---: | ---: | ---: | --- |
+| `comment_admission_9580` | `5` | `6` | `3` | `1` | `closed_loop_candidate` |
+| `history_replay_release_9581` | `12` | `26` | `6` | `1` | `closed_loop_candidate` |
+| `daemon_sse_presence_9579` | `5` | `14` | `7` | `1` | `ai_agent_load_harness` |
 | `remote_terminal_queue_recovery` | `2` | `3` | `1` | `1` | `ai_agent_load_harness` |
 | `managed_provider_binding_on_wake` | `2` | `2` | `2` | `1` | `ai_agent_load_harness` |
 | `agent_roster_cross_replica_reconnect` | `4` | `13` | `13` | `1` | `ai_agent_load_harness` |

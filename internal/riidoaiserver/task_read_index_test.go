@@ -46,7 +46,7 @@ func TestTaskReadIndexChecksCommitAndIsolatesRows(t *testing.T) {
 	}
 	check("a", "x", "updated", 1)
 	item := dynamoDBAIAgentClientSnapshotItemsByPart(items)[dynamoDBAIAgentClientSnapshotPartTaskThreads]
-	item["part_gzip"]["S"] = "invalid"
+	item["chunk_hashes_json"]["S"] = "invalid"
 	if _, err := load("a", 1); err == nil {
 		t.Fatal("accepted modified payload")
 	}

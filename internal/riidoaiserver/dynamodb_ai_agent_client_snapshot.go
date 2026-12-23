@@ -23,6 +23,8 @@ type DynamoDBAIAgentClientSnapshotConfig struct {
 
 type DynamoDBAIAgentClientSnapshot struct {
 	runtimeIndex        runtimePartIndex
+	bodies              historyBodies
+	history             taskHistoryCache
 	rosterThreads       rosterThreadCache
 	projectionIndex     taskReadIndex
 	taskIndex           taskReadIndex

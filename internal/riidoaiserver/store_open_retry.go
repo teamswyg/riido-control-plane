@@ -22,7 +22,7 @@ func loadAssignmentOperationsWithOpenRetry(
 	var records []AssignmentOperationRecord
 	err := retryStoreOpenTransient(ctx, func() error {
 		var loadErr error
-		records, loadErr = loader.LoadAssignmentOperations(ctx)
+		records, loadErr = loader.LoadAssignmentOperations(context.WithValue(ctx, startupReplayKey{}, true))
 		return loadErr
 	})
 	return records, err

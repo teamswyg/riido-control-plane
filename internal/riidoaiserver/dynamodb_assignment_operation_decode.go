@@ -11,6 +11,18 @@ func assignmentOperationRecordFromDynamoDBItem(item map[string]map[string]string
 	if err := json.Unmarshal([]byte(dynamoDBStringValue(item, "assignment_json")), &assignment); err != nil {
 		return AssignmentOperationRecord{}, fmt.Errorf("decode assignment operation assignment_json: %w", err)
 	}
+	record, err := decodeOperationEnvelope(item)
+	if err != nil {
+		return AssignmentOperationRecord{}, err
+	}
+	record.Assignment = assignment
+	if err := validateAssignmentOperationRecord(record); err != nil {
+		return AssignmentOperationRecord{}, err
+	}
+	return record, nil
+}
+
+func decodeOperationEnvelope(item map[string]map[string]string) (AssignmentOperationRecord, error) {
 	var events []TaskEvent
 	if err := json.Unmarshal([]byte(dynamoDBStringValue(item, "events_json")), &events); err != nil {
 		return AssignmentOperationRecord{}, fmt.Errorf("decode assignment operation events_json: %w", err)
@@ -26,7 +38,6 @@ func assignmentOperationRecordFromDynamoDBItem(item map[string]map[string]string
 		TaskID:        dynamoDBStringValue(item, "task_id"),
 		AssignmentID:  dynamoDBStringValue(item, "assignment_id"),
 		AgentID:       dynamoDBStringValue(item, "operation_agent_id"),
-		Assignment:    assignment,
 		Events:        events,
 		RecordedAt:    recordedAt,
 	}
@@ -37,9 +48,6 @@ func assignmentOperationRecordFromDynamoDBItem(item map[string]map[string]string
 	}
 	if record.AgentID == "" {
 		record.AgentID = dynamoDBStringValue(item, "agent_id")
-	}
-	if err := validateAssignmentOperationRecord(record); err != nil {
-		return AssignmentOperationRecord{}, err
 	}
 	return record, nil
 }

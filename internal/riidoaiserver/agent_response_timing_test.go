@@ -34,6 +34,18 @@ func TestResponseTimingLogsOnlyAcceptedDeliveryMetadata(t *testing.T) {
 	if out.Len() != 0 {
 		t.Fatal("unrelated event logged")
 	}
+	req.State, req.EventType = AssignmentReady, EventAssignmentReady
+	logAgentResponseDelivery(req, response, received, received.Add(time.Second), received.Add(19*time.Second))
+	if !strings.Contains(out.String(), "ready_projected") || !strings.Contains(out.String(), "client_projection_ms=18000") || strings.Contains(out.String(), "PRIVATE") {
+		t.Fatal("missing ready split or unsafe output")
+	}
+	out.Reset()
+	req.State, req.EventType = AssignmentRunning, EventAssignmentRunning
+	logAgentResponseDelivery(req, response, received, received, received)
+	if !strings.Contains(out.String(), "running_projected") {
+		t.Fatal("missing running timing")
+	}
+	out.Reset()
 	req.State = AssignmentFailed
 	response.Assignment = nil
 	logAgentResponseDelivery(req, response, received, received, received)
