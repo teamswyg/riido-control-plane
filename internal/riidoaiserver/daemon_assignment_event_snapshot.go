@@ -23,11 +23,7 @@ func (s Server) daemonAssignmentSnapshot(ctx context.Context, deviceID, secret s
 func (s Server) daemonAssignmentBindings(ctx context.Context, deviceID, secret string) (daemonAssignmentEvent, error) {
 	ctx, cancel := context.WithTimeout(ctx, 3*time.Second)
 	defer cancel()
-	principal, err := s.devices.AuthorizeDeviceCredential(ctx, deviceID, secret, AuthorizationRequest{Resource: AuthorizationResourceAgent, Action: AuthorizationActionRead, DeviceID: deviceID})
-	if err != nil {
-		return daemonAssignmentEvent{}, err
-	}
-	bindings, err := s.daemonRuntime.ListAIAgentDaemonAgentBindings(ctx, principal, deviceID)
+	bindings, err := s.authenticatedDaemonBindings(ctx, deviceID, secret)
 	if err != nil {
 		return daemonAssignmentEvent{}, err
 	}

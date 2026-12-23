@@ -6,10 +6,25 @@ import (
 )
 
 func (s *DynamoDBAIAgentClientSnapshot) mergeRuntimePresence(ctx context.Context, view *DevelopmentAIAgentClientStore, principal AuthorizationResult, now time.Time) bool {
+	return s.mergeSelectedPresence(ctx, view, principal, now, "")
+}
+
+func (s *DynamoDBAIAgentClientSnapshot) mergeSelectedPresence(ctx context.Context, view *DevelopmentAIAgentClientStore, principal AuthorizationResult, now time.Time, bindingDeviceID string) bool {
 	view.mu.Lock()
 	visible := map[string]bool{}
-	for _, device := range view.visibleRuntimeDevicesLocked(principal, now) {
-		visible[device.DeviceID] = true
+	if bindingDeviceID == "" {
+		for _, device := range view.visibleRuntimeDevicesLocked(principal, now) {
+			visible[device.DeviceID] = true
+		}
+	} else {
+		// The binding response can only include the requesting owner's device.
+		// Keep the full roster for duplicate runtime resolution and permission checks.
+		for _, device := range view.devices {
+			if device.DeviceID == bindingDeviceID && device.OwnerPrincipalID == principal.PrincipalID && !deviceHiddenSeedForPrincipal(device, principal) {
+				visible[bindingDeviceID] = true
+				break
+			}
+		}
 	}
 	expected := map[string]agentRuntimePresence{}
 	var keys []string
