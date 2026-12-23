@@ -33,6 +33,14 @@ func (s Server) handleAgentEvent(w http.ResponseWriter, r *http.Request, agentID
 		return
 	}
 	committedAt := time.Now()
+	internal := s.internalCommentStart(req, response)
+	if internal || isAgentRunStartEvent(response.Event) && response.Assignment != nil && isCommentRun(*response.Assignment) {
+		logCommentStart(response, receivedAt, committedAt)
+	}
+	if internal {
+		writeJSON(w, http.StatusOK, response)
+		return
+	}
 	// The journal has acknowledged this event. Finish its projection and
 	// handoff synchronously even if the sender disconnects. Keep a hard limit
 	// and return the existing same-event retry response on any failure.

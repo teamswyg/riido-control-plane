@@ -9,11 +9,20 @@ import (
 // Adoption is lazy and uses only Monolith-verified membership in this root.
 // Legacy execution IDs remain unchanged, including their native session pins.
 func (s Server) commentConversationHistory(ctx context.Context, principal AuthorizationResult, evidence verifiedCommentDelivery, publication *AssignAIAgentTaskRequest) (AIAgentTaskThreadHistoryCollectionResponse, error) {
-	history, err := s.aiAgent.ListAIAgentTaskThreadHistory(ctx, principal, evidence.TaskID)
-	if err != nil || evidence.directConversationID != "" {
-		return history, err
+	if evidence.directConversationID != "" {
+		return s.aiAgent.ListAIAgentTaskThreadHistory(ctx, principal, evidence.TaskID)
 	}
-	threads, err := s.aiAgent.ListAIAgentTaskThreads(ctx, principal, evidence.TaskID)
+	var history AIAgentTaskThreadHistoryCollectionResponse
+	var threads AIAgentTaskThreadCollectionResponse
+	var err error
+	if client, ok := s.aiAgent.(*PersistentAIAgentClientStore); ok {
+		history, err = client.taskHistoryAndSources(ctx, principal, evidence.TaskID, &threads)
+	} else {
+		history, err = s.aiAgent.ListAIAgentTaskThreadHistory(ctx, principal, evidence.TaskID)
+		if err == nil {
+			threads, err = s.aiAgent.ListAIAgentTaskThreads(ctx, principal, evidence.TaskID)
+		}
+	}
 	if err != nil {
 		return history, err
 	}
