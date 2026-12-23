@@ -39,6 +39,11 @@ func (s Server) handleAgentEvent(w http.ResponseWriter, r *http.Request, agentID
 	delivery, cancel := context.WithTimeout(context.WithoutCancel(r.Context()), 35*time.Second)
 	defer cancel()
 	if recorder, ok := s.aiAgent.(AIAgentAssignmentEventRecorder); ok {
+		if err := s.ensureEventCommentPublication(delivery, response.Event); err != nil {
+			logRequestFailure(r, "assignment_comment_publication", err)
+			writeError(w, http.StatusServiceUnavailable, "assignment event committed but comment projection is pending; retry the same event")
+			return
+		}
 		if err := recorder.RecordAIAgentAssignmentEvent(delivery, agentID, req, response.Event); err != nil {
 			logRequestFailure(r, "assignment_event_projection", err)
 			writeError(w, http.StatusServiceUnavailable, "assignment event committed but client projection is pending; retry the same event")

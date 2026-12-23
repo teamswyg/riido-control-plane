@@ -19,7 +19,11 @@ func clientVisibleTaskThreadTextIsPlain(message string) bool {
 }
 
 func clientVisibleTaskThreadTextNeedsRewrite(message, lower string) bool {
-	if strings.ContainsAny(message, "<>[]()`") {
+	// Ordinary markdown cannot match a local-path rule without one of
+	// the path markers below. Keep log removal, broken inline code, and
+	// approval detection for messages that used to take the slow path.
+	if strings.Contains(message, "<") || (strings.ContainsAny(message, ">[]()`") &&
+		(strings.Contains(message, "로컬 파일") || strings.Contains(lower, "click allow"))) {
 		return true
 	}
 	for _, marker := range clientVisibleRewriteLowerMarkers {

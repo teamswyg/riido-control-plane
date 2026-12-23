@@ -8,7 +8,8 @@ func (r *taskReadRequest) decode(name, expected string, item map[string]map[stri
 	if expected == "" || expected != dynamoDBStringValue(item, "part_hash") {
 		return errAIAgentSnapshotConflict
 	}
-	if cached := r.hits[name]; cached != nil && cached.hash == expected {
+	if cached := r.hits[name]; cached != nil && cached.hash == expected &&
+		cached.chunks == dynamoDBStringValue(item, "chunk_hashes_json") && cached.inline == dynamoDBStringValue(item, "part_gzip") {
 		return r.selectRows(name, cached, snapshot)
 	}
 	raw, err := snapshotPartRaw(item, items)

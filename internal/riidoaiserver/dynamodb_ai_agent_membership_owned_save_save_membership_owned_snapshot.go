@@ -13,7 +13,8 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 	mutation, scoped := taskAgentSnapshotMutation(ctx)
 	createMutation := requiresWholeSnapshotBaseline(ctx)
 	for attempt := 0; attempt < 3; attempt++ {
-		committed, err := s.readMembershipCommit(ctx, nil, credentials)
+		history := s.writerHistory()
+		committed, err := s.readMembershipCommit(context.WithValue(ctx, taskReadKey{}, history), nil, credentials)
 		if err != nil {
 			return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, withFailureStage("owned_save_read", err)
 		}
@@ -63,7 +64,7 @@ func (s *DynamoDBAIAgentClientSnapshot) saveMembershipOwnedSnapshot(ctx context.
 			if err := mergeCommittedDeviceConnectionGrants(committed, &snapshot); err != nil {
 				return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, withFailureStage("owned_save_connection", err)
 			}
-			if err := s.mergeCommittedOnboardingSnapshot(committed, &snapshot); err != nil {
+			if err := s.mergeCommittedOnboardingSnapshot(committed, &snapshot, history); err != nil {
 				return dynamoDBAIAgentClientSnapshotWriteStats{}, 0, withFailureStage("owned_save_onboarding", err)
 			}
 		}

@@ -63,3 +63,9 @@ func assertCommentPublicationRetryThreads(t *testing.T, client *PersistentAIAgen
 	}
 	assertCommentPublicationCompletedOnce(t, client, thread, evidence.CommentID)
 }
+
+func TestCommentEventRepairsBeforeOutboxRetry(t *testing.T) {
+	for _, state := range []string{"running", "completed"} {
+		t.Run(state, func(t *testing.T) { checkMissingCommentPublication(t, true, state) })
+	}
+}

@@ -33,6 +33,8 @@ type (
 		view             *DevelopmentAIAgentClientStore
 		version          int64
 		presenceReliable bool
+		history          streamHistoryKey
+		threadCursor     string
 	}
 )
 
@@ -61,5 +63,9 @@ func (s *agentSnapshotSyncState) refresh(ctx context.Context) (agentSnapshotSync
 	s.client.mu.Lock()
 	s.client.preserveRuntimeSnapshotLivenessLocked(s.view.devices, s.view.daemons, s.view.deviceCredentials)
 	s.client.mu.Unlock()
-	return s.view.snapshotSyncCursors(ctx, s.principal)
+	cursors, err := s.view.syncCursors(ctx, s.principal, s.threadCursor)
+	if err == nil {
+		s.threadCursor = cursors.Threads
+	}
+	return cursors, err
 }
