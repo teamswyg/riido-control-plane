@@ -12,8 +12,8 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 - loop registry: `docs/30-architecture/loop-registry.riido.json`
 - chains: `331`
 - claim refs: `579`
-- change refs: `3429`
-- verifier refs: `2087`
+- change refs: `3430`
+- verifier refs: `2088`
 - evidence refs: `909`
 
 ## Compiled Chain Summary
@@ -26,7 +26,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | Next Loop | Chains | Claims | Changes | Verifiers | Evidence |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `closed_loop_candidate` | `212` | `358` | `2201` | `1255` | `567` |
-| `ai_thread_history` | `36` | `74` | `487` | `280` | `90` |
+| `ai_thread_history` | `36` | `74` | `488` | `281` | `90` |
 | `control_plane_performance_harness` | `33` | `38` | `252` | `265` | `82` |
 | `operational_readiness_release_harness` | `22` | `40` | `179` | `107` | `69` |
 | `closed_loop_candidate_decision` | `10` | `35` | `191` | `95` | `52` |
@@ -70,7 +70,7 @@ Executable SSOT: [`evidence-graph.riido.json`](evidence-graph.riido.json).
 | `desktop_credential_account_connection_5828` | `3` | `2` | `4` | `3` | `closed_loop_candidate` |
 | `single_pass_response_quality_and_delivery_5827` | `3` | `11` | `13` | `1` | `ai_thread_history` |
 | `request_identity_membership_integration_5828` | `1` | `2` | `2` | `1` | `ai_thread_history` |
-| `agent_notification_retry_delivery_5829` | `1` | `23` | `8` | `1` | `ai_thread_history` |
+| `agent_notification_retry_delivery_5829` | `1` | `24` | `9` | `1` | `ai_thread_history` |
 | `testnet_image_tag_length_9209` | `1` | `1` | `1` | `1` | `closed_loop_candidate` |
 | `bounded_ecs_rollout_stability_wait_5818` | `1` | `1` | `1` | `1` | `closed_loop_candidate` |
 | `assigned_task_context_delivery_5818` | `2` | `7` | `7` | `1` | `control_plane_performance_harness` |

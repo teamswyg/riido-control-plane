@@ -69,6 +69,10 @@ func (s *Store) handleEvent(state *storeState, agentID string, req AgentEventReq
 	if err != nil {
 		return AgentEventResponse{}, err
 	}
+	// Hash the original report so a replay must still match the exact payload.
+	if assignment.State == AssignmentCancelling {
+		req = completionAfterStop(assignment, req)
+	}
 	state.agentEventsTotal++
 	now := s.now()
 	req.ProviderSessionID = strings.TrimSpace(req.ProviderSessionID)
