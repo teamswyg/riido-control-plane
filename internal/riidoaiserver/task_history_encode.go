@@ -3,7 +3,6 @@ package riidoaiserver
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"maps"
 	"slices"
 )
@@ -34,7 +33,7 @@ func encodeTaskHistory[T any](cache *taskHistoryCache, name string, rows map[str
 		if i != 0 {
 			add([]byte(","))
 		}
-		data, err := json.Marshal(map[string]T{key: rows[key]})
+		data, err := cachedHistoryRow(cache, name, key, rows[key])
 		if err != nil {
 			return dynamoDBAIAgentClientSnapshotPart{}, err
 		}

@@ -5,10 +5,12 @@ import "sync"
 // The cache is per snapshot store. Only immutable objects whose body hash
 // was verified on read or whose PUT succeeded may suppress another PUT.
 type taskHistoryCache struct {
-	mu      sync.Mutex
-	encoded map[string]string
-	stored  map[string]bool
-	bytes   int
+	mu       sync.Mutex
+	encoded  map[string]string
+	stored   map[string]bool
+	bytes    int
+	rows     map[historyRowKey]historyRow
+	rowBytes int
 }
 
 func (c *taskHistoryCache) member(raw []byte) (string, error) {

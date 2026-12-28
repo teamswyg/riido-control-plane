@@ -6,12 +6,12 @@ import (
 )
 
 // Simulate subscribers that all observed a cold part before any could decode it.
-func parallelHistoryRead(t testing.TB, n int) func() []*AIAgentTaskThreadRecord {
-	t.Helper()
+func parallelHistoryRead(tb testing.TB, n int) func() []*AIAgentTaskThreadRecord {
+	tb.Helper()
 	snap, _ := syncHistoryFixture(n)
 	items, _, _, err := encodeSplitDynamoDBAIAgentClientSnapshot(snap, nil)
 	if err != nil {
-		t.Fatal(err)
+		tb.Fatal(err)
 	}
 	const name = dynamoDBAIAgentClientSnapshotPartTaskThreads
 	item := dynamoDBAIAgentClientSnapshotItemsByPart(items)[name]
@@ -25,7 +25,7 @@ func parallelHistoryRead(t testing.TB, n int) func() []*AIAgentTaskThreadRecord 
 				r := &taskReadRequest{index: &index, full: true, hits: map[string]*taskPartIndex{}}
 				var view AIAgentClientSnapshot
 				if err := r.decode(name, hash, item, items, &view); err != nil {
-					t.Error(err)
+					tb.Error(err)
 					return
 				}
 				refs[i] = &view.TaskThreads["thread-0"][0]

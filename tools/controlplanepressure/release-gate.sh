@@ -4,6 +4,9 @@ set -euo pipefail
 required=(
   TestHistoryReleaseGate
   TestHistoryWritesOnlyChangedTask
+  TestCPURecurrenceProjectionWorkBudget
+  TestHistoryRowCacheOwnsMutableInputAndMatchesCanonicalJSON
+  TestHistoryRowCacheSeparatesPartsAndHandlesEviction
   TestStartupReplayKeepsEveryEventWithOneFinalImage
   TestExecutionClaimSurvivesSnapshotAndJournalRestart
   TestCommentStartBudgetWithBusyConversationWriter

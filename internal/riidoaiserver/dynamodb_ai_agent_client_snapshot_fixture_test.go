@@ -39,6 +39,12 @@ func newSnapshotDynamoDBFixture(t *testing.T, now time.Time, items map[string]ma
 
 func (f *snapshotDynamoDBFixture) handle(t *testing.T, w http.ResponseWriter, r *http.Request) {
 	t.Helper()
+	if f.failConversationChunk && r.Header.Get("X-Amz-Target") == dynamoDBPutItemTarget {
+		// Reject before consuming the body. A failed parallel stage cancels its
+		// siblings, which can legitimately leave an interrupted request body.
+		http.Error(w, `{"__type":"InternalServerError"}`, http.StatusInternalServerError)
+		return
+	}
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
 		t.Errorf("read request body: %v", err)
