@@ -31968,6 +31968,51 @@
       ],
       "decision": "Retain the storage format, canonical digest, conditional write and access checks. Bound cached raw payload and row count, detect nested in-place mutations, and require the native event-to-Dynamo allocation regression before release. Synthetic fixture measurements do not establish production latency or eliminate all saturation.",
       "next_loop": "control_plane_performance_harness"
+    },
+    {
+      "id": "snapshot_compression_bounded_scratch_reuse",
+      "observation": "Repeated snapshot codec calls created new gzip compressor and decompressor scratch even when payloads were small. A local round-trip allocation regression isolates this setup cost from retained-history projection work.",
+      "hypothesis": "Exclusively borrowing a bounded number of reset codecs can reduce temporary allocations while preserving canonical bytes, errors and independent caller output.",
+      "claims": [
+        "control_plane_performance_hot_paths_must_emit_evidence"
+      ],
+      "changes": [
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/dynamodb_ai_agent_client_snapshot_codec.go"
+        },
+        {
+          "kind": "code",
+          "path": "internal/riidoaiserver/snapshot_compression_pool.go"
+        },
+        {
+          "kind": "code",
+          "path": "tools/controlplanepressure/release-gate.sh"
+        }
+      ],
+      "verifiers": [
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/snapshot_compression_pool_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/snapshot_compression_budget_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/cpu_recurrence_projection_test.go"
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "artifact",
+          "path": "control-plane-performance-evidence",
+          "redacted": true
+        }
+      ],
+      "decision": "Retain at most four idle codecs of each kind, clear payload references and headers on return, and never share output buffers. Preserve exact fresh-codec output and invalid-input recovery under concurrent calls. Use independent small and retained-history allocation ceilings so improving the small baseline cannot invalidate the larger allowance or hide a regression. A no-row-cache mutation must still exceed the retained-history ceiling. These synthetic measurements do not establish production latency or eliminate all saturation.",
+      "next_loop": "control_plane_performance_harness"
     }
   ],
   "loop": {

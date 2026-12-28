@@ -5,6 +5,10 @@ required=(
   TestHistoryReleaseGate
   TestHistoryWritesOnlyChangedTask
   TestCPURecurrenceProjectionWorkBudget
+  TestSnapshotCompressionScratchWorkBudget
+  TestSnapshotCompressionPreservesCanonicalBytesAndOwnership
+  TestSnapshotCompressionConcurrentPayloadIsolation
+  TestSnapshotCompressionRecoversAfterInvalidInput
   TestHistoryRowCacheOwnsMutableInputAndMatchesCanonicalJSON
   TestHistoryRowCacheSeparatesPartsAndHandlesEviction
   TestStartupReplayKeepsEveryEventWithOneFinalImage

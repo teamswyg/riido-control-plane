@@ -78,7 +78,10 @@ func TestCPURecurrenceProjectionWorkBudget(t *testing.T) {
 			t.Logf("tasks=%d %s %s", tasks, result.String(), result.MemString())
 		})
 	}
-	if allocated[1] > allocated[0]*8+(2<<20) {
-		t.Fatalf("one active task performs history-sized allocation: one=%dB retained-history=%dB", allocated[0], allocated[1])
+	// Keep codec scratch and retained-history work independently bounded.
+	// Reducing the small case must not change the retained case's allowance;
+	// increasing it must not conceal a regression in that case either.
+	if allocated[0] > 1<<20 || allocated[1] > 10<<20 {
+		t.Fatalf("projection allocation budget exceeded: one=%dB retained-history=%dB", allocated[0], allocated[1])
 	}
 }
