@@ -2045,6 +2045,10 @@
         },
         {
           "kind": "code",
+          "path": "internal/riidoaiserver/stop_completion.go"
+        },
+        {
+          "kind": "code",
           "path": "internal/riidoaiserver/assignment_event_ack_projection.go"
         },
         {
@@ -2124,6 +2128,10 @@
         {
           "kind": "test",
           "path": "internal/riidoaiserver/assignment_event_ack_durable_terminal_ack_replays_across_replicas_and_restart_test.go"
+        },
+        {
+          "kind": "test",
+          "path": "internal/riidoaiserver/stop_completion_test.go"
         },
         {
           "kind": "test",
