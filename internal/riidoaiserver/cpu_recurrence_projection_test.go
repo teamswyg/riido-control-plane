@@ -10,17 +10,17 @@ import (
 // save path; one active task must not re-encode unrelated completed history.
 func TestCPURecurrenceProjectionWorkBudget(t *testing.T) {
 	var allocated [2]int64
-	for i, tasks := range []int{1, 2182} {
+	for i, tasks := range []int{1, 2400} {
 		t.Run(fmt.Sprint(tasks), func(t *testing.T) {
 			fixture := newMembershipSharedDynamoFixture(t)
 			snapshot, _ := syncHistoryFixture(tasks)
 			if tasks > 1 {
 				for j := range tasks {
 					key := fmt.Sprintf("thread-%d", j)
-					if j >= 1293 {
+					if j >= 1500 {
 						snapshot.TaskThreads[key] = nil
 					} else {
-						snapshot.TaskThreads[key][0].Lines = snapshot.TaskThreads[key][0].Lines[:22]
+						snapshot.TaskThreads[key][0].Lines = snapshot.TaskThreads[key][0].Lines[:24]
 					}
 				}
 			}
@@ -79,6 +79,6 @@ func TestCPURecurrenceProjectionWorkBudget(t *testing.T) {
 		})
 	}
 	if allocated[1] > allocated[0]*8+(2<<20) {
-		t.Fatalf("one active task performs history-sized allocation: one=%dB production-sized=%dB", allocated[0], allocated[1])
+		t.Fatalf("one active task performs history-sized allocation: one=%dB retained-history=%dB", allocated[0], allocated[1])
 	}
 }
