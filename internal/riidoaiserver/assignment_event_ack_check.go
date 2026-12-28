@@ -27,6 +27,9 @@ func (s *Store) checkAssignmentEventACK(current Assignment, req AgentEventReques
 		if receipt.PayloadHash != payloadHash {
 			return AgentEventResponse{}, false, errors.New("assignment event key was reused with another payload")
 		}
+		if receipt.Type == EventAssignmentCancelled {
+			req = completionAfterStop(current, req)
+		}
 		acknowledged := current
 		acknowledged.State, acknowledged.UpdatedAt = receipt.State, receipt.AssignmentUpdatedAt
 		acknowledged.ProviderSessionID = receipt.ProviderSessionID
