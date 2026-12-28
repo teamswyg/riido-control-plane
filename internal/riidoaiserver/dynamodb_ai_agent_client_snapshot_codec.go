@@ -2,7 +2,6 @@ package riidoaiserver
 
 import (
 	"bytes"
-	"compress/gzip"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -12,7 +11,8 @@ import (
 
 func gzipBase64(b []byte) (string, error) {
 	var buf bytes.Buffer
-	gz := gzip.NewWriter(&buf)
+	gz := borrowSnapshotGzipWriter(&buf)
+	defer returnSnapshotGzipWriter(gz)
 	if _, err := gz.Write(b); err != nil {
 		return "", err
 	}
@@ -27,12 +27,12 @@ func gunzipBase64(s string) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	gz, err := gzip.NewReader(bytes.NewReader(compressed))
+	codec, err := borrowSnapshotGzipReader(compressed)
 	if err != nil {
 		return nil, err
 	}
-	defer gz.Close()
-	return io.ReadAll(gz)
+	defer returnSnapshotGzipReader(codec)
+	return io.ReadAll(codec.reader)
 }
 
 func decodeAIAgentClientSnapshot(r io.Reader) (AIAgentClientSnapshot, error) {
