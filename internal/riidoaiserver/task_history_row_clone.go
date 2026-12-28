@@ -39,6 +39,12 @@ func cloneHistoryValue(v reflect.Value) reflect.Value {
 				out.Field(i).Set(cloneHistoryValue(v.Field(i)))
 			}
 		}
+	case reflect.Array:
+		for i := range v.Len() {
+			out.Index(i).Set(cloneHistoryValue(v.Index(i)))
+		}
+	default:
+		// Scalars, strings and immutable handles are copied by Set above.
 	}
 	return out
 }

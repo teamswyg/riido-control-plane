@@ -11,6 +11,9 @@ func TestHistoryRowCacheOwnsMutableInputAndMatchesCanonicalJSON(t *testing.T) {
 	var cache taskHistoryCache
 	snapshot, _ := syncHistoryFixture(2)
 	threads := snapshot.TaskThreads["thread-0"]
+	threads[0].AgentSnapshot = &AIAgentTaskThreadAgentSnapshot{Name: "before"}
+	source := "before"
+	threads[0].ReactionSourceMessageID = &source
 	threads[0].Lines[0].MessageArgs = map[string]string{"detail": "before"}
 	threads[0].Lines[0].displayMessage = "original display"
 	for _, mutate := range []func(){
@@ -19,6 +22,8 @@ func TestHistoryRowCacheOwnsMutableInputAndMatchesCanonicalJSON(t *testing.T) {
 		func() { threads[0].Lines[0].displayMessage = "updated display" },
 		func() { threads[0].Lines[0].MessageArgs["detail"] = "after" },
 		func() { threads[0].Message = "new result" },
+		func() { threads[0].AgentSnapshot.Name = "after" },
+		func() { source = "after" },
 	} {
 		mutate()
 		actual, err := cachedHistoryRow(&cache, "threads", "task", threads)

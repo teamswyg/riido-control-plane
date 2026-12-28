@@ -5,11 +5,13 @@ import (
 	"reflect"
 )
 
-type historyRowKey struct{ part, key string }
-type historyRow struct {
-	source any
-	raw    []byte
-}
+type (
+	historyRowKey struct{ part, key string }
+	historyRow    struct {
+		source any
+		raw    []byte
+	}
+)
 
 // Cache canonical encoding, not permissions or write acceptance. Compare an
 // owned copy of every field before reuse: callers may mutate slices, maps and

@@ -48,23 +48,30 @@ func TestCPURecurrenceProjectionWorkBudget(t *testing.T) {
 			if err := base.restoreSnapshot(loaded); err != nil {
 				t.Fatal(err)
 			}
-			client := &PersistentAIAgentClientStore{DevelopmentAIAgentClientStore: base,
-				snapshotStore: db, version: loaded.Version, snapshotReloadInterval: time.Hour,
-				snapshotLastReloadAt: time.Now().UTC()}
-			seq := 0
-			progress := func() {
-				seq++
-				event := TaskEvent{TaskID: "thread-0", AssignmentID: "thread-0", AgentID: "agent-a",
-					State: AssignmentRunning, Type: EventProviderLog, Message: fmt.Sprintf("progress %d", seq), At: time.Now().UTC()}
-				if err := client.RecordAIAgentAssignmentEvent(t.Context(), event.AgentID, AgentEventRequest{}, event); err != nil {
-					t.Fatal(err)
-				}
+			client := &PersistentAIAgentClientStore{
+				DevelopmentAIAgentClientStore: base,
+				snapshotStore:                 db, version: loaded.Version, snapshotReloadInterval: time.Hour,
+				snapshotLastReloadAt: time.Now().UTC(),
 			}
-			progress() // Warm immutable history/body caches before measuring.
+			seq := 0
+			progress := func() error {
+				seq++
+				event := TaskEvent{
+					TaskID: "thread-0", AssignmentID: "thread-0", AgentID: "agent-a",
+					State: AssignmentRunning, Type: EventProviderLog, Message: fmt.Sprintf("progress %d", seq), At: time.Now().UTC(),
+				}
+				return client.RecordAIAgentAssignmentEvent(t.Context(), event.AgentID, AgentEventRequest{}, event)
+			}
+			if err := progress(); err != nil { // Warm immutable caches before measuring.
+				t.Fatal(err)
+			}
 			result := testing.Benchmark(func(b *testing.B) {
+				b.Helper()
 				b.ReportAllocs()
 				for range b.N {
-					progress()
+					if err := progress(); err != nil {
+						b.Fatal(err)
+					}
 				}
 			})
 			allocated[i] = result.AllocedBytesPerOp()
